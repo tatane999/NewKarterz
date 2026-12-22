@@ -32,11 +32,13 @@ export class PortScene {
   async plusTard(a, b) { return !!await this.dit([['?', [a, b]]], { nopas: 1 }); }
   async pause(s) { await wait(this.app.auto ? 20 : s * 1000); }
   async rafraichit() { if (this.mort) return; await this.peuple(); this.objets(); const m = this.jeu.tenue('malo') || ''; if (this.h.maillot !== m) { const p = this.h.root.position.clone(), r = this.h.root.rotation.y; this.h.dispose(); this.h = this.perso('malo', m); this.h.root.position.copy(p); this.h.root.rotation.y = r; } }
-  finScene() { this.fige = 0; this.coupe = true; this.plan0 = this.camFn = null; this.hud.show(true); this.hud.but(); }
+  // la musique du lieu : le port le jour, sa version de veillée le soir
+  musique() { const d = this.jeu.d; this.app.music(d.heure === 'soir' || d.etape === 'soir' ? 'soir' : 'port'); this.app.audio?.amb('mer', .55); }
+  finScene() { if (!this.jeu.quitte) this.musique(); this.fige = 0; this.coupe = true; this.plan0 = this.camFn = null; this.hud.show(true); this.hud.but(); }
   retire(o) { o.m.removeFromParent(); this.objs = this.objs.filter(q => q !== o); }
   // quelqu'un détale : il part en courant, et on le retrouvera ailleurs
   async file(id) { const c = this.acteur(id), H = this.h.root.position; if (!c) return; const p = c.root.position; let dx = p.x - H.x, dz = p.z - H.z; const l = hyp(dx, dz) || 1; dx /= l; dz /= l; this.fige++; this.app.sfx('fuite'); c.root.rotation.y = Math.atan2(dx, dz); await this.marche(c, p.x + dx * 9, p.z + dz * 9, 8.5); this.fige--; }
-  enter() { this.hud.show(!this.jeu.scene && !(this.jeu.et.auto && !this.jeu.d.fl['a_' + this.jeu.d.etape])); }
+  enter() { this.musique(); this.hud.show(!this.jeu.scene && !(this.jeu.et.auto && !this.jeu.d.fl['a_' + this.jeu.d.etape])); }
   ready() { this.jeu.arrive?.(this); }
   dispose() { this.mort = true; this.garde(); this.dial.dispose(); this.hud.dispose(); this.h.dispose(); for (const c of this.gens.values()) c.dispose(); this.congedie(); this.pl.removeFromParent(); this.W.root.removeFromParent(); this.app.stage.shadowSize = 22; }
   garde() { if (!this.h) return; const p = this.h.root.position; this.jeu.s.d.pos = [p.x, p.y, p.z, this.h.root.rotation.y].map(v => Math.round(v * 100) / 100); }
