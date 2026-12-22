@@ -12,12 +12,14 @@ const EYES = {
 export function drawFace(g, S, f, expr = 'neutre') {
   g.clearRect(0, 0, S, S); g.save(); const K = S / (FACE.w * 1000); g.scale(K, K); g.translate(FACE.w * 500, (FACE.y0 + FACE.w) * 1000); g.lineCap = 'round'; g.lineJoin = 'round'; // repère : x au centre, y = −altitude en mm
   const Y = m => -m * 1000, e = { ...(EYES[f.eye] || EYES.vif) }, ink = f.ink || '#17111f', ey = Y(f.eyeY ?? 1.4300), ex = f.eyeX ?? 45.5, line = mul(f.skin, .50, .30, .30), fold = mul(f.skin, .80, .58, .55), lash = mixc(ink, f.brow || ink, .16);
+  const dit = expr.endsWith('+'); if (dit) expr = expr.slice(0, -1); // « + » : la même mine, bouche ouverte sur un mot
   let open = 1, pupil = 1, br = 0, by = 0, mouth = 'trait', cheek = f.girl ? .14 : .07, tight = 0;
   switch (expr) {
     case 'calme': open = .82; break; case 'sourire': mouth = 'sourire'; by = -1.5; cheek += .10; break; case 'rire': open = -1; mouth = 'rire'; by = -4; cheek += .18; break;
     case 'fache': open = .86; br = 7; by = 5; mouth = 'serre'; tight = 1; pupil = .94; break; case 'cri': open = .98; br = 8; by = 4.5; mouth = 'cri'; tight = 1; pupil = .80; break; case 'choc': open = 1.14; br = -3; by = -7; mouth = 'o'; pupil = .62; break;
     case 'triste': open = .82; br = -7; by = -1; mouth = 'moue'; break; case 'mal': open = -2; br = 6; by = 5; mouth = 'grimace'; tight = 1; break; case 'ferme': open = 0; break;
   }
+  if (dit) mouth = mouth === 'rire' ? 'sourire' : mouth === 'cri' ? 'serre' : 'parle';
   if (f.beardShade) { g.fillStyle = mul(f.skin, .82, .76, .80); g.beginPath(); g.moveTo(-74, Y(1.402)); g.quadraticCurveTo(-46, Y(1.378), -22, Y(1.385)); g.quadraticCurveTo(0, Y(1.392), 22, Y(1.385)); g.quadraticCurveTo(46, Y(1.378), 74, Y(1.402)); g.lineTo(60, Y(1.325)); g.lineTo(-60, Y(1.325)); g.fill(); }
   for (const s of [-1, 1]) { const q = g.createRadialGradient(s * 56, ey + 26, 1, s * 56, ey + 26, 17); q.addColorStop(0, `rgba(240,86,80,${cheek})`); q.addColorStop(.6, `rgba(240,86,80,${cheek * .7})`); q.addColorStop(1, 'rgba(240,86,80,0)'); g.fillStyle = q; g.fillRect(s * 56 - 20, ey + 6, 40, 40); }
   if (f.freckles) { g.fillStyle = mul(f.skin, .82, .60, .52); for (const [x, y] of [[-60, 21], [-51, 25], [-43, 22], [-55, 29.5], [-46, 30], [60, 21.5], [51, 25], [43, 22.5], [55, 30], [46, 30.5], [-5, 21], [5.5, 22]]) { g.beginPath(); g.ellipse(x, ey + y, 1.5, 1.25, 0, 0, 7); g.fill(); } }
@@ -59,6 +61,7 @@ export function drawFace(g, S, f, expr = 'neutre') {
   const big = (w, h, d, two) => { const sh = () => { g.beginPath(); g.moveTo(-w, -h * .34 + d); g.quadraticCurveTo(-w * .5, -h * .50, 0, -h * .44); g.quadraticCurveTo(w * .5, -h * .50, w, -h * .34 + d); g.quadraticCurveTo(w * 1.02, h * .30, w * .56, h * .54); g.quadraticCurveTo(0, h * .68, -w * .56, h * .54); g.quadraticCurveTo(-w * 1.02, h * .30, -w, -h * .34 + d); g.closePath(); }; sh(); g.fillStyle = IN; g.fill(); g.save(); g.clip(); g.fillStyle = TG; g.beginPath(); g.ellipse(0, h * .62, w * .66, h * .44, 0, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(-w * 1.1, -h * .7); g.lineTo(w * 1.1, -h * .7); g.lineTo(w * .92, -h * .16 + d * .5); g.quadraticCurveTo(0, -h * .10, -w * .92, -h * .16 + d * .5); g.fill(); if (two) { g.beginPath(); g.moveTo(-w * .74, h * .8); g.lineTo(-w * .66, h * .42); g.quadraticCurveTo(0, h * .54, w * .66, h * .42); g.lineTo(w * .74, h * .8); g.fill(); } g.restore(); sh(); g.stroke(); };
   g.save(); g.translate(0, my);
   switch (mouth) {
+    case 'parle': big(8.5 * m, 9.5, expr === 'triste' ? 1.5 : -.5); break;
     case 'trait': P(() => { g.moveTo(-9.5 * m, -.4); g.quadraticCurveTo(-1, 1.7, 9.5 * m, -.9); }); break;
     case 'serre': P(() => { g.moveTo(-10.5, 1.6); g.quadraticCurveTo(-1, -2.4, 10.5, .8); }); g.strokeStyle = fold; g.lineWidth = 1.1; P(() => { g.moveTo(-4, 7); g.lineTo(4, 6.8); }); break;
     case 'sourire': P(() => { g.moveTo(-15, -3.6); g.quadraticCurveTo(0, 6.6, 15, -4.2); }); P(() => { g.moveTo(13.6, -6.2); g.lineTo(16.8, -2.6); }); P(() => { g.moveTo(-13.8, -5.4); g.lineTo(-16.6, -2.2); }); break;

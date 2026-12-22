@@ -8,6 +8,8 @@ export const xpFor = n => Math.round(60 + n * 22 + n * n * 3);
 export function statsAt(id, niv = 1) { const p = PLAYERS[id], k = 1 + (niv - 1) * .03, o = {}; for (const s in p.ap) o[s] = p.ap[s] * k; return o; }
 export const ptMax = (id, niv) => Math.round(42 + PLAYERS[id].ap.cran * .3 + niv * 2.4), peMax = (id, niv) => Math.round(70 + PLAYERS[id].ap.end * .5 + niv * 1.2);
 export const techsOf = (p, niv, extra = []) => [...p.tech.filter(t => t[0] <= niv).map(t => t[1]), ...extra].filter((t, i, a) => TECHS[t] && a.indexOf(t) === i).map(t => TECHS[t]);
+// techniques d'un joueur de l'histoire : le niveau le rend prêt, une scène les lui apprend (j.appris)
+export const sues = (id, j) => (j.appris || []).filter(t => TECHS[t]).map(t => TECHS[t]), pretes = (id, j) => PLAYERS[id].tech.filter(([n, t]) => n <= j.niv && !(j.appris || []).includes(t)).map(t => t[1]);
 export function gainXp(j, xp) { const techs = [], n0 = j.niv; j.xp += Math.max(0, xp | 0); while (j.niv < NIVMAX && j.xp >= xpFor(j.niv)) { j.xp -= xpFor(j.niv); j.niv++; for (const [n, t] of PLAYERS[j.id].tech) if (n === j.niv) techs.push(t); } if (j.niv >= NIVMAX) j.xp = 0; return { gain: j.niv - n0, niv: j.niv, techs }; }
 // ---------- paliers d'une technique
 const PAL = [0, 6, 16, 32, 55]; export const PALNOM = ['Morte-eau', 'Marée', 'Vive-eau', 'Équinoxe', 'Raz'];

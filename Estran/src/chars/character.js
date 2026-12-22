@@ -136,6 +136,7 @@ export class Character {
     // clignements
     if (this.hd && !this.noBlink && (this.expr === 'neutre' || this.expr === 'calme' || this.expr === 'fache' || this.blinking)) { this.blinkT -= dt; if (this.blinkT < 0) { if (this.blinking) { this.setFace(this.blinking); this.blinking = null; this.blinkT = 1.6 + Math.random() * 3.4; } else { this.blinking = this.expr; this.setFace('ferme'); this.blinkT = .09; } } }
   }
+  oublie() { for (const k in this.faces) if (this.faces[k] !== this.u.uFace.value) { this.faces[k].dispose(); delete this.faces[k]; } } // rend la mémoire des visages en gros plan
   face(e) { this.blinking = null; this.blinkT = 2; this.setFace(e); }
   glow(c, k) { if (c) this.u.uGlowC.value.set(c); this.u.uGlowK.value = k; }
   bonePos(i, out = new THREE.Vector3()) { this.root.updateWorldMatrix(true, true); return out.setFromMatrixPosition(this.bones[i].matrixWorld); }
