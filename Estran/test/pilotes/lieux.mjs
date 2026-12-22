@@ -1,0 +1,2 @@
+// Tour du port en images : même cadrage que le joueur, plusieurs endroits et heures. LIEUX="x,z,yaw;…"
+export default async ({ step, shot, ev }) => { await step(.4, .05); const L = (process.env.LIEUX || '-31,2,0;-20,3,1.6;8,2,3.1;30,0,-1.6;14,-18,3.1;55,30,0;-50,4,-1.6;-66,16,-.6;47,8,-2.6').split(';').map(s => s.split(',').map(Number)); for (const [x, z, r] of L) { await ev(([x, z, r]) => { J.sc.pose([x, z, r]); }, [x, z, r]); await step(.5, .05); await shot(`${x}_${z}`); } };
