@@ -6,7 +6,7 @@ src = sys.argv[1]; R = int(sys.argv[2]) if len(sys.argv) > 2 else 2048; SPP = in
 bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; s.render.engine = 'CYCLES'; s.cycles.device = 'CPU'; s.render.threads_mode = 'FIXED'; s.render.threads = 4
 me = bpy.data.meshes.new('port'); me.from_pydata(B(v).tolist(), [], t.tolist()); me.update(); o = bpy.data.objects.new('port', me); s.collection.objects.link(o); bpy.context.view_layer.objects.active = o; o.select_set(True)
 # albédo moyen par sommet pour les rebonds de couleur
-MOY = np.array([[.97, .95, .91], [.79, .71, .63], [.81, .74, .64], [.38, .43, .56], [.92, .91, .88], [.72, .57, .41], [.83, .73, .54], [.51, .72, .33], [.68, .61, .57], [.94, .87, .7], [.95, .94, .94], [.59, .56, .5], [.25, .35, .5], [.8, .8, .8], [1, .95, .8], [1, 1, 1]]); al = np.clip(MOY[D['lay'].astype(int)] * D['ti'], 0, 1) ** 1.6
+MOY = np.array([[.97, .95, .91], [.79, .71, .63], [.81, .74, .64], [.38, .43, .56], [.92, .91, .88], [.72, .57, .41], [.83, .73, .54], [.51, .72, .33], [.68, .61, .57], [.94, .87, .7], [.95, .94, .94], [.59, .56, .5], [.25, .35, .5], [.8, .8, .8], [1, .95, .8], [1, 1, 1], [1, 1, 1]]); al = np.clip(MOY[D['lay'].astype(int)] * D['ti'], 0, 1) ** 1.6
 ca = me.color_attributes.new('c', 'FLOAT_COLOR', 'POINT'); ca.data.foreach_set('color', np.c_[al, np.ones(len(al))].ravel())
 def chrono(x): print(' ', x, round(time.time() - t0, 1), 's', flush=True)
 # dépliage : chaque face est projetée selon sa normale, îlots regroupés, plus d'importance près du quai
@@ -54,7 +54,10 @@ def cuit(dire, ind, soleil, ciel, spp):
     b.target = 'VERTEX_COLORS'; choisit(od_); q = od_.data.color_attributes['lum']; od_.data.color_attributes.active_color = q; s.cycles.samples = max(8, spp // 2); bpy.ops.object.bake(type='DIFFUSE'); c = np.empty(len(q.data) * 4, np.float32); q.data.foreach_get('color', c); chrono('détails'); return a.reshape(R, R, 4)[..., :3].copy(), c.reshape(-1, 4)[:, :3].copy()
 c1, d1 = cuit(True, True, False, 1.0, SPP); c2, d2 = cuit(False, True, True, 0.0, SPP); lum = c1 * .80 + c2 * .85; lumv = d1 * .80 + d2 * .85
 # lissage de la lumière par sommet : moyenne par facette puis par position
-k_ = np.round(v[t[~GRF].ravel()] * 400).astype('i8'); nk = np.round(D['n'][t[~GRF].ravel()] * 3).astype('i8'); _, g_ = np.unique(np.c_[k_, nk], axis=0, return_inverse=True); g_ = g_.ravel(); ac = np.zeros((g_.max() + 1, 3)); [np.add.at(ac[:, c], g_, lumv[:, c]) for c in range(3)]; lumv = (ac / np.bincount(g_)[:, None])[g_]
+k_ = np.round(v[t[~GRF].ravel()] * 400).astype('i8'); nk = np.round(D['n'][t[~GRF].ravel()] * 3).astype('i8'); _, g_ = np.unique(np.c_[k_, nk], axis=0, return_inverse=True); g_ = g_.ravel(); ac = np.zeros((g_.max() + 1, 3)); [np.add.at(ac[:, c], g_, lumv[:, c]) for c in range(3)]; ac /= np.bincount(g_)[:, None]; T3 = g_.reshape(-1, 3)
+for _ in range(3): # diffusion le long des arêtes : efface le grain sans traverser les pièces
+    q = np.zeros_like(ac); c = np.zeros(len(ac)); mo = ac[T3].mean(1); [np.add.at(q, T3[:, i], mo) for i in range(3)]; [np.add.at(c, T3[:, i], 1) for i in range(3)]; ac = ac * .45 + .55 * q / np.maximum(c, 1)[:, None]
+lumv = ac[g_]
 # débruitage : non local, guidé par rien d'autre que la lumière (chaque îlot est lisse)
 from scipy import ndimage as nd
 def bilat(a, r=2, sg=.16):

@@ -1,7 +1,7 @@
 """Boîte à outils de modélisation du décor : chaque pièce porte ses UV en mètres, sa couche de texture, sa teinte et son mouvement."""
 import numpy as np
-CREPI, GRANIT, DALLE, ARDOISE, PEINT, BOIS, CORDE, HERBE, ROCHE, SABLE, METAL, ENSEIGNE, VERRE, FILET, LAMPE, UNI = range(16)
-ECH = {CREPI: 3.2, GRANIT: 2.6, DALLE: 4.2, ARDOISE: 1.9, PEINT: 1.15, BOIS: 1.5, CORDE: .30, HERBE: 3.6, ROCHE: 5.5, SABLE: 4.5, METAL: 1.6, ENSEIGNE: 1., VERRE: 1., FILET: 1., LAMPE: 1., UNI: 1.}
+CREPI, GRANIT, DALLE, ARDOISE, PEINT, BOIS, CORDE, HERBE, ROCHE, SABLE, METAL, ENSEIGNE, VERRE, FILET, LAMPE, UNI, TISSU = range(17)
+ECH = {CREPI: 3.2, GRANIT: 2.6, DALLE: 4.2, ARDOISE: 1.9, PEINT: 1.15, BOIS: 1.5, CORDE: .30, HERBE: 3.6, ROCHE: 5.5, SABLE: 4.5, METAL: 1.6, ENSEIGNE: 1., VERRE: 1., FILET: 1., LAMPE: 1., UNI: 1., TISSU: 1.}
 V = lambda *a: np.array(a, float); hx = lambda c: np.array([int(c[i:i + 2], 16) for i in (1, 3, 5)]) / 255. if isinstance(c, str) else np.array(c, float)
 def ry(a): c, s = np.cos(a), np.sin(a); return np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]])
 def rx(a): c, s = np.cos(a), np.sin(a); return np.array([[1, 0, 0], [0, c, -s], [0, s, c]])
@@ -15,8 +15,10 @@ class Geo:
             def __enter__(_): R0, p0 = g.M[-1]; g.M.append((R0 @ (np.eye(3) if R is None else R), p0 + R0 @ V(*p))); return g
             def __exit__(_, *e): g.M.pop()
         return C()
-    def add(s, v, t, uv, lay, tint='#ffffff', n=None, vent=0., grp=None, brut=False):
+    def add(s, v, t, uv, lay, tint='#ffffff', n=None, vent=0., grp=None, brut=False, doux=False):
         v = np.asarray(v, float).reshape(-1, 3); t = np.asarray(t, int).reshape(-1, 3); uv = np.asarray(uv, float).reshape(-1, 2); R, p = s.M[-1]; k = len(v)
+        if doux: # normales lissées sur les sommets partagés
+            f = np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]]); n = np.zeros_like(v); [np.add.at(n, t[:, q], f) for q in range(3)]; n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
         if n is None: # facettes : sommets dédoublés
             a, b, c = v[t[:, 0]], v[t[:, 1]], v[t[:, 2]]; f = np.cross(b - a, c - a); l = np.linalg.norm(f, axis=1, keepdims=True); ok = l[:, 0] > 1e-10; t = t[ok]; f = f[ok] / l[ok]; idx = t.ravel(); v = v[idx]; uv = uv[idx]; n = np.repeat(f, 3, 0); t = np.arange(len(v)).reshape(-1, 3)
             if np.ndim(tint) == 2: tint = tint[idx]
