@@ -1,0 +1,5 @@
+// Point d'entrée de la tranche. Seule (tranche.html) ou lancée depuis l'écran titre du jeu (globalThis.EstranTranche.ouvre).
+import { Tranche } from './scenes.js';
+const Q = new URLSearchParams(location.search);
+export async function ouvre(o = {}) { const el = document.createElement('div'); document.body.append(el); const T = globalThis.__T = new Tranche(el, { auto: __DEV__ && Q.has('auto') ? Q.get('auto') || 1 : 0, mesure: Q.has('ips'), passer: Q.has('passer'), dpr: +Q.get('dpr') || 0, ...o }); try { await T.charge(); } catch (e) { console.error(e.stack || e); T.ui.panne('Le port n’a pas pu se charger. Recharge la page.'); if (__DEV__) document.title = 'err'; return T; } if (__DEV__) document.title = 'ok'; const de = __DEV__ && Q.get('de') || 'titre'; T.deroule(de).catch(e => { console.error(e.stack || e); if (__DEV__) document.title = 'err'; }); if (!(__DEV__ && Q.has('main'))) T.tourneBoucle(); return T; }
+globalThis.EstranTranche = { ouvre }; if (document.documentElement.dataset.tranche !== undefined) ouvre();

@@ -371,4 +371,10 @@ def scene():
     for i in range(60): a = r.uniform(0, 1); g.touffe((34.6 + r.uniform(-.35, .5), .4 + 4.4 * a, -6.62), r.uniform(.24, .4), (0, .2, 1), 7, .3)
     return g
 if __name__ == '__main__':
-    import time; t0 = time.time(); g = scene(); D = g.fusion(); np.savez(sys.argv[1], **D, F=np.array(g.F)); print('sommets', len(D['v']), 'triangles', len(D['t']), 'touffes', len(g.F), {int(k): int(n) for k, n in zip(*np.unique(D['lay'][D['t'][:, 0]], return_counts=True))}, round(time.time() - t0, 1), 's')
+    import time; t0 = time.time(); g = scene(); D = g.fusion()
+    # carte des obstacles du quai : distance à la première chose haute de 16 cm à 1,5 m, tous les 25 cm
+    from scipy import ndimage as nd; X0, Z0, PAS, NX, NZ = -38., -7., .25, 304, 64; P = D['v'][D['t']]; e = np.maximum(np.linalg.norm(P[:, 1] - P[:, 0], axis=1), np.linalg.norm(P[:, 2] - P[:, 0], axis=1)); m = (P[:, :, 1].max(1) > .16) & (P[:, :, 1].min(1) < 1.5) & (P[:, :, 2].max(1) > Z0) & (P[:, :, 2].min(1) < 8.5); P, e = P[m], e[m]; G = np.zeros((NZ, NX), bool); rr = np.random.RandomState(1)
+    for lo, hi, k in ((0, .25, 3), (.25, 1.2, 40), (1.2, 99, 900)):
+        q = P[(e >= lo) & (e < hi)]; w = rr.dirichlet((1, 1, 1), k) if k > 3 else np.eye(3); c = np.einsum('kj,ijc->ikc', w, q).reshape(-1, 3); c = c[(c[:, 1] > .16) & (c[:, 1] < 1.5)]; i, j = ((c[:, 0] - X0) / PAS).astype(int), ((c[:, 2] - Z0) / PAS).astype(int); ok = (i >= 0) & (i < NX) & (j >= 0) & (j < NZ); G[j[ok], i[ok]] = True
+    xs_, zs_ = X0 + (np.arange(NX) + .5) * PAS, Z0 + (np.arange(NZ) + .5) * PAS; G |= (np.abs(xs_)[None] > 36.4) | (zs_[:, None] < -5.5) | (zs_[:, None] > 7.45); SD = np.clip(nd.distance_transform_edt(~G) * PAS * 50, 0, 255).astype('u1'); Image_ = __import__('PIL.Image', fromlist=['x']); Image_.fromarray((~G * 255).astype('u1')[::-1]).resize((NX * 4, NZ * 4), 0).save('/tmp/obst.png')
+    np.savez(sys.argv[1], **D, F=np.array(g.F), SD=SD); print('sommets', len(D['v']), 'triangles', len(D['t']), 'touffes', len(g.F), {int(k): int(n) for k, n in zip(*np.unique(D['lay'][D['t'][:, 0]], return_counts=True))}, round(time.time() - t0, 1), 's')
