@@ -1,4 +1,4 @@
-// Le socle : canevas, boucle, tactile (y compris écran tenu en portrait), résolution adaptative, scènes.
+// Le socle : canevas, boucle, tactile, résolution adaptative, scènes. Le jeu se tient en portrait ; sur un écran large, il occupe une colonne centrée.
 import * as THREE from 'three'; import { Stage, G } from './gfx/core.js'; import { Sky } from './gfx/sky.js'; import { Cine } from './cine/director.js'; import { CineUI } from './ui/cineui.js';
 export const el = (cls, html = '', tag = 'div') => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
 export const wait = ms => new Promise(r => setTimeout(r, ms)), frame = () => new Promise(r => requestAnimationFrame(() => r()));
@@ -9,9 +9,8 @@ export class App {
   sfx(n, v, r) { this.audio?.sfx(n, v, r); }
   music(n, o) { this.audio?.music(n, o); }
   _vis(h) { const hid = h === true || document.hidden; this.hidden = hid; this.cancelPtr(); if (hid) { this.scene?.onHide?.(); this.audio?.suspend(); this.save?.flush?.(); } else { this.last = performance.now(); this.audio?.resume(); } }
-  resize() { const W = innerWidth, H = innerHeight, rot = this.rot = H > W * 1.02; const w = this.w = rot ? H : W, h = this.h = rot ? W : H; this.root.classList.toggle('rot', rot); Object.assign(this.root.style, { width: w + 'px', height: h + 'px' }); this.root.style.setProperty('--vh', h / 100 + 'px'); this.root.style.setProperty('--vw', w / 100 + 'px'); this.cancelPtr(); this.stage.resize(w, h); this.scene?.onResize?.(w, h); }
-  // écran → repère du jeu
-  loc(e) { return this.rot ? { x: e.clientY, y: innerWidth - e.clientX } : { x: e.clientX, y: e.clientY }; }
+  resize() { const W = innerWidth, H = innerHeight, w = this.w = Math.min(W, Math.round(H * .64)), h = this.h = H; this.ox = Math.round((W - w) / 2); this.root.classList.toggle('large', w < W); Object.assign(this.root.style, { width: w + 'px', height: h + 'px', left: this.ox + 'px' }); this.root.style.setProperty('--vh', h / 100 + 'px'); this.root.style.setProperty('--vw', w / 100 + 'px'); this.cancelPtr(); this.stage.resize(w, h); this.scene?.onResize?.(w, h); }
+  loc(e) { return { x: e.clientX - this.ox, y: e.clientY }; }
   _input() {
     const c = this.canvas; c.addEventListener('pointerdown', e => { e.preventDefault(); this.audio?.unlock(); const p = { id: e.pointerId, ...this.loc(e), t: performance.now() }; p.x0 = p.x; p.y0 = p.y; this.ptr.set(e.pointerId, p); try { c.setPointerCapture(e.pointerId); } catch { /* pointeur déjà relâché */ } this.scene?.down?.(p); });
     c.addEventListener('pointermove', e => { const p = this.ptr.get(e.pointerId); if (!p) return; const q = this.loc(e); p.dx = q.x - p.x; p.dy = q.y - p.y; p.x = q.x; p.y = q.y; p.far = p.far || Math.hypot(p.x - p.x0, p.y - p.y0) > 11; this.scene?.move?.(p); });
