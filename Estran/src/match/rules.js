@@ -23,9 +23,11 @@ const isT = c => typeof c === 'object' && c;
 export function sideScore(c, ch, other, role) { const f = c.fat ?? 1; if (isT(ch)) return ((role === 'att' ? c.st.dri * .75 + c.st.vit * .25 : c.st.def * .8 + c.st.phy * .2) + techPower(ch, c.el)) * f; return W[ch](c.st) * f * (!isT(other) && BEATS[ch] === other ? 1.35 : 1); }
 export function duel(a, d, ca, cd, rnd = Math.random) { let x = sideScore(a, ca, cd, 'att'), y = sideScore(d, cd, ca, 'def'); const ea = isT(ca) ? ca.el : a.el, ed = isT(cd) ? cd.el : d.el, m = elementMult(ea, ed); if (m > 1) x *= m; else if (m < 1) y *= 1.25; x *= .92 + rnd() * .16; y *= .92 + rnd() * .16; return { win: x >= y, a: x, d: y, el: m }; }
 // ---------- tir et arrêt
-export const distK = d => clamp(1.10 - Math.max(0, d - 9) * .0145, .42, 1.10);
-export const shotPower = (s, t, d, rnd = Math.random) => (s.st.tir * .94 + (t ? techPower(t, s.el) : 0)) * (s.fat ?? 1) * distK(d) * (.93 + rnd() * .14);
-export const savePower = (g, t, rnd = Math.random, how) => (g.st.arr * 1.2 + 10 + (t ? techPower(t, g.el) * 1.15 : 0)) * (g.gants ?? 1) * (how === 'poings' ? 1.14 : 1) * (.93 + rnd() * .14);
+export const distK = d => clamp(1.10 - Math.max(0, d - 9) * .018, .40, 1.10);
+export const shotPower = (s, t, d, rnd = Math.random) => (s.st.tir + (t ? techPower(t, s.el) : 0)) * (s.fat ?? 1) * distK(d) * (.87 + rnd() * .26);
+// ce que le gardien peut arrêter à mains nues, tel que l'interface l'annonce
+export const estime = g => (g.st.arr * 1.2 + 5) * (g.gants ?? 1);
+export const savePower = (g, t, rnd = Math.random, how) => (estime(g) + (t ? techPower(t, g.el) * 1.1 : 0)) * (how === 'poings' ? 1.1 : 1) * (.91 + rnd() * .18);
 export const blockPower = (d, t, rnd = Math.random) => (d.st.def * .36 + (t ? techPower(t, d.el) * .80 : 0)) * (d.fat ?? 1) * (.9 + rnd() * .2);
 export const chainPower = (s, t, rnd = Math.random) => (s.st.tir * .22 + techPower(t, s.el) * .72) * (s.fat ?? 1) * (.93 + rnd() * .14);
 // ---------- composition. pts : [poste, avancée 0..1, largeur -1..1]
