@@ -1,6 +1,6 @@
 // Tenues et équipes. a = fond, b = motif, c = revers/col, s = short, k = bas, k2 = liseré, n = numéro.
 export const KITS = {
-  bernicles: { id: 'ber', nom: 'Les Bernicles', a: '#f5c518', b: '#1c2f5c', c: '#1c2f5c', s: '#1c2f5c', k: '#f5c518', k2: '#1c2f5c', n: '#ffffff', no: '#1c2f5c', motif: 'epaule', crest: 'bernicle', ca: '#ffffff', cb: '#1c2f5c', sponsor: 'CRIÉE DE|PORT-GRÈVE', ss: 9.6, band: '#e8412c' },
+  bernicles: { id: 'ber', nom: 'Les Bernicles', a: '#ffc81f', b: '#1d3266', b2: '#ffd755', sl: '#1d3266', c: '#ffffff', s: '#1d3266', k: '#ffc81f', k2: '#1d3266', n: '#ffffff', no: '#1d3266', motif: 'coquille', crest: 'bernicle', ca: '#ffc81f', cb: '#1d3266', band: '#e8412c' },
   berniclesG: { id: 'berG', a: '#1f8f86', b: '#127067', c: '#f4efe0', s: '#0f4b48', k: '#1f8f86', k2: '#f4efe0', n: '#ffffff', no: '#0f4b48', g: '#f5c518', motif: 'gardien', crest: 'bernicle', ca: '#f5c518', cb: '#0f4b48', long: 1 },
   legende: { id: 'leg', nom: "Sélection de l'Estran 1986", a: '#f6f1e2', b: '#1d2d55', c: '#c6262e', s: '#1d2d55', k: '#f6f1e2', k2: '#c6262e', n: '#c6262e', no: '#f6f1e2', motif: 'mariniere', crest: 'ancre', ca: '#c6262e' },
   legendeG: { id: 'legG', a: '#c6262e', b: '#8f1820', c: '#f6f1e2', s: '#1d2d55', k: '#c6262e', k2: '#f6f1e2', n: '#fff', g: '#f6f1e2', motif: 'gardien', long: 1 },

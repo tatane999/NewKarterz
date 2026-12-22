@@ -11,16 +11,16 @@ TMP = os.environ.get('SCRATCH', '/tmp')
 
 # os du jeu : (nom, parent, joint BVH, tête dans la pose de repos [m], Y haut, face à +Z, gauche = +X)
 HIP = 0.88
-BONES = [
- ('hips',-1,'Hips',(0,HIP,0)), ('spine',0,'Spine',(0,0.97,-0.005)), ('chest',1,'Spine1',(0,1.10,-0.005)),
- ('neck',2,'Neck1',(0,1.335,-0.012)), ('head',3,'Head',(0,1.40,0.0)),
- ('shL',2,'LeftShoulder',(0.03,1.285,0)), ('armL',5,'LeftArm',(0.150,1.275,-0.008)), ('foreL',6,'LeftForeArm',None), ('handL',7,'LeftHand',None),
- ('shR',2,'RightShoulder',(-0.03,1.285,0)), ('armR',9,'RightArm',(-0.150,1.275,-0.008)), ('foreR',10,'RightForeArm',None), ('handR',11,'RightHand',None),
- ('thighL',0,'LeftUpLeg',(0.088,0.84,0)), ('shinL',13,'LeftLeg',(0.094,0.455,0.006)), ('footL',14,'LeftFoot',(0.098,0.085,-0.018)), ('toeL',15,'LeftToeBase',(0.104,0.03,0.095)),
- ('thighR',0,'RightUpLeg',(-0.088,0.84,0)), ('shinR',17,'RightLeg',(-0.094,0.455,0.006)), ('footR',18,'RightFoot',(-0.098,0.085,-0.018)), ('toeR',19,'RightToeBase',(-0.104,0.03,0.095)),
+BONES = [ # proportions « dessin animé » : cinq têtes et demie, épaules étroites, cou fin
+ ('hips',-1,'Hips',(0,HIP,0)), ('spine',0,'Spine',(0,0.955,-0.004)), ('chest',1,'Spine1',(0,1.065,-0.004)),
+ ('neck',2,'Neck1',(0,1.255,-0.014)), ('head',3,'Head',(0,1.325,-0.006)),
+ ('shL',2,'LeftShoulder',(0.026,1.222,-0.004)), ('armL',5,'LeftArm',(0.116,1.212,-0.008)), ('foreL',6,'LeftForeArm',None), ('handL',7,'LeftHand',None),
+ ('shR',2,'RightShoulder',(-0.026,1.222,-0.004)), ('armR',9,'RightArm',(-0.116,1.212,-0.008)), ('foreR',10,'RightForeArm',None), ('handR',11,'RightHand',None),
+ ('thighL',0,'LeftUpLeg',(0.074,0.84,0)), ('shinL',13,'LeftLeg',(0.080,0.455,0.006)), ('footL',14,'LeftFoot',(0.084,0.085,-0.018)), ('toeL',15,'LeftToeBase',(0.090,0.03,0.095)),
+ ('thighR',0,'RightUpLeg',(-0.074,0.84,0)), ('shinR',17,'RightLeg',(-0.080,0.455,0.006)), ('footR',18,'RightFoot',(-0.084,0.085,-0.018)), ('toeR',19,'RightToeBase',(-0.090,0.03,0.095)),
 ]
 ARM_A = math.radians(42)            # bras au repos, 42° sous l'horizontale
-L_ARM, L_FORE, L_HAND = 0.235, 0.215, 0.085
+L_ARM, L_FORE, L_HAND = 0.222, 0.205, 0.085
 def rest():
     p = {}
     for n,_,_,h in BONES:
