@@ -1,1 +1,8 @@
-console.log("jeu")
+// Démarrage.
+import { App, wait } from './app.js'; import { load, A } from './assets.js'; import { loadBody } from './chars/character.js'; import { loadClips } from './chars/anim.js'; import { MatchScene } from './match/view.js'; import { teamSide } from './data/teams.js';
+const Q = new URLSearchParams(location.search);
+(async () => {
+  await load([['body', 'body.json'], ['bodyb', 'body.bin'], ['clips', 'clips.json'], ['clipsb', 'clips.bin', 2], ['clouds', 'clouds.webp'], ['crowd', 'crowd.webp']]); for (const f of ['20px "Dela Gothic One"', '500 20px "Barlow Condensed"', '600 20px "Barlow Condensed"', '700 20px "Barlow Condensed"', '800 20px "Barlow Condensed"', '20px "Mansalva"']) await document.fonts.load(f); loadBody(A.body, A.bodyb); loadClips(A.clips, A.clipsb);
+  const app = new App(__DEV__ ? { dpr: +Q.get('dpr') || 0, samples: Q.has('aa') ? +Q.get('aa') : undefined } : {}); globalThis.app = app; app.start();
+  if (__DEV__ && Q.get('m')) { const five = Q.get('n') === '5', ours = five ? ['zelie', 'gwendal', 'nour', 'malo', 'youna'] : ['zelie', 'gwendal', 'soizic', 'titouan', 'basile', 'come', 'nour', 'malo', 'lubin', 'idris', 'youna'], v = Q.get('m'); const away = teamSide(v); await app.go(async a => { const s = new MatchScene(a, { home: { ids: ours, form: five ? '5v5' : '4-4-2', niv: +Q.get('niv') || 7 }, away, kits: ['bernicles', v], stade: Q.get('stade') || 'criee', auto: Q.has('auto'), vite: Q.has('vite'), rate: +Q.get('rate') || 1, half: +Q.get('half') || 0, titre: 'Match amical' }); await s.load(); return s; }); } document.title = 'ok'; await wait(0);
+})().catch(e => { document.title = 'err'; console.error(e.stack || e); });

@@ -27,5 +27,5 @@ export const TEAMS = {
 };
 for (const k in TEAMS) TEAMS[k].id = k;
 export function teamIds(k) { const t = TEAMS[k]; return POS[t.form].split(' ').map((p, i) => t.noms[i] || filler(t.seed + i, p, { el: t.el[i % t.el.length], acc: KITS[t.kit].c, tech: (T => T ? [[1, T[i % T.length]]] : [])(t.tech[p]), boost: (i * 7) % 5 - 2 })); }
-export const teamSide = (k, o = {}) => { const t = TEAMS[k]; return { ids: teamIds(k), form: t.form, niv: o.niv || t.niv, iq: t.iq, key: k, ...o }; };
+export const teamSide = (k, o = {}) => { const t = TEAMS[k]; return { ids: teamIds(k), form: t.form, niv: o.niv || t.niv, iq: t.iq, key: k, cap: t.cap, ...o }; };
 export { PLAYERS };
