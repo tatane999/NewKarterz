@@ -26,6 +26,7 @@
 .tr-go{position:absolute;left:50%;bottom:calc(var(--sb) + var(--u)*17);transform:translateX(-50%);white-space:nowrap}
 .tr-bt{display:inline-block;background:var(--marine)!important;color:var(--ecume)!important;font:400 calc(var(--u)*6.2)/1 var(--ti)!important;padding:.72em 1.5em .78em;clip-path:polygon(.55em 0,calc(100% - .55em) 0,100% 50%,calc(100% - .55em) 100%,.55em 100%,0 50%);position:relative;transition:transform .12s}.tr-bt:active,.tr-bt.on{transform:scale(.95)}
 .tr-bt.j{background:var(--cire)!important;color:var(--marine)!important}
+.tr-go{display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*3)}.tr-go .q{padding:.9em 1.4em;font:700 calc(var(--u)*4.8)/1 var(--tx,inherit);color:var(--ecume);text-shadow:0 0 calc(var(--u)*1.6) var(--marine),0 0 calc(var(--u)*.6) var(--marine)}
 .tr-go .tr-bt{animation:bat 1.5s ease-in-out infinite}@keyframes bat{50%{transform:scale(1.045)}}
 /* lieu, objectif */
 .tr-lieu{left:0;top:calc(var(--st) + var(--u)*16);animation:entreG .5s cubic-bezier(.2,.9,.2,1) both}.tr-lieu.out,.tr-ob.out{animation:sortG .35s cubic-bezier(.7,0,1,.5) both}
