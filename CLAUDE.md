@@ -161,3 +161,11 @@ L'ancienne version web (Three.js) sert de référence de gameplay ; elle n'est p
   bruitages d'événements détectés par différence d'état (atterrissage, turbo, boîte, roulette, objet, touché, bouclier,
   lancer, tour, décompte, départ) ; atténuation 3D pour l'IA. Sons d'interface dans les menus.
 - Contrôle sans écouter : la ligne `son[musique=… moteurs=… pitch=…]` de `nkdbg.txt` (mode -nkshots).
+
+## PAGAILLE ! (jeu iPhone, `iPhone/Pagaille/`)
+- Jeu séparé de NewKarterz : web (Three.js r170, modules JS sans compilation), publié en artifact claude.ai. Voir son README.
+- `js/models.js` est généré par `node tools/build_models.mjs` : ne pas l'éditer à la main.
+- Ne pas publier `tools/` ni `README.md` ; publier `index.html`, `css/`, `js/`, `lib/`, `fonts/`.
+- Listes de `game.js` (`bul`, `shots`, `pick`, `tm`, `flames`) : filtrer avec `garde()`, jamais `x = x.filter(...)`,
+  sinon les éléments ajoutés pendant le parcours sont perdus. `gridBuild()` doit précéder tout appel à `near()`.
+- Tester sans iPhone : `tools/essai.mjs` + `tools/robot.js` (parties accélérées, captures).

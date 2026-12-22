@@ -1,0 +1,13 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Test monde</title><style>@font-face{font-family:Lilita;src:url(../fonts/lilita.woff2)}body{margin:0;background:#000}canvas{display:block;width:100vw;height:100vh}</style><canvas id="c"></canvas>
+<script type="module">
+// Contrôle visuel d'une île : ?b=0..3&vue=jeu|ciel
+import { THREE, U, G, Gfx, loadModels, Actor, Horde } from '../js/gfx.js'; import { World } from '../js/world.js'; import { BIOMES } from '../js/data.js'; import { CLIPS, heroPose } from '../js/anim.js'; import { Fx, Tele } from '../js/fx.js';
+const q = new URLSearchParams(location.search); loadModels(); await document.fonts.load('20px Lilita'); const g = new Gfx(document.getElementById('c')); g.forceDpr = +(q.get('dpr') || 1); g.setQuality(2);
+const t0 = performance.now(), b = BIOMES[+(q.get('b') || 0)], w = new World(g, b, 2); console.log('monde', performance.now() - t0);
+const h = new Actor('renarde'); g.scene.add(h.grp); const s = { id: 'renarde', t: .6, run: 1, ph: 1, atk: .3, side: 1, dash: 0, air: 0, vy: 0, hurt: 0, lean: 0, dead: 0 }; heroPose(h.rig.reset(), s); h.obj.position.set(0, w.h(0, 0), 0); h.obj.rotation.y = .5; h.sync();
+const fx = new Fx(g.scene), tl = new Tele(); const Hs = {}; b.monstres.forEach((n, i) => { const H = Hs[n] = new Horde(n, CLIPS[n], 40); g.scene.add(H.grp); H.begin(); for (let k = 0; k < 7; k++) { const a = Math.random() * 6.28, r = 3 + Math.random() * 7, x = Math.cos(a) * r, z = Math.sin(a) * r; H.add(x, w.h(x, z), z, Math.atan2(-x, -z), 1, 1, 1, 'go', Math.random()); } H.end(); });
+for (let i = 0; i < 60; i++) w.update(.05, 0, 0); for (let i = 0; i < 40; i++) fx.ambient(b.amb, .05, { x: 0, z: 0 }), fx.update(.05, i * .05);
+fx.explosion(3.5, 0, 2, 1.7); fx.arc({ x: 0, y: .7, z: 0, ry: .5, r: 2.7, c: 0x9bff5a }); fx.num(3, 1.5, 2, 48, 0xffffff, .62, true); fx.num(-2, 1.5, 1, 17); fx.word(3.5, 2.4, 2, 0, 0xffd23c); tl.circle(-3, 4, 2.2, 1); tl.line(-1, -3, 2.4, 9, .9, 1); for (let i = 0; i < 4; i++) { fx.update(.025, 1); tl.update(.15); }
+U.uTime.value = 4; U.uFocus.value.set(0, 0, 0); const P = innerHeight > innerWidth; const v = q.get('vue') || 'jeu'; if (v === 'jeu') { g.cam.fov = P ? 50 : 40; g.cam.position.set(0, P ? 15.5 : 11.5, P ? 13.5 : 10.5); g.cam.lookAt(0, 0, P ? -1.2 : -.6); } else if (v === 'haut') { g.cam.fov = 50; g.cam.position.set(0, 60, 45); g.cam.lookAt(0, 0, 0); U.uCurve.value = 0; } else { g.cam.fov = P ? 55 : 40; g.cam.position.set(1.5, 2.1, 6); g.cam.lookAt(0, 1.7, 0); g.shR = 24; }
+g.cam.updateProjectionMatrix(); g.render(); g.render(); window.ready = 1; console.log('tri', g.r.info.render.triangles, 'calls', g.r.info.render.calls);
+</script>

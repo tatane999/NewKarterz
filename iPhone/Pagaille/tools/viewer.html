@@ -1,0 +1,14 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Visionneuse de modèles</title><style>body{margin:0;background:#8cf}canvas{display:block;width:100vw;height:100vh}</style><canvas id="c"></canvas>
+<script type="module">
+// Planche de contrôle : ?m=renarde,panda&rx=.15&ry=.5&cols=4
+import { THREE, U, G, Gfx, loadModels, Actor, Props, toon } from '../js/gfx.js';
+const q = new URLSearchParams(location.search); loadModels(); const g = new Gfx(document.getElementById('c')); g.forceDpr = 1; g.setQuality(+(q.get('q') ?? 2));
+const names = q.get('m') === 'all' || !q.get('m') ? Object.keys(G) : q.get('m').split(','), cols = +(q.get('cols') || Math.ceil(Math.sqrt(names.length * innerWidth / innerHeight))), rows = Math.ceil(names.length / cols);
+U.uCurve.value = 0;  U.uFog.value.set(900, 1000); g.shR = 14; g.shOff = 0; g.cam.fov = 20; const ry = +(q.get('ry') || .45), rx = +(q.get('rx') || .2);
+const grp = new THREE.Group(); g.scene.add(grp);
+names.forEach((n, i) => { const m = G[n], h = Math.max(m.mx[1] - m.mn[1], (m.mx[0] - m.mn[0]) * .85, (m.mx[2] - m.mn[2]) * .7), s = 1.7 / h, x = (i % cols - (cols - 1) / 2) * 2.15, y = ((rows - 1) / 2 - Math.floor(i / cols)) * 2.15 - .85;
+  let o; if (m.bones.length > 1) { const a = new Actor(n); a.obj.position.set(0, 0, 0); a.sync(); o = a.grp; } else { const p = new Props(n, 1, { outline: !q.get('no') }); p.begin(); p.add(0, 0, 0); p.end(); o = p.grp; }
+  const w = new THREE.Group(); w.add(o); o.position.y = -m.mn[1]; w.scale.setScalar(s); w.rotation.set(rx, ry, 0, 'XYZ'); w.position.set(x, y, 0); grp.add(w); });
+const d = Math.max(rows * 2.15 / 2 / Math.tan(.1745), cols * 2.15 / 2 / Math.tan(.1745) / (innerWidth / innerHeight)); g.cam.position.set(0, 0, d + 1); g.cam.lookAt(0, 0, 0); g.cam.updateProjectionMatrix(); U.uHor.value.set(0x9fd8ff);
+g.scene.background = new THREE.Color(0x9fd8ff); g.fx.uVig.value = 0; U.uOut.value = .0009; g.render(); g.render(); window.ready = 1; window.info = g.r.info.render;
+</script>
