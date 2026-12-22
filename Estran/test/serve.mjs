@@ -1,0 +1,3 @@
+import http from 'http'; import fs from 'fs'; import path from 'path';
+const T = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', mp3: 'audio/mpeg', png: 'image/png', webp: 'image/webp', woff2: 'font/woff2', txt: 'text/plain' };
+export function serve(dir = 'dist', port = 0) { return new Promise(r => { const s = http.createServer((q, a) => { const f = path.join(dir, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html')); fs.readFile(f, (e, d) => { if (e) { a.writeHead(404); a.end(); } else { a.writeHead(200, { 'content-type': T[f.split('.').pop()] || 'application/octet-stream' }); a.end(d); } }); }).listen(port, () => r({ s, url: 'http://localhost:' + s.address().port + '/' })); }); }

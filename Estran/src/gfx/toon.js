@@ -1,0 +1,90 @@
+// Matériau « dessin animé » des décors : couleurs de sommets, deux tons, ombre portée, brume, liseré.
+import * as THREE from 'three';
+import { G, SHADOW_GLSL, FOG_GLSL, shadowDefines } from './core.js';
+
+export const LIT_GLSL = /* glsl */`
+uniform vec3 uSun,uSunCol,uShade,uRim;
+vec3 toon(vec3 alb, vec3 N, vec3 V, float ao, float sh, float soft, float rimK){
+  float ndl=dot(N,uSun); float h=ndl*.5+.5; h*=mix(.72,1.,ao);
+  float lit=smoothstep(.52-soft,.52+soft,h)*sh;
+  float deep=smoothstep(.36,.10,h*mix(.45,1.,ao))*.55 + (1.-smoothstep(.12,.42,ao))*.35;
+  float g=dot(alb,vec3(.3,.59,.11)); vec3 sAlb=mix(vec3(g),alb,1.18);
+  vec3 shade=sAlb*uShade; shade=mix(shade,shade*uShade*1.05,clamp(deep,0.,1.));
+  vec3 c=mix(shade,alb*uSunCol,lit);
+  float fr=1.-clamp(dot(N,V),0.,1.); float rim=smoothstep(.62,.86,fr)*smoothstep(-.35,.45,ndl)*rimK; c+=uRim*alb*rim*.55+uRim*rim*.10;
+  return c;
+}`;
+const VS = /* glsl */`
+#include <common>
+#include <skinning_pars_vertex>
+attribute vec3 aCol; attribute float aAo;
+varying vec3 vCol,vN,vW; varying float vAo; 
+#ifdef SWAY
+uniform float uTime; attribute float aSway;
+#endif
+#ifdef USE_MAP2
+varying vec2 vUv2;
+#endif
+void main(){
+  vec3 transformed=position; vec3 objectNormal=normal; vCol=aCol; vAo=aAo;
+  #ifdef USE_INSTANCING_COLOR
+   vCol*=instanceColor;
+  #endif
+  #ifdef USE_MAP2
+   vUv2=uv;
+  #endif
+  vec4 w=vec4(transformed,1.);
+  #ifdef USE_INSTANCING
+   w=instanceMatrix*w; objectNormal=mat3(instanceMatrix)*objectNormal;
+  #endif
+  w=modelMatrix*w;
+  #ifdef SWAY
+   float ph=w.x*.35+w.z*.27; w.xz+=vec2(sin(uTime*1.7+ph),cos(uTime*1.3+ph*1.3))*aSway*.12; w.xz+=vec2(sin(uTime*5.+ph*4.))*aSway*.02;
+  #endif
+  vW=w.xyz; vN=normalize(mat3(modelMatrix)*objectNormal);
+  gl_Position=projectionMatrix*viewMatrix*w;
+}`;
+const FS = /* glsl */`
+varying vec3 vCol,vN,vW; varying float vAo; uniform vec3 uTint; uniform float uSoft,uRimK,uGlow; uniform float uTime;
+#ifdef USE_MAP2
+uniform sampler2D map2; varying vec2 vUv2;
+#endif
+${SHADOW_GLSL}${FOG_GLSL}${LIT_GLSL}
+#ifdef EXTRA
+EXTRA_GLSL
+#endif
+void main(){
+  vec3 N=normalize(vN); if(!gl_FrontFacing) N=-N; vec3 V=normalize(cameraPosition-vW); vec3 a=vCol*uTint; float glow=uGlow;
+  #ifdef USE_MAP2
+   vec4 tx=texture2D(map2,vUv2); if(tx.a<.5) discard; a*=tx.rgb;
+  #endif
+  #ifdef EXTRA
+   extra(a,N,glow);
+  #endif
+  float sh=shadowAt(vW,dot(N,uSun)); vec3 c=toon(a,N,V,vAo,sh,uSoft,uRimK); c=mix(c,a*1.6,glow);
+  c=applyFog(c,vW,cameraPosition,uSun); c=mix(c,c*uDimCol*2.,uDim); gl_FragColor=vec4(c,1.);
+}`;
+export function toonMat(o = {}) {
+  const defines = { ...shadowDefines }; if (o.sway) defines.SWAY = 1; if (o.map) defines.USE_MAP2 = 1; if (o.extra) defines.EXTRA = 1;
+  const m = new THREE.ShaderMaterial({
+    defines, vertexShader: VS, fragmentShader: FS.replace('EXTRA_GLSL', o.extra || ''), side: o.side ?? THREE.FrontSide,
+    uniforms: { ...G, uTint: { value: new THREE.Color(o.tint ?? 0xffffff) }, uSoft: { value: o.soft ?? .035 }, uRimK: { value: o.rim ?? .6 }, uGlow: { value: o.glow ?? 0 }, map2: { value: o.map ?? null }, ...(o.uniforms || {}) },
+  });
+  if (o.map) { m.defines.USE_UV = 1; }
+  return m;
+}
+// Contour par coque inversée, d'épaisseur constante à l'écran
+export function outlineMat(o = {}) {
+  return new THREE.ShaderMaterial({
+    side: THREE.BackSide, uniforms: { ...G, uW: { value: o.w ?? 2.2 }, uInkC: { value: new THREE.Color(o.color ?? 0x141a33) } },
+    vertexShader: `#include <common>
+    attribute vec3 aCol; uniform float uW; uniform vec2 uRes; varying vec3 vCol; varying vec3 vW;
+    void main(){ vec4 w=vec4(position,1.); vec3 n=normal; 
+     #ifdef USE_INSTANCING
+      w=instanceMatrix*w; n=mat3(instanceMatrix)*n;
+     #endif
+     w=modelMatrix*w; vW=w.xyz; vec4 p=projectionMatrix*viewMatrix*w; vec4 q=projectionMatrix*viewMatrix*vec4(w.xyz+normalize(mat3(modelMatrix)*n)*.01,1.);
+     vec2 d=(q.xy/q.w-p.xy/p.w)*uRes; float l=length(d); float k=uW*uRes.y/800.*clamp(14./p.w,.12,1.); if(l>1e-5) p.xy+=d/l*k*2./uRes*p.w; p.z+=.0004*p.w; vCol=aCol; gl_Position=p; }`,
+    fragmentShader: `varying vec3 vCol; varying vec3 vW; uniform vec3 uInkC,uSun; ${FOG_GLSL} void main(){ vec3 c=mix(uInkC,vCol*.32,.45); c=applyFog(c,vW,cameraPosition,uSun); c=mix(c,c*uDimCol*2.,uDim); gl_FragColor=vec4(c,1.); }`,
+  });
+}
