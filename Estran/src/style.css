@@ -4,3 +4,19 @@
 @font-face{font-family:"Barlow Condensed";font-weight:700;src:url(a/fonts/bc700.woff2) format("woff2");font-display:block}
 @font-face{font-family:"Barlow Condensed";font-weight:800;src:url(a/fonts/bc800.woff2) format("woff2");font-display:block}
 @font-face{font-family:"Nanum Pen Script";src:url(a/fonts/pen.woff2) format("woff2");font-display:block}
+:root{--marine:#132250;--nuit:#0b1433;--petrole:#1f5f73;--cire:#ffc81f;--bouee:#e8412c;--ecume:#fbf6e8;--verre:#7fc9b4;--ardoise:#4f5f80;--vent:#3fb4e6;--terre:#d9962f;--feu:#f0532a;--bois:#3fa95e;--titre:"Dela Gothic One",sans-serif;--txt:"Barlow Condensed",sans-serif;--main:"Nanum Pen Script",cursive;--sl:max(14px,env(safe-area-inset-left));--sr:max(14px,env(safe-area-inset-right))}
+.el-vent{--e:var(--vent);--e2:#0c4a86}.el-terre{--e:var(--terre);--e2:#6b3d14}.el-feu{--e:var(--feu);--e2:#8f1420}.el-bois{--e:var(--bois);--e2:#11533a}
+.eli{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+#cine{position:absolute;inset:0;pointer-events:none;overflow:hidden;font-family:var(--txt);color:#fff;z-index:20}
+.cb{position:absolute;left:-2%;right:-2%;height:11%;background:#05070f;transition:transform .22s cubic-bezier(.2,.8,.2,1)}.cb.top{top:0;transform:translateY(-101%)}.cb.bot{bottom:0;transform:translateY(101%)}.barred .cb{transform:none}
+.cname{position:absolute;inset:0;display:none}.cname.on{display:block}
+.cn{position:absolute;left:0;bottom:15%;padding-left:calc(var(--sl) + 18px);transform:rotate(-4deg);transform-origin:0 100%;filter:drop-shadow(0 .5vmin 0 rgba(5,8,25,.55))}
+.cn-bar{position:absolute;left:-10vw;right:-14vw;top:34%;bottom:-6%;background:linear-gradient(90deg,var(--e2),var(--e) 60%,transparent);clip-path:polygon(0 18%,100% 0,94% 60%,100% 100%,0 86%);animation:cbar .28s cubic-bezier(.1,.9,.2,1) both}
+.cn-el{position:relative;display:inline-flex;align-items:center;gap:.5em;font:800 clamp(13px,3.6vmin,20px)/1 var(--txt);letter-spacing:.14em;text-transform:uppercase;background:var(--ecume);color:var(--e2);padding:.32em .8em .32em .5em;clip-path:polygon(3% 0,100% 0,97% 100%,0 100%);animation:cin .2s .06s both}
+.cn-t{position:relative;font:400 clamp(30px,12.5vmin,68px)/1.08 var(--titre);white-space:nowrap;color:#fff;-webkit-text-stroke:.16em var(--nuit);paint-order:stroke fill;letter-spacing:-.015em;margin-top:.04em}
+.cn-t .w{display:inline-block}.cn-t i{display:inline-block;font-style:normal;animation:cl .26s calc(.05s + var(--i)*.022s) cubic-bezier(.15,1.5,.4,1) both}
+.cn-p{position:relative;font:700 clamp(13px,3.8vmin,21px)/1 var(--txt);letter-spacing:.06em;color:var(--ecume);text-shadow:0 .1em 0 var(--nuit);animation:cin .25s .3s both}.cn-p em{font-style:normal;color:var(--cire);letter-spacing:.1em;margin-left:.6em}
+.cname.out .cn{animation:cout .26s cubic-bezier(.7,0,1,.5) forwards}
+@keyframes cbar{from{transform:translateX(-100%)}}@keyframes cin{from{opacity:0;transform:translateX(-1.4em)}}@keyframes cl{from{opacity:0;transform:translateY(.5em) scale(2.1) rotate(9deg)}}@keyframes cout{to{transform:rotate(-4deg) translateX(-110%)}}
+.cband{position:absolute;inset:0;opacity:0}.cband i,.cband b{position:absolute;left:-5%;right:-5%;height:24%;background:var(--e2);opacity:.96}.cband i{top:-3%;transform:rotate(-3deg) translateY(-100%);border-bottom:.9vmin solid var(--e)}.cband b{bottom:-3%;transform:rotate(-3deg) translateY(100%);border-top:.9vmin solid var(--e)}.cband.on{opacity:1}.cband.on i,.cband.on b{transform:rotate(-3deg);transition:transform .16s cubic-bezier(.1,.9,.2,1)}
+.csub{position:absolute;left:12%;right:12%;bottom:4.2%;text-align:center;opacity:0;font:600 clamp(15px,4.7vmin,23px)/1.2 var(--txt);text-shadow:0 0 .3em #05070f,0 .08em 0 #05070f}.csub.on{opacity:1}.csub b{color:var(--cire);margin-right:.5em;font-weight:700}.csub.big{left:8%;right:8%;bottom:auto;top:50%;transform:translateY(-50%)}

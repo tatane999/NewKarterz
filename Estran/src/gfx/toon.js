@@ -25,6 +25,9 @@ uniform float uTime; attribute float aSway;
 #ifdef USE_MAP2
 varying vec2 vUv2;
 #endif
+#ifdef EXTRA
+varying vec3 vLoc;
+#endif
 void main(){
   vec3 transformed=position; vec3 objectNormal=normal; vCol=aCol; vAo=aAo;
   #ifdef USE_INSTANCING_COLOR
@@ -42,10 +45,17 @@ void main(){
    float ph=w.x*.35+w.z*.27; w.xz+=vec2(sin(uTime*1.7+ph),cos(uTime*1.3+ph*1.3))*aSway*.12; w.xz+=vec2(sin(uTime*5.+ph*4.))*aSway*.02;
   #endif
   vW=w.xyz; vN=normalize(mat3(modelMatrix)*objectNormal);
+  #ifdef EXTRA
+   vLoc=position;
+  #endif
   gl_Position=projectionMatrix*viewMatrix*w;
 }`;
 const FS = /* glsl */`
-varying vec3 vCol,vN,vW; varying float vAo; uniform vec3 uTint; uniform float uSoft,uRimK,uGlow; uniform float uTime;
+varying vec3 vCol,vN,vW; varying float vAo; uniform vec3 uTint;
+#ifdef EXTRA
+varying vec3 vLoc;
+#endif
+ uniform float uSoft,uRimK,uGlow; uniform float uTime;
 #ifdef USE_MAP2
 uniform sampler2D map2; varying vec2 vUv2;
 #endif

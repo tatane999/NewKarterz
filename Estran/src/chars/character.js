@@ -73,7 +73,7 @@ void main(){
   float sh=1.; if(p>.5) sh=softShadow(vW+N*(hair?.055:.030)+uSun*.02,ndl); else sh=mix(1.,softShadow(vW+N*.10+uSun*.09,1.),.999);
   float s=.022+fwidth(h)*.7; float lit=smoothstep(.50-s,.50+s,h)*sh; if(p<.5) lit*=1.-mk; if(p>12.5&&p<13.5) lit*=step(1.288+abs(vR.x)*.35,vR.y)<.5?1.:0.;
   float deep=(1.-smoothstep(.10,.34,ao))+smoothstep(.30,.10,h)*.45; if(skin) deep*=.6; vec3 sd=a*tint; sd*=mix(1.,.72,clamp(deep,0.,1.)); vec3 c=mix(sd,min(a*uSunCol,vec3(1.)),lit);
-  if(fa>0.){ vec3 f=mix(ft.rgb*mix(tint,vec3(1.),.45),ft.rgb*min(uSunCol,vec3(1.)),lit); c=mix(c,f,fa); float li=max(ft.r,max(ft.g,ft.b)); c+=ft.rgb*uEye*fa*smoothstep(.35,.7,li)*2.2; }
+  if(fa>0.){ vec3 f=mix(ft.rgb*mix(tint,vec3(1.),.45),ft.rgb*min(uSunCol,vec3(1.)),lit); c=mix(c,f,fa); float li=max(ft.r,max(ft.g,ft.b)); float st=(li-min(ft.r,min(ft.g,ft.b)))/max(li,.01), yy=(vR.y-1.325)/.22; float ek=smoothstep(.30,.36,yy)*smoothstep(.72,.66,yy)*smoothstep(.10,.18,abs(vR.x)/.11); c+=(ft.rgb*1.1+.05)*uEye*fa*smoothstep(.3,.6,li)*step(ft.r,ft.b+.12+st*.0)*ek*.8; }
   if(hair){ float e=abs(vH.x), t=vH.y, fw=fwidth(vH.x), rn=vH.z;
     // reflet : court éclat taillé en biseau sur le haut des mèches
     vec3 S=normalize((vR-vec3(0.,1.47,-.03))); float band=S.y+vH.x*.07+(rn-.5)*.16; float hl=smoothstep(.50,.52,band)*(1.-smoothstep(.56+.05*(1.-e),.58+.05*(1.-e),band))*step(e,.62)*step(.10,t)*step(t,.86)*step(.02,e+t*.2); c=mix(c,uHairHi,hl*lit*.55);
@@ -134,7 +134,7 @@ export class Character {
     // cheveux et tissus : ressort entraîné par la vitesse
     if (dt > 0) { this.root.updateWorldMatrix(true, false); _v.set(0, 1.5, 0).applyMatrix4(this.root.matrixWorld); if (!this.lastOk || _v.distanceTo(this.last) > 3) { this.last.copy(_v); this.lastOk = 1; } _w.subVectors(_v, this.last).divideScalar(Math.max(dt, .004)); this.last.copy(_v); _q.copy(this.root.quaternion).invert(); if (this.root.parent) { this.root.getWorldQuaternion(_q).invert(); } _w.applyQuaternion(_q).multiplyScalar(-.012); const w = this.extraWind; if (w) _w.add(w); _w.clampLength(0, .085); const t = G.uTime.value; _w.x += Math.sin(t * 2.1 + this.phase) * .004; this.windV.addScaledVector(_v.subVectors(_w, this.wind), dt * 130).multiplyScalar(Math.exp(-dt * 11)); this.wind.addScaledVector(this.windV, dt); this.u.uWind.value.copy(this.wind); }
     // clignements
-    if (this.hd && (this.expr === 'neutre' || this.expr === 'calme' || this.expr === 'fache' || this.blinking)) { this.blinkT -= dt; if (this.blinkT < 0) { if (this.blinking) { this.setFace(this.blinking); this.blinking = null; this.blinkT = 1.6 + Math.random() * 3.4; } else { this.blinking = this.expr; this.setFace('ferme'); this.blinkT = .09; } } }
+    if (this.hd && !this.noBlink && (this.expr === 'neutre' || this.expr === 'calme' || this.expr === 'fache' || this.blinking)) { this.blinkT -= dt; if (this.blinkT < 0) { if (this.blinking) { this.setFace(this.blinking); this.blinking = null; this.blinkT = 1.6 + Math.random() * 3.4; } else { this.blinking = this.expr; this.setFace('ferme'); this.blinkT = .09; } } }
   }
   face(e) { this.blinking = null; this.blinkT = 2; this.setFace(e); }
   glow(c, k) { if (c) this.u.uGlowC.value.set(c); this.u.uGlowK.value = k; }
