@@ -76,7 +76,7 @@
 .tr-te b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font:400 calc(var(--u)*9)/.95 var(--ti);color:var(--ecume);-webkit-text-stroke:.14em var(--marine);paint-order:stroke fill}
 .tr-te p{position:absolute;left:-40%;right:-40%;top:calc(100% + var(--u)*4.2);text-align:center;font-weight:700;font-size:calc(var(--u)*5);line-height:1;color:var(--ecume);text-shadow:0 0 calc(var(--u)*1.5) var(--nuit),0 .08em 0 var(--nuit)}
 /* nom de la technique */
-.tr-nt{inset:0}.tr-nt h2{position:absolute;left:calc(var(--u)*5.5);bottom:9.5%;transform:rotate(-7deg);transform-origin:0 100%;font:400 calc(var(--u)*24.5)/.80 var(--ti);letter-spacing:-.045em}
+.tr-nt{inset:0}.tr-nt h2{position:absolute;left:calc(var(--u)*9);bottom:9.5%;transform:rotate(-7deg);transform-origin:0 100%;font:400 calc(var(--u)*22.6)/.80 var(--ti);letter-spacing:-.045em}
 .tr-nt h2 span{display:flex}.tr-nt h2 span:nth-child(2){font-size:.52em;line-height:.95;margin-left:2.35em}.tr-nt h2 span:nth-child(3){margin-left:.18em}
 .tr-nt h2 i{font-style:normal;position:relative;display:inline-block;animation:vaguelette .55s calc(var(--i)*.045s) cubic-bezier(.15,1.7,.4,1) both}
 .tr-nt h2 i:before{content:attr(d);position:absolute;left:0;top:0;-webkit-text-stroke:.17em var(--nuit);color:var(--nuit)}
