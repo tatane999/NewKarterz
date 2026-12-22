@@ -117,6 +117,7 @@ export class Stage {
       G.uShadowMat.value.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse);
       const bg = s.background; s.background = null; s.overrideMaterial = this.depthMat; r.setRenderTarget(this.shadowRT); r.setClearColor(0xffffff, 1); r.clear(); r.render(s, c); s.overrideMaterial = null; s.background = bg;
     }
+    this.reflet?.rend(r, s, this.camera, this.W, this.H);
     r.setRenderTarget(this.rt); r.setClearColor(0x000000, 1); r.clear(); r.render(s, this.camera);
     const px = m => t => m.uniforms.px.value.set(1 / t.width, 1 / t.height); const C = this.chain, U = this.ups;
     this.mBright.uniforms.t.value = this.rt.texture; this.mBright.uniforms.th.value = this.bloomTh; px(this.mBright)(this.rt); this._pass(this.mBright, C[0]);
