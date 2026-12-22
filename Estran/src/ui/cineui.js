@@ -6,6 +6,7 @@ export const elIcon = (e, s = 20) => `<svg class="eli el-${e}" viewBox="0 0 24 2
 export class CineUI {
   constructor(el) { this.el = el; el.innerHTML = '<div class="cb top"></div><div class="cb bot"></div><div class="cband"><i></i><b></b></div><div class="cname"></div><div class="csub"></div>'; const q = s => el.querySelector(s); this.n = q('.cname'); this.s = q('.csub'); this.bd = q('.cband'); }
   name(tech, lv) { const E = ELEMENTS[tech.el]; const L = tech.nom.split(' '); let k = 0; this.n.innerHTML = `<div class="cn el-${tech.el}"><div class="cn-bar"></div><div class="cn-el">${elIcon(tech.el, 30)}<span>${E.nom}</span></div><div class="cn-t">${L.map(w => `<span class="w">${[...w].map(c => `<i style="--i:${k++}">${c}</i>`).join('')}</span>`).join(' ')}</div><div class="cn-p">${PALIERS[lv - 1]}<em>${'●'.repeat(lv)}${'○'.repeat(5 - lv)}</em></div></div>`; this.n.className = 'cname on'; }
+  maree(nous) { let k = 0; this.n.innerHTML = `<div class="cn mh${nous ? '' : ' eux'}"><div class="mh-o"><i></i><i></i></div><div class="cn-t">${['Marée', 'haute'].map(w => `<span class="w">${[...w].map(c => `<i style="--i:${k++}">${c}</i>`).join('')}</span>`).join(' ')}</div></div>`; this.n.className = 'cname on'; }
   nameOut() { if (this.n.classList.contains('on')) this.n.className = 'cname on out'; }
   nameOff() { this.n.className = 'cname'; this.n.innerHTML = ''; }
   bars(k) { this.el.classList.toggle('barred', !!k); }

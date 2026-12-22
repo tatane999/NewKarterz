@@ -130,6 +130,15 @@ CLIPS = {
  'talk':('80_14',44,364,(120,300)), 'argue':('80_48',40,246,None), 'laugh':('79_70',20,162,None), 'wave':('141_16',0,58,None),
  'cast':('120_03',62,196,None), 'jump':('118_05',28,104,None), 'pitch':('124_01',72,136,None), 'punch':('144_20',236,340,None),
  'helico':('85_08',116,222,None), 'getback':('77_01',0,120,(60,110)),
+ # match : recul et pas chassés en défense, célébrations
+ 'back':('143_39',14,135,(26,46)), 'side':('143_40',20,150,(22,46)), 'avion':('143_36',10,166,None), 'roue':('144_01',246,350,None), 'macarena':('143_35',160,292,None),
+ 'poulet':('143_34',4,160,None), 'tope':('141_22',10,46,None), 'genoux':('14_06',395,570,(24,44)), 'etire':('141_13',8,84,None),
+ # habitants : métiers, attentes, démarches, gestes de conversation
+ 'peche':('79_34',88,158,(46,66)), 'melange':('79_13',30,142,(34,70)), 'marteau':('62_07',58,212,(26,60)), 'balai':('13_23',400,560,(24,70)), 'corde':('62_21',290,720,(40,100)),
+ 'mange':('79_15',34,190,(60,140)), 'ecrit':('79_31',28,118,(30,76)), 'boit':('79_38',24,124,None), 'assis':('14_30',480,612,(40,110)), 'pensif':('13_04',395,540,(50,120)),
+ 'vieux':('137_32',130,900,(90,150)), 'ado':('137_19',420,1200,(90,150)), 'dame':('137_23',700,1130,(90,150)), 'costaud':('137_41',60,900,(90,150)),
+ 'pasvieux':('142_07',60,1500,(30,56)), 'pasenfant':('142_01',60,620,(24,44)), 'pascool':('142_04',90,560,(26,44)),
+ 'epaules':('141_21',10,46,None), 'montre':('14_24',672,768,None), 'salut':('111_02',22,96,None), 'main_':('141_23',4,60,None), 'piano':('79_18',36,168,(30,100)),
 }
 def build():
     from scipy.ndimage import gaussian_filter1d
@@ -139,8 +148,10 @@ def build():
     for nm,(f,a,b,loop) in CLIPS.items():
         if not os.path.exists(f"{SRC}/{int(f.split('_')[0]):03d}/{f}.bvh"): print('absent',f); continue
         D,h,n = load(f); b=min(b,n); D=[d[a:b] for d in D]; h=h[a:b].copy(); n=b-a
+        if nm.startswith('pas'):   # démarches filmées en rond : on garde la portion la plus droite
+            w=70; g=[np.linalg.norm((h[i+w]-h[i])[[0,2]]) for i in range(0,n-w)]; i=int(np.argmax(g)); D=[d[i:i+w] for d in D]; h=h[i:i+w].copy(); n=w
         # face à +Z au départ (ou dans le sens de la course)
-        if loop and nm in('walk','jog','sprint'): v=h[-1]-h[0]
+        if loop and nm in('walk','jog','sprint','pasvieux','pasenfant','pascool'): v=h[-1]-h[0]
         else: v=D[0][:3].apply([0,0,1]).mean(0)
         yaw=math.atan2(v[0],v[2]); Y=R.from_rotvec([0,-yaw,0]); D=[Y*d for d in D]; h=Y.apply(h-[h[0][0],0,h[0][2]])
         W,L=to_local(D,n); speed=0
@@ -150,7 +161,7 @@ def build():
                 for l in range(lo,min(hi,n-i-3)+1):
                     e=((X[i:i+3]-X[i+l:i+l+3])**2).sum()/3
                     if e<best[0]: best=(e,i,l)
-            e,i,l=best; k=max(2,min(6,l//5)); speed=float((h[i+l]-h[i])[2]/(l/30))
+            e,i,l=best; k=max(2,min(6,l//5)); dv=(h[i+l]-h[i])/(l/30); speed=float(dv[0] if nm=='side' else dv[2])
             q=[]
             for r in L:
                 Q=r.as_quat()[i:i+l].copy(); T=r.as_quat()
@@ -177,4 +188,4 @@ def build():
     os.makedirs(OUT,exist_ok=True); open(OUT+'/clips.bin','wb').write(blob); json.dump(meta,open(OUT+'/clips.json','w'),separators=(',',':'))
     print(len(blob)//1024,'Ko'); return rows
 if __name__=='__main__' and sys.argv[1]=='build':
-    rows=build(); draw_sheet(rows[:19],TMP+'/c1.png',chh=104); draw_sheet(rows[19:],TMP+'/c2.png',chh=104)
+    rows=build(); draw_sheet(rows[:19],TMP+'/c1.png',chh=104); draw_sheet(rows[19:36],TMP+'/c2.png',chh=104); draw_sheet(rows[36:52],TMP+'/c3.png',chh=104); draw_sheet(rows[52:],TMP+'/c4.png',chh=104)

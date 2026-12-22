@@ -1,0 +1,5 @@
+// Les passants : personne dans un mur, personne dans le vide, la phrase s'affiche en passant près d'eux
+export default async ({ step, shot, ev }) => {
+  await step(.4, .05); console.log(await ev(() => { const S = J.sc, W = S.W, F = []; for (const c of S.passants.L) { const L = c.va || [[c.root.position.x, c.root.position.z]]; L.forEach((a, i) => { const b = L[(i + 1) % L.length]; for (let k = 0; k <= 1; k += .1) { const x = a[0] + (b[0] - a[0]) * k, z = a[1] + (b[1] - a[1]) * k, y = W.ground(x, z, 9); if (y == null) { F.push(c.id + ' vide ' + x.toFixed(1) + ',' + z.toFixed(1)); break; } if (S.mur(x, y + .9, z)) { F.push(c.id + ' mur ' + x.toFixed(1) + ',' + z.toFixed(1)); break; } } }); } return 'défauts : ' + (F.join(' ; ') || 'aucun'); }));
+  for (const [x, z, r, n] of [[9, -20.5, 3.3, 'place'], [-9, 8.5, -1.1, 'pecheur'], [6, -28, -2.2, 'banc'], [4.4, .6, -2.2, 'bar'], [-38, 6, -.9, 'docker'], [4, -18.8, -2.2, 'balai']]) { await ev(([x, z, r]) => J.sc.pose([x, z, r]), [x, z, r]); await step(1.4, .05); await shot(n); }
+};

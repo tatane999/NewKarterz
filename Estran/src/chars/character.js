@@ -26,15 +26,16 @@ function charGeometry(def, lod, sl, rond) {
 const VCOMMON = /* glsl */`
 #include <common>
 #include <skinning_pars_vertex>
-attribute vec4 aInf,aHair; uniform float uFat,uGlove; uniform vec3 uWind;
+attribute vec4 aInf,aHair; uniform float uFat,uGlove,uTrou; uniform vec3 uWind;
 float armT(vec3 p){ return (abs(p.x)-.116)*.7431-(p.y-1.212)*.6691; }
 bool isHair(float pt){ return pt>7.5&&pt<11.5; }
-void bodyDeform(inout vec3 p, vec3 n){ float pt=aInf.x; if(!isHair(pt)){ p+=n*aInf.y*uFat; if(pt>3.5&&pt<4.5&&uGlove>.5) p+=n*.0075*smoothstep(.385,.41,armT(p)); } else p+=uWind*aInf.w; }
+// pantalon : le bas du short et la jambe se rejoignent en un tube droit qui casse sur la chaussure
+void bodyDeform(inout vec3 p, inout vec3 n){ float pt=aInf.x; if(uTrou>.5&&pt>2.5&&pt<6.5&&p.y<(pt<3.5?.66:.60)){ vec2 a=vec2(sign(p.x)*.082,-.002), d=p.xz-a; float l=length(d), y=p.y, an=atan(d.y,d.x*sign(p.x)); float pli=(sin(y*74.+an*2.)*.5+.5)*.0034*smoothstep(.36,.10,y)+(sin(y*52.-an*3.)*.5+.5)*.0026*smoothstep(.12,.0,abs(y-.43)); float r=mix(.0565,.0735,smoothstep(.05,.47,y))+pli; float k=pt<3.5?smoothstep(.66,.52,y):smoothstep(.60,.54,y); r=pt<3.5?min(l,r-.0015):r; if(l>1e-4){ vec2 q=d/l; p.xz=mix(p.xz,a+q*r,k); if(pt>3.5) n=normalize(mix(n,vec3(q.x,.04+cos(y*74.+an*2.)*.16*smoothstep(.36,.10,y),q.y),k)); } } if(!isHair(pt)){ p+=n*aInf.y*uFat; if(pt>3.5&&pt<4.5&&uGlove>.5) p+=n*.0075*smoothstep(.385,.41,armT(p)); } else p+=uWind*aInf.w; }
 `;
 const VS = VCOMMON + /* glsl */`
 varying vec3 vR,vRN,vN,vW; varying vec4 vI,vH;
 void main(){
-  vec3 transformed=position; vec3 objectNormal=normal; bodyDeform(transformed,normal); vR=position; vRN=normal; vI=aInf; vH=aHair;
+  vec3 transformed=position; vec3 objectNormal=normal; bodyDeform(transformed,objectNormal); vR=position; vRN=normal; vI=aInf; vH=aHair;
   if(isHair(aInf.x)&&aInf.x<10.5){ vec3 s=normalize((position-vec3(0.,1.47,-.03))*vec3(1.,.9,1.)); objectNormal=normalize(mix(normal,s,aInf.x<8.5?.62:.25)); }
   if(aInf.x<.5) objectNormal=normalize(objectNormal*vec3(1.,.55,1.)+vec3(0.,.05,.22*step(0.,position.z)));
   #include <skinbase_vertex>
@@ -55,7 +56,7 @@ vec3 baseColor(vec3 r, vec3 rn, vec4 inf){
   else if(p<3.5){ c=uPal[3]; if(uTrou<.5){ float sx=abs(r.x)-.115; if(sx>0.&&abs(r.z-.002)<.013) c=uPal[2]; } if(r.y<.512&&uTrou<.5) c=mix(c,uPal[2],.0); }
   else if(p<4.5){ c=uPal[0]; float t=armT2(r); if(uGlove>.5&&t>.398){ c=uPal[10]; if(t<.418) c=uPal[2]; else if(rn.y>.35&&t<.478&&t>.440) c=uPal[2]; } }
   else if(p<5.5) c=uTrou>.5?uPal[3]:uPal[0];
-  else if(p<6.5){ c=uPal[4]; if(uTrou>.5) c=uPal[3]; else { float y=r.y; c=mix(c,uPal[5],step(.350,y)*step(y,.366)+step(.330,y)*step(y,.340)); } }
+  else if(p<6.5){ c=uPal[4]; if(uTrou>.5) c=uPal[3]*(1.-.22*step(.074,r.y)*step(r.y,.080)); else { float y=r.y; c=mix(c,uPal[5],step(.350,y)*step(y,.366)+step(.330,y)*step(y,.340)); } }
   else if(p<7.5){ c=uPal[6]; if(r.y<.0215) c=uPal[7]; else { float s=step(abs(r.y-.052-(r.z-.05)*.25),.008)*step(-.02,r.z)*step(r.z,.075)*step(.03,abs(abs(r.x)-.087)); c=mix(c,uPal[7],s); c=mix(c,uPal[7],step(.108,r.y)); if(r.z>.02&&r.z<.095&&r.y>.075) c=mix(c,vec3(.96),step(.5,fract(r.z*62.))*step(abs(abs(r.x)-.092),.014)); } }
   else if(p<8.5) c=mix(uPal[8],uTip,smoothstep(uTipAt-.02,uTipAt+.02,-inf.y)); else if(p<9.5) c=uPal[9]; else if(p<10.5) c=uPal[11]; else if(p<11.5) c=vec3(.10,.11,.17); else if(p<12.5) c=uPal[12];
   else { c=kitAt(vec3(sign(r.x)*.20,1.13,r.z)); float t=armT2(r); if(t>.376) c=uPal[2]; else if(t>.371) c*=.5; }
@@ -65,7 +66,7 @@ varying vec3 vR,vRN,vN,vW; varying vec4 vI,vH; uniform sampler2D uFace,uMask; un
 ${SHADOW_GLSL}${FOG_GLSL}${LIT_GLSL}${PALF}
 float softShadow(vec3 w,float ndl){ float nu=nuage(w); if(uShadowOn<.5) return nu; vec4 s=uShadowMat*vec4(w,1.); vec3 c=s.xyz/s.w*.5+.5; if(c.x<.005||c.y<.005||c.x>.995||c.y>.995||c.z>1.) return nu; float z=c.z-(.0017+.003*(1.-clamp(ndl,0.,1.))), t=1.6/float(SHADOW_RES), r=0.; for(int i=0;i<9;i++){ float f=float(i), a=f*2.39996, q=sqrt((f+.5)/9.)*1.9; r+=texture(uShadowMap,vec3(c.xy+vec2(cos(a),sin(a))*q*t*.8,z)); } return smoothstep(.36,.64,r/9.)*nu; }
 void main(){
-  vec3 V=normalize(cameraPosition-vW), N=normalize(vN); if(!gl_FrontFacing) N=-N; if(vI.x>3.5&&vI.x<4.5&&armT2(vR)<(uLong>.5?.383:.125)) discard; if(vI.x>4.5&&vI.x<5.5&&(uTrou<.5&&vR.y>.535||vR.y<.378)) discard; if(vI.x>12.5&&vI.x<13.5&&(vR.y<1.222||vR.y<1.262&&vR.z<.0)) discard; vec3 a=baseColor(vR,vRN,vI); float p=vI.x, ao=vI.z; if(!gl_FrontFacing){ if(p<.5||p>3.5) discard; a*=.50; ao*=.3; } bool hair=p>7.5&&p<8.5||(p>9.5&&p<10.5), skin=p<.5||(p>3.5&&p<4.5&&!(uGlove>.5&&armT2(vR)>.398))||(p>4.5&&p<5.5&&uTrou<.5)||(p>12.5&&p<13.5);
+  vec3 V=normalize(cameraPosition-vW), N=normalize(vN); if(!gl_FrontFacing) N=-N; if(vI.x>3.5&&vI.x<4.5&&armT2(vR)<(uLong>.5?.383:.125)) discard; if(vI.x>4.5&&vI.x<5.5&&(uTrou<.5&&vR.y>.535||vR.y<.378)) discard; if(vI.x>12.5&&vI.x<13.5&&(vR.y<1.222||vR.y<1.262&&vR.z<.0)) discard; if(uTrou>.5&&(vI.x>2.5&&vI.x<3.5&&vR.y<.548||vI.x>5.5&&vI.x<6.5&&vR.y>.381)) discard; vec3 a=baseColor(vR,vRN,vI); float p=vI.x, ao=vI.z; if(uTrou>.5&&p>2.5&&p<6.5) ao=max(ao,.72*smoothstep(-.1,.5,vR.y)+.2); if(!gl_FrontFacing){ if(p<.5||p>3.5) discard; a*=.50; ao*=.3; } bool hair=p>7.5&&p<8.5||(p>9.5&&p<10.5), skin=p<.5||(p>3.5&&p<4.5&&!(uGlove>.5&&armT2(vR)>.398))||(p>4.5&&p<5.5&&uTrou<.5)||(p>12.5&&p<13.5);
   float ndl=dot(N,uSun), h=ndl*.5+.5; vec4 ft=vec4(0.); float fa=0., mk=0.;
   if(p<.5){ vec2 u=vec2(vR.x/${FACE.w.toFixed(3)}+.5,(vR.y-${FACE.y0.toFixed(4)})/${FACE.w.toFixed(3)}); if(vR.z>0.&&u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){ ft=texture2D(uFace,u); fa=ft.a*smoothstep(.02,.16,vRN.z); ft.rgb/=max(ft.a,.004); float m=texture2D(uMask,u).r; float fw=max(fwidth(m),.02); mk=smoothstep(.5-fw,.5+fw,m)*smoothstep(.0,.2,vRN.z); } }
   // tons : chaque matière a sa propre ombre (peau rosée, tissus lavande, cheveux profonds)
@@ -86,14 +87,14 @@ void main(){
 }`;
 const OVS = VCOMMON + /* glsl */`
 uniform float uW; uniform vec2 uRes; varying vec3 vR,vRN; varying vec4 vI;
-void main(){ vec3 transformed=position; vec3 objectNormal=normal; bodyDeform(transformed,normal); vR=position; vRN=normal; vI=aInf;
+void main(){ vec3 transformed=position; vec3 objectNormal=normal; bodyDeform(transformed,objectNormal); vR=position; vRN=normal; vI=aInf;
   #include <skinbase_vertex>
   #include <skinnormal_vertex>
   #include <skinning_vertex>
   vec4 w=modelMatrix*vec4(transformed,1.); vec4 p=projectionMatrix*viewMatrix*w; vec4 q=projectionMatrix*viewMatrix*vec4(w.xyz+normalize(mat3(modelMatrix)*objectNormal)*.01,1.);
   vec2 d=(q.xy/q.w-p.xy/p.w)*uRes; float l=length(d); float k=uW*uRes.y/800.*clamp(7./(p.w*projectionMatrix[1][1]*.194),.42,1.3); if(aInf.x<.5&&position.z>.075&&abs(position.x)<.05&&position.y>1.35) k=0.; if(aInf.x>7.5&&aInf.x<11.5) k*=mix(1.,.55,-aInf.y);
   if(l>1e-5) p.xy+=d/l*k*2./uRes*p.w; p.z+=.00022*p.w; gl_Position=p; }`;
-const OFS = /* glsl */`varying vec3 vR,vRN; varying vec4 vI; uniform vec3 uGlowC; uniform float uGlowK; ${PALF} void main(){ if(vI.x>3.5&&vI.x<4.5&&armT2(vR)<(uLong>.5?.383:.125)) discard; if(vI.x>4.5&&vI.x<5.5&&(uTrou<.5&&vR.y>.535||vR.y<.378)) discard; if(vI.x>12.5&&vI.x<13.5&&(vR.y<1.222||vR.y<1.262&&vR.z<.0)) discard; vec3 a=baseColor(vR,vRN,vI); vec3 c=a*a*.16+vec3(.030,.018,.045); c+=uGlowC*uGlowK*.9; gl_FragColor=vec4(c,1.); }`;
+const OFS = /* glsl */`varying vec3 vR,vRN; varying vec4 vI; uniform vec3 uGlowC; uniform float uGlowK; ${PALF} void main(){ if(vI.x>3.5&&vI.x<4.5&&armT2(vR)<(uLong>.5?.383:.125)) discard; if(vI.x>4.5&&vI.x<5.5&&(uTrou<.5&&vR.y>.535||vR.y<.378)) discard; if(vI.x>12.5&&vI.x<13.5&&(vR.y<1.222||vR.y<1.262&&vR.z<.0)) discard; if(uTrou>.5&&(vI.x>2.5&&vI.x<3.5&&vR.y<.560||vI.x>4.5&&vI.x<5.5&&(vR.y>.542||vR.y<.392)||vI.x>5.5&&vI.x<6.5&&vR.y>.376)) discard; vec3 a=baseColor(vR,vRN,vI); vec3 c=a*a*.16+vec3(.030,.018,.045); c+=uGlowC*uGlowK*.9; gl_FragColor=vec4(c,1.); }`;
 const col = c => new THREE.Color(c ?? 0xffffff);
 export class Character {
   constructor(def, o = {}) {
@@ -119,7 +120,14 @@ export class Character {
   update(dt) {
     const P = this.pose, T = this.tmp, v = this.speed; const walk = Clips.walk, jog = Clips.jog, spr = Clips.sprint;
     // locomotion : marche -> trot -> sprint, cadence liée à la vitesse
-    let base = Clips[this.idle] || Clips.idle; const s = v / this.scaleH; if (s < .15) { this.phase += dt; sample(base, this.phase, P); if (this.idle === 'idle') { mulBone(P, 3, -7, 0, 0); mulBone(P, 4, -13, 0, 0); mulBone(P, 1, -3, 0, 0); } } else { const cyc = s < 1.9 ? walk : s < 4.6 ? jog : spr, wv = cyc.v; let rate = Math.max(.65, s / wv) / cyc.dur; rate = Math.min(rate, cyc === spr ? 2.15 : cyc === jog ? 1.85 : 1.6); this.cycle = ((this.cycle || 0) + rate * dt) % 1; sample(cyc, this.cycle * cyc.dur, P); if (s < 1.2) { sample(base, this.phase += dt, T); blend(P, T, 1 - (s - .15) / 1.05); } else if (s > 1.5 && s < 2.3) { const o = cyc === walk ? jog : walk; sample(o, this.cycle * o.dur, T); blend(P, T, cyc === walk ? Math.max(0, (s - 1.5) / .8) : Math.max(0, 1 - (s - 1.5) / .8)); } else if (s > 4 && s < 5.2) { const o = cyc === jog ? spr : jog; sample(o, this.cycle * o.dur, T); blend(P, T, cyc === jog ? (s - 4) / 1.2 : 1 - (s - 4) / 1.2); } if (s > 3.4) { const k = Math.min(1, (s - 3.4) / 3); mulBone(P, 1, 9 * k, 0, 0); mulBone(P, 2, 7 * k, 0, 0); mulBone(P, 4, -12 * k, 0, 0); for (const b of AMP) ampBone(P, b, 1 + .28 * k); } }
+    // attente : le corps passe en fondu d'une occupation à l'autre (au travail, assis, à l'écoute…)
+    const nom = this.ecoute && !ASSIS[this.idle] ? 'idle' : this.idle; let base = Clips[nom] || Clips.idle; const s = v / this.scaleH; if (base !== this.b0) { if (this.b0) { this.b1 = this.b0; this.ph1 = this.phase; this.bt = 1; } this.b0 = base; }
+    // sens de la course par rapport au regard : de face, en pas chassés, à reculons
+    const da = Math.abs(this.dirA || 0), sens = s < .15 || da < .95 ? 0 : da > 2.25 ? 1 : this.dirA > 0 ? 2 : 3; if (sens !== this.sens) { if (this.sens !== undefined) { (this.snapM ||= new Pose()).copy(this.pm || P); this.mt = 1; } this.sens = sens; }
+    if (s < .15) { this.phase += dt * (this.idleR || 1); sample(base, this.phase, P); if (nom === 'idle') { mulBone(P, 3, -7, 0, 0); mulBone(P, 4, -13, 0, 0); mulBone(P, 1, -3, 0, 0); } if (this.bt > 0) { this.bt -= dt / .45; sample(this.b1, this.ph1 += dt, T); blend(P, T, Ease.io(Math.max(0, this.bt))); } }
+    else if (sens) { const cyc = sens === 1 ? Clips.back : Clips.side, r = Math.min(2.3, Math.max(.6, s / Math.abs(cyc.v))) / cyc.dur * (sens === 3 ? -1 : 1); this.cycle = (((this.cycle || 0) + r * dt) % 1 + 1) % 1; sample(cyc, this.cycle * cyc.dur, P); P.h[1] -= .05; for (const b of LEGS) ampBone(P, b, 1.18); mulBone(P, 1, 8, 0, 0); if (s < .9) { sample(base, this.phase += dt, T); blend(P, T, 1 - (s - .15) / .75); } }
+    else { const cyc = s < 1.9 ? this.pas || walk : s < 4.6 ? jog : spr, wv = cyc.v; let rate = Math.max(.65, s / wv) / cyc.dur; rate = Math.min(rate, cyc === spr ? 2.15 : cyc === jog ? 1.85 : 1.6); this.cycle = ((this.cycle || 0) + rate * dt) % 1; sample(cyc, this.cycle * cyc.dur, P); if (s < 1.2) { sample(base, this.phase += dt, T); blend(P, T, 1 - (s - .15) / 1.05); } else if (s > 1.5 && s < 2.3) { const o = cyc !== jog ? jog : this.pas || walk; sample(o, this.cycle * o.dur, T); blend(P, T, cyc !== jog ? Math.max(0, (s - 1.5) / .8) : Math.max(0, 1 - (s - 1.5) / .8)); } else if (s > 4 && s < 5.2) { const o = cyc === jog ? spr : jog; sample(o, this.cycle * o.dur, T); blend(P, T, cyc === jog ? (s - 4) / 1.2 : 1 - (s - 4) / 1.2); } if (s > 3.4) { const k = Math.min(1, (s - 3.4) / 3); mulBone(P, 1, 9 * k, 0, 0); mulBone(P, 2, 7 * k, 0, 0); mulBone(P, 4, -12 * k, 0, 0); for (const b of AMP) ampBone(P, b, 1 + .28 * k); } }
+    if (this.mt > 0) { this.mt -= dt / .2; blend(P, this.snapM, Ease.io(Math.max(0, this.mt))); } (this.pm ||= new Pose()).copy(P);
     hands(P, this.fist[0], this.fist[1]);
     this.leanV += ((this.leanT || 0) - this.lean) * dt * 60 - this.leanV * dt * 12; this.lean += this.leanV * dt; if (Math.abs(this.lean) > .2) { mulBone(P, 0, 0, 0, this.lean); mulBone(P, 2, 0, 0, this.lean * -.25); }
     const a = this.act; if (a) {
@@ -136,11 +144,13 @@ export class Character {
     // clignements
     if (this.hd && !this.noBlink && (this.expr === 'neutre' || this.expr === 'calme' || this.expr === 'fache' || this.blinking)) { this.blinkT -= dt; if (this.blinkT < 0) { if (this.blinking) { this.setFace(this.blinking); this.blinking = null; this.blinkT = 1.6 + Math.random() * 3.4; } else { this.blinking = this.expr; this.setFace('ferme'); this.blinkT = .09; } } }
   }
+  // objet tenu : attaché à la main (1 droite, 0 gauche) ; libéré avec le personnage
+  tient(m, droite = 1, p = [0, 0, 0], r = [0, 0, 0]) { m.position.set(...p); m.rotation.set(...r); this.bones[droite ? 12 : 8].add(m); (this.objets ||= []).push(m); return m; }
   oublie() { for (const k in this.faces) if (this.faces[k] !== this.u.uFace.value) { this.faces[k].dispose(); delete this.faces[k]; } } // rend la mémoire des visages en gros plan
   face(e) { this.blinking = null; this.blinkT = 2; this.setFace(e); }
   glow(c, k) { if (c) this.u.uGlowC.value.set(c); this.u.uGlowK.value = k; }
   bonePos(i, out = new THREE.Vector3()) { this.root.updateWorldMatrix(true, true); return out.setFromMatrixPosition(this.bones[i].matrixWorld); }
   dispose() { for (const t of Object.values(this.faces)) t.dispose(); this.mat.dispose(); this.omat.dispose(); this.skel.dispose(); this.root.removeFromParent(); }
 }
-const AMP = [6, 10, 13, 17, 14, 18]; function ampBone(p, i, k) { const j = i * 4, w = Math.max(-1, Math.min(1, p.q[j + 3])), a = Math.acos(Math.abs(w)), s0 = Math.sin(a); if (s0 < .01) return; const s = Math.sin(a * k) / s0; for (let n = 0; n < 3; n++) p.q[j + n] *= s; p.q[j + 3] = Math.cos(a * k) * Math.sign(w || 1); }
+const ASSIS = { assis: 1, pensif: 1 }, LEGS = [13, 14, 17, 18], AMP = [6, 10, 13, 17, 14, 18]; function ampBone(p, i, k) { const j = i * 4, w = Math.max(-1, Math.min(1, p.q[j + 3])), a = Math.acos(Math.abs(w)), s0 = Math.sin(a); if (s0 < .01) return; const s = Math.sin(a * k) / s0; for (let n = 0; n < 3; n++) p.q[j + n] *= s; p.q[j + 3] = Math.cos(a * k) * Math.sign(w || 1); }
 const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _q = new THREE.Quaternion();

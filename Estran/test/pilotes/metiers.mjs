@@ -1,0 +1,5 @@
+// Portraits en pied des habitants à leur poste (QUI=a,b,… pour en choisir ; P=1 : les passants)
+export default async ({ step, shot, ev }) => {
+  await step(.3, .05); const qui = (process.env.QUI || '').split(',').filter(Boolean), L = await ev(p => p ? J.sc.passants.L.map(c => c.id) : [...J.sc.gens.keys()], process.env.P === '1');
+  for (const id of L) { if (qui.length && !qui.includes(id)) continue; const ok = await ev(id => { const S = J.sc, c = S.gens.get(id) || S.passants.L.find(c => c.id === id), p = c.root.position; if (!c.va) { const a = c.root.rotation.y + .75; S.pose([p.x + Math.sin(a) * 9, p.z + Math.cos(a) * 9, a + 3.14]); } S.camFn = () => { const a = c.root.rotation.y + .6, g = S.cam; let D = 3.6; for (let k = .8; k < 3.7; k += .2) if (S.mur(p.x + Math.sin(a) * k, p.y + 1.3, p.z + Math.cos(a) * k)) { D = k - .3; break; } g.p.set(p.x + Math.sin(a) * D, p.y + 1.45, p.z + Math.cos(a) * D); g.l.set(p.x, p.y + .85, p.z); g.f = 42; S.coupe = true; }; document.querySelector('.xh').style.opacity = 0; return 1; }, id); if (!ok) continue; await step(1.6 + Math.random(), .05); await shot(id); }
+};

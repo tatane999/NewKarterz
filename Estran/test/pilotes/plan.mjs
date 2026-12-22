@@ -1,0 +1,2 @@
+// Carte des sols du port : où l'on peut marcher, à quelle hauteur (une case = 2 m)
+export default async ({ step, ev }) => { await step(.2, .1); console.log(await ev(() => { const W = J.sc.W, L = []; for (let z = -46; z <= 30; z += 2) { let s = String(z).padStart(4) + ' '; for (let x = -62; x <= 66; x += 2) { const y = W.ground(x, z, 9); let c = y == null ? ' ' : y < -4 ? '_' : y < -1.5 ? '-' : y < .4 ? '.' : y < 2.4 ? ':' : y < 6 ? 'o' : '#'; if (y != null && J.sc.mur(x, y + 1, z)) c = 'X'; s += c; } L.push(s); } return L.join('\n'); })); };
