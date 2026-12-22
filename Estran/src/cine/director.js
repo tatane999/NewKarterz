@@ -56,7 +56,7 @@ export class Cine {
   zoom(a, b, k = .5, ch = .3) { return this.during(a, b, u => { this.stage.fx.radial = k * (1 - u); this.stage.fx.chroma = ch * (1 - u); if (u >= 1) this.stage.fx.radial = this.stage.fx.chroma = 0; }); }
   // image d'impact : négatif d'encre, puis éclat
   impact(t, o = {}) { const f = this.stage.fx, a = C(o.ink || '#0b1030'), b = C(o.paper || '#ffffff'), d = o.d ?? .05; this.at(t, () => { f.ink.copy(b); f.paper.copy(a); f.invert = 1; f.radial = .5; }); this.at(t + d, () => { f.ink.copy(a); f.paper.copy(b); }); this.at(t + d * 2, () => { if (o.col) { f.ink.copy(C(o.col)); f.paper.copy(b); } else { f.invert = 0; } }); this.at(t + d * 3, () => { f.invert = 0; f.radial = 0; }, true); this.flash(t + d * 3, o.flash || '#ffffff', .3, .85); this.shake(t, o.k ?? 1.4); this.zoom(t + d * 3, t + d * 3 + .35, .6, .6); return this; }
-  name(t, tech, lv = 1, d = 1.35) { return this.at(t, () => this.ui?.name(tech, lv, d)); }
+  name(t, tech, lv = 1, d = 1.35) { return this.at(t, () => this.ui?.name(tech, lv)).at(t + d, () => this.ui?.nameOut()).at(t + d + .26, () => this.ui?.nameOff()); }
   bars(a, b) { this.at(a, () => this.ui?.bars(1)); return this.at(b, () => this.ui?.bars(0), true); }
   band(a, b, o = {}) { this.at(a, () => this.ui?.band(o)); return this.at(b, () => this.ui?.band(null), true); }
   tone(a, b, k = .8) { return this.during(a, b, (u, t) => { this.stage.fx.tone = k * clamp((t - a) / .12) * clamp((b - t) / .12); }); }

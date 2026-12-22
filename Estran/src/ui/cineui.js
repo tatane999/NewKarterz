@@ -5,10 +5,12 @@ export const ICON = { vent: '<path d="M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 
 export const elIcon = (e, s = 20) => `<svg class="eli el-${e}" viewBox="0 0 24 24" width="${s}" height="${s}">${ICON[e]}</svg>`;
 export class CineUI {
   constructor(el) { this.el = el; el.innerHTML = '<div class="cb top"></div><div class="cb bot"></div><div class="cband"><i></i><b></b></div><div class="cname"></div><div class="csub"></div>'; const q = s => el.querySelector(s); this.n = q('.cname'); this.s = q('.csub'); this.bd = q('.cband'); }
-  name(tech, lv, d) { const E = ELEMENTS[tech.el]; clearTimeout(this.nt); const L = tech.nom.split(' '); let k = 0; this.n.innerHTML = `<div class="cn el-${tech.el}"><div class="cn-bar"></div><div class="cn-el">${elIcon(tech.el, 30)}<span>${E.nom}</span></div><div class="cn-t">${L.map(w => `<span class="w">${[...w].map(c => `<i style="--i:${k++}">${c}</i>`).join('')}</span>`).join(' ')}</div><div class="cn-p">${PALIERS[lv - 1]}<em>${'●'.repeat(lv)}${'○'.repeat(5 - lv)}</em></div></div>`; this.n.className = 'cname on'; this.nt = setTimeout(() => { this.n.className = 'cname on out'; this.nt = setTimeout(() => { this.n.className = 'cname'; this.n.innerHTML = ''; }, 260); }, d * 1000); }
+  name(tech, lv) { const E = ELEMENTS[tech.el]; const L = tech.nom.split(' '); let k = 0; this.n.innerHTML = `<div class="cn el-${tech.el}"><div class="cn-bar"></div><div class="cn-el">${elIcon(tech.el, 30)}<span>${E.nom}</span></div><div class="cn-t">${L.map(w => `<span class="w">${[...w].map(c => `<i style="--i:${k++}">${c}</i>`).join('')}</span>`).join(' ')}</div><div class="cn-p">${PALIERS[lv - 1]}<em>${'●'.repeat(lv)}${'○'.repeat(5 - lv)}</em></div></div>`; this.n.className = 'cname on'; }
+  nameOut() { if (this.n.classList.contains('on')) this.n.className = 'cname on out'; }
+  nameOff() { this.n.className = 'cname'; this.n.innerHTML = ''; }
   bars(k) { this.el.classList.toggle('barred', !!k); }
   band(o) { this.bd.className = 'cband' + (o ? ' on ' + (o.cls || '') : ''); }
   sub(who, txt) { this.s.innerHTML = txt ? (who ? `<b>${who}</b>` : '') + `<span>${txt}</span>` : ''; this.s.className = 'csub' + (txt ? ' on' : ''); }
   title(html) { this.s.innerHTML = html || ''; this.s.className = 'csub big' + (html ? ' on' : ''); }
-  clear() { clearTimeout(this.nt); this.n.className = 'cname'; this.n.innerHTML = ''; this.bars(0); this.band(null); this.sub(); }
+  clear() { this.n.className = 'cname'; this.n.innerHTML = ''; this.bars(0); this.band(null); this.sub(); }
 }
