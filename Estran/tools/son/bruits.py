@@ -148,16 +148,18 @@ def fonds():
     n = 14.; k = int(1.5 * SR)
     def boucle(y): y = y.copy(); y[:k] = y[:k] * np.linspace(0, 1, k)[:, None] ** .5 + y[-k:] * np.linspace(1, 0, k)[:, None] ** .5; return y[:-k]
     st = lambda f: np.stack([f(), f()], 1); on = lambda ph: [(t, 380 + 500 * max(0, np.sin(PI2 * (t / 5.17 + ph))) ** 2, 1.0, .22 + .5 * max(0, np.sin(PI2 * (t / 5.17 + ph))) ** 2) for t in np.arange(0, n + 1.6, .25)]
-    mer = np.stack([souffle(n + 1.5, on(0), grain=.2), souffle(n + 1.5, on(.35), grain=.2)], 1); mer += st(lambda: souffle(n + 1.5, [(0, 500, .5, .07), (n + 1.5, 500, .5, .07)])); g = B['goeland'][0]
-    for t, v, p in ((2.1, .10, .8), (6.4, .06, .2), (10.6, .08, .5)): i = int(t * SR); mer[i:i + len(g), 0] += g * v * p; mer[i:i + len(g), 1] += g * v * (1 - p)
-    haub = modes(.5, [(2480, .5, 14), (3900, .3, 20)]);
-    for t in (1.2, 1.55, 4.8, 8.3, 8.6, 11.7): i = int(t * SR); mer[i:i + len(haub), int(t * 7) % 2] += haub * .02
+    # la mer : de petites vagues séparées par du vrai silence, sourdes, qui viennent chacune d'un côté. Jamais de souffle continu (retour d'Antoine : « insupportable »)
+    N = int((n + 1.5) * SR); mer = np.zeros((N, 2)); g = filtre(B['goeland'][0], None, 2600)
+    for t, a, p in ((.9, 1., .3), (5.6, .7, .7), (9.4, .9, .45)):
+        v = souffle(3.4, [(0, 240, .7, 0), (.9, 330, .7, .5), (1.4, 520, .8, 1), (2.1, 420, .8, .35), (3.4, 260, .7, 0)], tilt=-.25); v = filtre(v, 90, 900); i = int(t * SR); v = v[:N - i]; mer[i:i + len(v), 0] += v * a * (1 - p) * 1.4; mer[i:i + len(v), 1] += v * a * p * 1.4
+    for t, v, p in ((4.3, .22, .8), (8.2, .14, .2)): i = int(t * SR); mer[i:i + len(g), 0] += g * v * p; mer[i:i + len(g), 1] += g * v * (1 - p)
     public = np.stack([gens(n + 1.5, 420, [(0, 1), (n + 1.5, 1)]), gens(n + 1.5, 420, [(0, 1), (n + 1.5, 1)])], 1) * .16 + st(lambda: souffle(n + 1.5, [(t, 750 + 150 * np.sin(t), .9, .3 + .08 * np.sin(t * 1.7)) for t in np.arange(0, n + 1.6, .5)], grain=.1)); public = public + espace(public, 1.4, R) * .5
-    temp = st(lambda: souffle(n + 1.5, [(t, 420 + 260 * np.sin(t * .9) + 120 * np.sin(t * 2.3), .5, .55 + .3 * np.sin(t * 1.1)) for t in np.arange(0, n + 1.6, .2)], grain=.15)) + st(lambda: souffle(n + 1.5, [(0, 4200, .9, .35), (n + 1.5, 4200, .9, .35)], grain=.2))
+    temp = st(lambda: souffle(n + 1.5, [(t, 420 + 260 * np.sin(t * .9) + 120 * np.sin(t * 2.3), .5, .55 + .3 * np.sin(t * 1.1)) for t in np.arange(0, n + 1.6, .2)], grain=.15))
     return dict(mer=boucle(mer), public=boucle(public), tempete_fond=boucle(temp))
 if __name__ == '__main__':
     d = sys.argv[1]; os.makedirs(d, exist_ok=True); L = []; I = {}; t = .06; cible = .30
     for k, (x, v) in B.items():
         x = filtre(np.asarray(x, float), 45); w = 2205; e = np.sqrt(np.convolve(x ** 2, np.ones(w) / w, 'same')).max(); x = x * min(cible * v / (e + 1e-9), .92 * max(v, .5) / (np.abs(x).max() + 1e-9)); q = min(300, len(x) // 6); x[-q:] *= np.linspace(1, 0, q); q2 = 40; x[:q2] *= np.linspace(0, 1, q2); s = np.where(np.abs(x) > .0012)[0]; x = x[:s[-1] + 400]; I[k] = [round(t, 4), round(len(x) / SR, 4)]; L += [np.zeros(0), x, np.zeros(int(.09 * SR))]; t += len(x) / SR + int(.09 * SR) / SR
-    y = np.concatenate([np.zeros(int(.06 * SR))] + L); ecrit(y, f'{d}/bruits.mp3', 112); json.dump(I, open(f'{d}/bruits.json', 'w')); print(len(I), 'bruits', f'{len(y) / SR:.1f}s', os.path.getsize(f'{d}/bruits.mp3') // 1024, 'Ko')
+    y = np.concatenate([np.zeros(int(.06 * SR))] + L)
+    if 'fonds' not in sys.argv: ecrit(y, f'{d}/bruits.mp3', 112); json.dump(I, open(f'{d}/bruits.json', 'w')); print(len(I), 'bruits', f'{len(y) / SR:.1f}s', os.path.getsize(f'{d}/bruits.mp3') // 1024, 'Ko')
     for k, x in fonds().items(): x = x * .16 / np.sqrt((x ** 2).mean()); ecrit(np.concatenate([x[-SR // 5:], x, x[:SR // 5]]), f'{d}/{k}.mp3', 80); json.dump(dict(ls=.1, le=round(.1 + len(x) / SR, 5)), open(f'{d}/{k}.json', 'w')); print(k, os.path.getsize(f'{d}/{k}.mp3') // 1024, 'Ko')

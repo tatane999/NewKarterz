@@ -16,7 +16,7 @@ export class MatchScene {
     this.mk = markers(this.ch.length + 2); this.root.add(this.mk); this.paths = new Paths(); this.root.add(this.paths.mesh); this.ball = app.cine.makeBall(); this.ball.scale.setScalar(1.25); this.root.add(this.ball); this.fxg = new THREE.Group(); this.root.add(this.fxg); this.pt = new Particles(m => this.fxg.add(m)); this.tr = new Trail({ w: .16, life: .28, c: '#ffffff', c2: '#ffe9a0' }); this.fxg.add(this.tr.mesh); this.halo = new THREE.Mesh(new THREE.SphereGeometry(.34, 16, 12), new THREE.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: .5, depthWrite: false })); this.halo.visible = false; this.root.add(this.halo); this.hud = new Hud(app, this); app.stage.shadowSize = small ? 26 : 30; prog?.(1);
   }
   get side() { return this.sim.dir[0]; } // sens d'attaque de notre équipe : toujours vers le haut de l'écran
-  enter() { this.app.music(this.o.musique || (this.o.kits?.[1] === 'digues' ? 'rival' : 'match')); this.app.audio?.amb(this.o.stade === 'greve' ? 'mer' : 'public', .5); this.placeAll(1); this.camGame(1); this._cam(1, 1); }
+  enter() { this.app.music(this.o.musique || (this.o.kits?.[1] === 'digues' ? 'rival' : 'match')); this.app.audio?.amb(this.o.stade === 'greve' ? 'mer' : 'public'); this.placeAll(1); this.camGame(1); this._cam(1, 1); }
   ready() { this.sim.hold = false; if (this.o.auto || this.o.vite) return; }
   dispose() { this.app.cine.finish(true); this.dead = true; for (const c of this.ch) c.dispose(); this.root.traverse(q => { q.geometry?.keep || q.geometry?.dispose?.(); }); this.root.removeFromParent(); this.hud.dispose(); this.app.stage.shadowSize = 22; }
   onHide() { if (this.sim && !this.sim.over && !this.busy && !this.sim.pend && !this.tm) this.hud.timeout(true); }
