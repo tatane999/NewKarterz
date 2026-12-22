@@ -172,6 +172,10 @@ Conception : `docs/superpowers/specs/2026-12-22-estran-design.md`.
 - Garder les clés de sauvegarde (`src/save.js`) d'une version à l'autre : Antoine a une partie en cours.
 - Vérifier : `node --test test/*.test.js` ; `test/chapitre.sh dossier` (tout le chapitre joué par un robot, 3 morceaux en parallèle) ;
   `test/equilibre.sh 32` (victoires et buts par match d'histoire) ; `node test/telephone.mjs dossier` (version publiée, au doigt).
+- Au doigt pour de vrai : `node test/match.mjs dossier "p=rozenn" test/pilotes/doigt.mjs` (marcher, « Parler », remarcher). À lancer avant chaque mise à jour
+  du lien : le 22/12, un robot qui contournait les boutons a laissé passer un blocage total. Un test doit prendre le même chemin que le joueur.
+- Fonds sonores : toujours ≥ 10 dB sous la musique (`test/son.test.js`), jamais de souffle continu (Antoine : « insupportable »).
+- Netteté automatique : `src/nettete.js` ; l'iPhone peut plafonner à 30 images/s, flouter n'aide pas alors. Mesures visibles dans Réglages.
 - Histoire : `src/story/` (`ch1.js` étapes, `scripts.js` tutoriel et éveil, `ecole.js` apprentissages) ; cinématiques `src/cine/` ;
   match `src/match/` (`rules.js` chiffres, `sim.js` calcul, `view.js` image) ; équipes et force `src/data/teams.js` (`f`, `fa`).
 - Son : composé par script dans `tools/son/`, sorties dans `assets/son/`, table `src/data/sons.js` générée.
