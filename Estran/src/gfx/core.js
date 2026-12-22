@@ -12,6 +12,7 @@ export const G = { // uniformes partagés par tous les matériaux
   uFogCol2: { value: new THREE.Color(1.0, 0.9, 0.75) },
   uFog: { value: new THREE.Vector2(60, 420) },
   uAmbH: { value: new THREE.Color(.95, 1.0, 1.08) }, uAmbB: { value: new THREE.Color(1.07, 1.0, .92) }, // lumière du ciel (dessus) et renvoyée par le sol (dessous)
+  uNuit: { value: 0 },                                         // fenêtres et réverbères allumés
   uNuage: { value: new THREE.Vector4(0, 0, 0, 0) },             // x : force, y : temps, zw : pente du soleil
   uShadowMap: { value: null }, uShadowMat: { value: new THREE.Matrix4() }, uShadowOn: { value: 1 },
   uRes: { value: new THREE.Vector2(1, 1) },

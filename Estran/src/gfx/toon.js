@@ -51,7 +51,7 @@ void main(){
 }`;
 const FS = /* glsl */`
 varying vec3 vCol,vN,vW; varying float vAo; uniform vec3 uTint;
-varying vec3 vLoc,vLN; uniform float uSoft,uRimK,uGlow,uPeint; uniform float uTime;
+varying vec3 vLoc,vLN; uniform float uSoft,uRimK,uGlow,uPeint,uNuit; uniform float uTime;
 #ifdef USE_MAP2
 uniform sampler2D map2; varying vec2 vUv2;
 #endif
@@ -67,7 +67,7 @@ void main(){
   #ifdef EXTRA
    extra(a,N,glow);
   #else
-   { vec3 n=abs(vLN); vec2 q=n.y>.62?vLoc.xz:vec2(vLoc.x*n.z+vLoc.z*n.x+vLoc.x*.3,vLoc.y); float g=nuN(q*vec2(1.3,2.1)+3.)*.55+nuN(q*vec2(4.2,8.5))*.45; g=smoothstep(.2,.8,g); a*=mix(vec3(1.),mix(vec3(.90,.90,.945),vec3(1.055,1.05,1.02),g),uPeint); } // touches de gouache
+   { vec3 n=abs(vLN); vec2 q=n.y>.62?vLoc.xz:vec2(vLoc.x*n.z+vLoc.z*n.x+vLoc.x*.3,vLoc.y); float g=nuN(q*vec2(1.3,2.1)+3.)*.55+nuN(q*vec2(4.2,8.5))*.45; g=smoothstep(.2,.8,g); if(uNuit>.01){ vec3 k=abs(vCol-vec3(.247,.373,.525)); float w=step(k.r+k.g+k.b,.03)*step(.40,nuN(vec2(vLoc.x+vLoc.z*1.3,vLoc.y*1.1)*.31+8.)); k=abs(vCol-vec3(1.,.941,.722)); w=max(w,step(k.r+k.g+k.b,.03)*1.3); a=mix(a,vec3(1.,.80,.44)*(w>1.?1.25:.92+.16*g),min(1.,w)*uNuit); glow=max(glow,min(1.,w)*uNuit*.92); } a*=mix(vec3(1.),mix(vec3(.90,.90,.945),vec3(1.055,1.05,1.02),g),uPeint*(1.-glow)); } // touches de gouache
   #endif
   float sh=shadowAt(vW,dot(N,uSun)); vec3 c=toon(a,N,V,vAo,sh,uSoft,uRimK); c=mix(c,a*1.6,glow);
   c=applyFog(c,vW,cameraPosition,uSun); c=mix(c,c*uDimCol*2.,uDim); gl_FragColor=vec4(c,1.);
