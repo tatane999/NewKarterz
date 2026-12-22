@@ -21,8 +21,14 @@ function ysee(g, dos) {
   if (dos) { txt(g, 'VAUQUELIN', 0, -1150, '800 30px "Barlow Condensed"', N, null, 0, 3); txt(g, '10', 0, -1010, '400 138px "Dela Gothic One"', N, '#ffffff', 12); }
   else { txt(g, '10', -44, -1130, '400 40px "Dela Gothic One"', N); g.save(); g.translate(48, -1132); g.fillStyle = N; g.beginPath(); g.moveTo(-20, -20); g.lineTo(20, -20); g.lineTo(20, 6); g.lineTo(0, 24); g.lineTo(-20, 6); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); for (const y of [-9, 1]) { g.moveTo(-15, y); g.lineTo(15, y); } g.moveTo(0, -20); g.lineTo(0, -9); g.moveTo(-8, -9); g.lineTo(-8, 1); g.moveTo(8, -9); g.lineTo(8, 1); g.stroke(); g.restore(); txt(g, 'DIGUE OLYMPIQUE', 0, -915, '800 27px "Barlow Condensed"', N, null, 0, 2.5); }
 }
-export function tenue(nom, S = 2048) {
+// habitants : marinière, vareuse, tablier
+function civil(g, dos, [a, b, k]) {
+  g.fillStyle = a; g.fillRect(-300, -1290, 600, 525); if (k === 'raies') { g.fillStyle = b; for (let y = -1212; y < -790; y += 27) { g.beginPath(); g.moveTo(-300, y); for (let x = -300; x <= 300; x += 20) g.lineTo(x, y + Math.sin(x * .021 + y) * 1.6); for (let x = 300; x >= -300; x -= 20) g.lineTo(x, y + 11 + Math.sin(x * .021 + y) * 1.6); g.fill(); } }
+  if (k === 'vareuse') { g.strokeStyle = b; g.lineWidth = 3; g.beginPath(); g.moveTo(-300, -1140); g.lineTo(300, -1140); g.stroke(); if (!dos) { g.lineWidth = 2.4; for (const s of [-1, 1]) { g.strokeRect(s * 58 - 40, -930, 80, 88); g.fillStyle = b; g.fillRect(s * 58 - 40, -930, 80, 10); } g.fillStyle = '#f1e6d0'; for (const y of [-1200, -1172, -1144]) { g.beginPath(); g.arc(0, y, 5, 0, 7); g.fill(); } } }
+  if (k === 'tablier') { g.fillStyle = b; g.beginPath(); if (!dos) { g.moveTo(-62, -1150); g.lineTo(62, -1150); g.lineTo(80, -960); g.lineTo(170, -950); g.lineTo(170, -760); g.lineTo(-170, -760); g.lineTo(-170, -950); g.lineTo(-80, -960); g.fill(); g.strokeStyle = '#e8b93a'; g.lineWidth = 5; g.stroke(); g.lineWidth = 12; g.strokeStyle = b; g.beginPath(); g.moveTo(-56, -1150); g.lineTo(-50, -1290); g.moveTo(56, -1150); g.lineTo(50, -1290); g.stroke(); g.strokeStyle = '#d9cfb8'; g.lineWidth = 3; g.strokeRect(-52, -920, 104, 74); g.fillStyle = '#e8553f'; g.font = '400 34px "Dela Gothic One"'; g.textAlign = 'center'; g.fillText('Flots', 0, -1050); } else { g.fillRect(-300, -962, 600, 16); g.beginPath(); g.ellipse(-26, -954, 26, 14, .4, 0, 7); g.ellipse(26, -954, 26, 14, -.4, 0, 7); g.fill(); } }
+}
+export function tenue(nom, S = 2048, kit) {
   const c = document.createElement('canvas'); c.width = S; c.height = S * .5 * TX.h / TX.w | 0; const g = c.getContext('2d'), k = S * .5 / (TX.w * 1000);
-  for (const d of [0, 1]) { g.save(); g.beginPath(); g.rect(d * S / 2, 0, S / 2, c.height); g.clip(); g.translate(S * (.25 + .5 * d), 0); g.scale(k, k); g.translate(0, (TX.y0 + TX.h) * 1000); (nom === 'malo' ? malo : ysee)(g, d); g.restore(); }
+  for (const d of [0, 1]) { g.save(); g.beginPath(); g.rect(d * S / 2, 0, S / 2, c.height); g.clip(); g.translate(S * (.25 + .5 * d), 0); g.scale(k, k); g.translate(0, (TX.y0 + TX.h) * 1000); kit ? civil(g, d, kit) : (nom === 'malo' ? malo : ysee)(g, d); g.restore(); }
   const t = new THREE.CanvasTexture(c); t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 8; return t;
 }
