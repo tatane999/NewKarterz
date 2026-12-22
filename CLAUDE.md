@@ -161,3 +161,18 @@ L'ancienne version web (Three.js) sert de référence de gameplay ; elle n'est p
   bruitages d'événements détectés par différence d'état (atterrissage, turbo, boîte, roulette, objet, touché, bouclier,
   lancer, tour, décompte, départ) ; atténuation 3D pour l'IA. Sons d'interface dans les menus.
 - Contrôle sans écouter : la ligne `son[musique=… moteurs=… pitch=…]` de `nkdbg.txt` (mode -nkshots).
+
+# Estran — jeu mobile (dossier `Estran/`)
+
+RPG de football web (Three.js, esbuild), portrait, iPhone 14 Plus. Indépendant du jeu de karts : ne rien partager entre les deux.
+Conception : `docs/superpowers/specs/2026-12-22-estran-design.md`.
+- Lien privé d'Antoine : https://claude.ai/artifact/FeHyo2vew4X6h4fqWNWdku (mettre à jour le même, ne pas en créer un autre).
+- Construire : `rm -rf dist && node build.mjs` (version publiée) ; `node build.mjs --dev` (paramètres d'essai, `?p=etape&niv=…`).
+  Publier uniquement un `dist/` propre. Pas de `.bin` : non servi aux visiteurs d'un lien public → converti en `.b64.json`.
+- Garder les clés de sauvegarde (`src/save.js`) d'une version à l'autre : Antoine a une partie en cours.
+- Vérifier : `node --test test/*.test.js` ; `test/chapitre.sh dossier` (tout le chapitre joué par un robot, 3 morceaux en parallèle) ;
+  `test/equilibre.sh 32` (victoires et buts par match d'histoire) ; `node test/telephone.mjs dossier` (version publiée, au doigt).
+- Histoire : `src/story/` (`ch1.js` étapes, `scripts.js` tutoriel et éveil, `ecole.js` apprentissages) ; cinématiques `src/cine/` ;
+  match `src/match/` (`rules.js` chiffres, `sim.js` calcul, `view.js` image) ; équipes et force `src/data/teams.js` (`f`, `fa`).
+- Son : composé par script dans `tools/son/`, sorties dans `assets/son/`, table `src/data/sons.js` générée.
+- Tout est original (noms, visages, techniques) ; aucun joueur ne sait de technique au début, l'histoire les apprend.
