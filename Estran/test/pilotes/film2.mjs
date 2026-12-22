@@ -1,0 +1,2 @@
+// une cinématique d'histoire seule, à des instants choisis : FILM=finale2|eveil|ysee INST=1,2,3
+export default async ({ step, shot, ev, page }) => { await step(.2, .05); const f = process.env.FILM, T = process.env.INST.split(',').map(Number); await ev(f => { J.essaiCine(f).catch(e => console.error(e.stack)); }, f); await page.waitForFunction(() => app.cine.active, null, { timeout: 20000 }); let t = 0; for (const q of T) { await step(q - t, .04); t = q; await page.waitForTimeout(260); await shot(q.toFixed(1)); } };
