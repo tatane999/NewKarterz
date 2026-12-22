@@ -76,14 +76,21 @@ export function toonMat(o = {}) {
 // Contour par coque inversée, d'épaisseur constante à l'écran
 export function outlineMat(o = {}) {
   return new THREE.ShaderMaterial({
-    side: THREE.BackSide, uniforms: { ...G, uW: { value: o.w ?? 2.2 }, uInkC: { value: new THREE.Color(o.color ?? 0x141a33) } },
+    side: THREE.BackSide, defines: o.sway ? { SWAY: 1 } : {}, uniforms: { ...G, uW: { value: o.w ?? 2.2 }, uInkC: { value: new THREE.Color(o.color ?? 0x141a33) } },
     vertexShader: `#include <common>
-    attribute vec3 aCol; uniform float uW; uniform vec2 uRes; varying vec3 vCol; varying vec3 vW;
-    void main(){ vec4 w=vec4(position,1.); vec3 n=normal; 
+    attribute vec3 aCol,aOut; uniform float uW,uTime; uniform vec2 uRes; varying vec3 vCol; varying vec3 vW;
+    #ifdef SWAY
+    attribute float aSway;
+    #endif
+    void main(){ vec4 w=vec4(position,1.); vec3 n=aOut; 
      #ifdef USE_INSTANCING
       w=instanceMatrix*w; n=mat3(instanceMatrix)*n;
      #endif
-     w=modelMatrix*w; vW=w.xyz; vec4 p=projectionMatrix*viewMatrix*w; vec4 q=projectionMatrix*viewMatrix*vec4(w.xyz+normalize(mat3(modelMatrix)*n)*.01,1.);
+     w=modelMatrix*w;
+     #ifdef SWAY
+      float ph=w.x*.35+w.z*.27; w.xz+=vec2(sin(uTime*1.7+ph),cos(uTime*1.3+ph*1.3))*aSway*.12; w.xz+=vec2(sin(uTime*5.+ph*4.))*aSway*.02;
+     #endif
+     vW=w.xyz; vec4 p=projectionMatrix*viewMatrix*w; vec4 q=projectionMatrix*viewMatrix*vec4(w.xyz+normalize(mat3(modelMatrix)*n)*.01,1.);
      vec2 d=(q.xy/q.w-p.xy/p.w)*uRes; float l=length(d); float k=uW*uRes.y/800.*clamp(14./p.w,.12,1.); if(l>1e-5) p.xy+=d/l*k*2./uRes*p.w; p.z+=.0004*p.w; vCol=aCol; gl_Position=p; }`,
     fragmentShader: `varying vec3 vCol; varying vec3 vW; uniform vec3 uInkC,uSun; ${FOG_GLSL} void main(){ vec3 c=mix(uInkC,vCol*.32,.45); c=applyFog(c,vW,cameraPosition,uSun); c=mix(c,c*uDimCol*2.,uDim); gl_FragColor=vec4(c,1.); }`,
   });

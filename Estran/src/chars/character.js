@@ -91,7 +91,7 @@ void main(){ vec3 transformed=position; vec3 objectNormal=normal; bodyDeform(tra
   #include <skinnormal_vertex>
   #include <skinning_vertex>
   vec4 w=modelMatrix*vec4(transformed,1.); vec4 p=projectionMatrix*viewMatrix*w; vec4 q=projectionMatrix*viewMatrix*vec4(w.xyz+normalize(mat3(modelMatrix)*objectNormal)*.01,1.);
-  vec2 d=(q.xy/q.w-p.xy/p.w)*uRes; float l=length(d); float k=uW*uRes.y/800.*clamp(7./(p.w*projectionMatrix[1][1]*.194),.42,1.9); if(aInf.x<.5&&position.z>.075&&abs(position.x)<.05&&position.y>1.35) k=0.; if(aInf.x>7.5&&aInf.x<11.5) k*=mix(1.,.55,-aInf.y);
+  vec2 d=(q.xy/q.w-p.xy/p.w)*uRes; float l=length(d); float k=uW*uRes.y/800.*clamp(7./(p.w*projectionMatrix[1][1]*.194),.42,1.3); if(aInf.x<.5&&position.z>.075&&abs(position.x)<.05&&position.y>1.35) k=0.; if(aInf.x>7.5&&aInf.x<11.5) k*=mix(1.,.55,-aInf.y);
   if(l>1e-5) p.xy+=d/l*k*2./uRes*p.w; p.z+=.00022*p.w; gl_Position=p; }`;
 const OFS = /* glsl */`varying vec3 vR,vRN; varying vec4 vI; uniform vec3 uGlowC; uniform float uGlowK; ${PALF} void main(){ if(vI.x>3.5&&vI.x<4.5&&armT2(vR)<(uLong>.5?.383:.125)) discard; if(vI.x>4.5&&vI.x<5.5&&(uTrou<.5&&vR.y>.535||vR.y<.378)) discard; if(vI.x>12.5&&vI.x<13.5&&(vR.y<1.222||vR.y<1.262&&vR.z<.0)) discard; vec3 a=baseColor(vR,vRN,vI); vec3 c=a*a*.16+vec3(.030,.018,.045); c+=uGlowC*uGlowK*.9; gl_FragColor=vec4(c,1.); }`;
 const col = c => new THREE.Color(c ?? 0xffffff);

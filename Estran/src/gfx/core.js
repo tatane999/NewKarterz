@@ -79,7 +79,7 @@ export class Stage {
         else if(uChr>.002){ vec2 o=d*uChr*.03; c=vec3(texture2D(t,uv+o).r,texture2D(t,uv).g,texture2D(t,uv-o).b); }
         else c=texture2D(t,uv).rgb;
         c=min(c,vec3(3.))+texture2D(b,uv).rgb*uB;
-        c=mix(c,1.-exp(-c*1.35)*(1.-.0),step(1.,max(c.r,max(c.g,c.b)))*.35); // épaule douce dans les hautes lumières
+        float mx=max(c.r,max(c.g,c.b)); if(mx>1.) c=mix(c/mx,vec3(1.),clamp((mx-1.)*.42,0.,1.)); // hautes lumières : la teinte tient, puis vire au blanc
         float l=dot(c,vec3(.3,.59,.11)); c=mix(vec3(l),c,uSat); c=(c-.5)*uCon+.5; c*=uTint;
         vec2 a=d*vec2(uAsp,1.); float r=length(a);
         if(uSpeed>.01){ float an=atan(a.y,a.x)*18.; float f=floor(uT*14.); float i1=floor(an), n=h(i1+f*17.3); float w=abs(fract(an)-.5); 
