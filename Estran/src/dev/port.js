@@ -1,0 +1,3 @@
+// Banc d'essai du port : ?port&vue=x,y,z,lx,ly,lz&mood=…&basse
+import { makePort } from '../world/port.js'; import { frame } from '../app.js';
+export async function devPort(app, Q) { const w = makePort({ basse: Q.has('basse') }); globalThis.W = w; await app.go(async a => { a.stage.scene.add(w.root); a.sky.mood(Q.get('mood') || 'jour'); a.stage.shadowSize = 30; await frame(); return { update: dt => w.update(dt), vue(v) { const c = a.stage.camera; c.position.set(v[0], v[1], v[2]); c.lookAt(v[3], v[4], v[5]); c.fov = v[6] || 45; c.updateProjectionMatrix(); const d = a.stage.shadowFocus.set(v[3] - v[0], 0, v[5] - v[2]).normalize().multiplyScalar(16); d.x += v[0]; d.z += v[2]; }, dispose() { w.root.removeFromParent(); } }; }); }
