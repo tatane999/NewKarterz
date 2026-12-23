@@ -36,7 +36,7 @@ Coût d'une image, toutes passes comprises :
 | Port, selon l'endroit | 115 à 221 | 258 000 à 778 000 |
 | Match à onze | 165 à 190 | 508 000 à 581 000 |
 
-Premier lancement d'une technique (calcul du processeur, sur la machine de test) : l'Enclume Ardente passe de 458 à 6 ms et le Goéland de 373 à 2 ms, car les techniques des deux équipes sont maintenant préparées pendant le chargement du match.
+Premier lancement d'une technique (calcul du processeur, sur la machine de test) : l'Enclume Ardente passe de 458 à 3 ms et le Goéland de 373 à 9 ms, car les techniques des deux équipes sont maintenant préparées pendant le chargement du match.
 
 ## Note, sur 10
 
