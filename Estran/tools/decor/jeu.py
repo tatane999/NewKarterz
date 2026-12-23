@@ -1,7 +1,8 @@
 """Remonte un lieu du jeu avec les pièces détaillées de la tranche : chaque élément du plan (tools/decor/plan.mjs) garde sa place exacte."""
 import sys, os, json, colorsys; sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'slice')); import numpy as np; import geo as G_; from geo import *; from port import Port, BL, NO
-ENS2, CHAUME, VASE, BETON = 17, 18, 19, 20; G_.ECH.update({ENS2: 1., CHAUME: 2.4, VASE: 4.5, BETON: 3.4}); ECH = G_.ECH
-MOY = np.array([[.97, .95, .91], [.79, .71, .63], [.81, .74, .64], [.38, .43, .56], [.92, .91, .88], [.72, .57, .41], [.83, .73, .54], [.51, .72, .33], [.68, .61, .57], [.94, .87, .7], [.95, .94, .94], [.59, .56, .5], [.25, .35, .5], [.8, .8, .8], [1, .95, .8], [1, 1, 1], [1, 1, 1], [.6, .6, .6], [.80, .66, .42], [.62, .57, .50], [.86, .86, .86]])
+ENS2, CHAUME, VASE, BETON, TERRAIN = 17, 18, 19, 20, 21; G_.ECH.update({ENS2: 1., CHAUME: 2.4, VASE: 4.5, BETON: 3.4, TERRAIN: 8.}); ECH = G_.ECH
+MOY = np.array([[.97, .95, .91], [.79, .71, .63], [.81, .74, .64], [.38, .43, .56], [.92, .91, .88], [.72, .57, .41], [.83, .73, .54], [.51, .72, .33], [.68, .61, .57], [.94, .87, .7], [.95, .94, .94], [.59, .56, .5], [.25, .35, .5], [.8, .8, .8], [1, .95, .8], [1, 1, 1], [1, 1, 1], [.6, .6, .6], [.80, .66, .42], [.62, .57, .50], [.86, .86, .86], [1, 1, 1]])
+P2 = np.pi / 2
 def te(c, lay, k=1.): return np.clip(hx(c) / MOY[lay] * k, .04, 1.4)
 def hsv(c): h, s, v = colorsys.rgb_to_hsv(*[float(min(1, q)) for q in hx(c)]); return h * 360, s, v
 def matiere(c, t, forme='box'):
@@ -198,6 +199,16 @@ class Jeu(Port):
         P = np.array([p[:2] for p in prof], float); L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; m = 15; u = np.linspace(0, L[-1], m); r, h = np.interp(u, L, P[:, 0]), np.interp(u, L, P[:, 1]); A = np.linspace(0, 2 * np.pi, n + 1); k = np.sin(np.pi * np.linspace(0, 1, m) ** .8); no = lambda a, i: 1 + .10 * k[i] * np.sin(a * 3 + seed + i * .5) + .06 * k[i] * np.sin(a * 7 - seed * 2 + i * .9); v = np.array([[(x + np.sin(a) * r[i] * no(a, i) * sx, y + h[i] * (1 + .10 * k[i] * np.sin(a * 5 + seed * 3 + i)), z + np.cos(a) * r[i] * no(a, i)) for i in range(m)] for a in A[:-1]]).reshape(-1, 3); q = np.arange(n * m).reshape(n, m); q2 = np.roll(q, -1, 0); a_, b_, c_, d_ = q[:, :-1].ravel(), q2[:, :-1].ravel(), q2[:, 1:].ravel(), q[:, 1:].ravel(); s.add(v, np.r_[np.c_[a_, b_, c_], np.c_[a_, c_, d_]], v[:, [0, 2]] * .5, lay, t, doux=True)
     def herbes(s, x0, z0, x1, z1, y, n, e=.25, t=(.16, .30)):
         for _ in range(n): u = s.r.rand(); q = s.r.uniform(*t); s.touffe((x0 + (x1 - x0) * u + (s.r.rand() - .5) * e, y + q * .50, z0 + (z1 - z0) * u + (s.r.rand() - .5) * e), q, (0, 1, .4), 6, .8)
+    def cabine(s, x, y, z, yaw, c, c2):
+        with s.a((x, y, z), ry(yaw)):
+            W, H, d = 1.74, 2.15, 1.7; s.boite((0, .09, .1), (W + .24, .18, d + .5), BOIS, '#e8c79a', b=.02, vert=0); [s.boite((sx * (W / 2 - .1), -.25, sz * (d / 2 - .1)), (.14, .7, .14), BOIS, '#c99a6c', b=.01) for sx in (-1, 1) for sz in (-1, 1)]; y0 = .18
+            for r_, w_, z_ in ((0, W, d / 2), (np.pi, W, d / 2), (P2, d, W / 2), (-P2, d, W / 2)):
+                with s.a((0, y0, 0), ry(r_)):
+                    n = int(round(w_ / .218)); [s.boite((-w_ / 2 + (k + .5) * w_ / n, H / 2 + (0 if r_ in (P2, -P2) else .24 * (1 - abs((k + .5) * 2 / n - 1)) * 1.45), z_ - .02), (w_ / n - .008, H + (0 if r_ in (P2, -P2) else .48 * (1 - abs((k + .5) * 2 / n - 1)) * 1.45), .04), PEINT, (c, c2)[k % 2], b=0, vert=1, faces='xXYZ') for k in range(n)]; [s.boite((q * (w_ / 2), H / 2, z_), (.09, H, .09), PEINT, BL, b=.01, vert=1) for q in (-1, 1)]
+            R_ = .72; yh = y0 + H
+            for q in (-1, 1): v = [(q * (W / 2 + .20), yh - .16, d / 2 + .18), (q * (W / 2 + .20), yh - .16, -d / 2 - .18), (0, yh + R_, -d / 2 - .18), (0, yh + R_, d / 2 + .18)]; s.quad(*(v if q > 0 else [v[1], v[0], v[3], v[2]]), ARDOISE, te('#5a6a96', ARDOISE)); w2 = [V(*x) - V(0, .05, 0) for x in v]; s.quad(*([w2[1], w2[0], w2[3], w2[2]] if q > 0 else w2), BOIS, '#d8b48a'); [s.tube([(q * (W / 2 + .20), yh - .17, z_), (0, yh + R_ - .01, z_)], .035, UNI, BL, 5) for z_ in (d / 2 + .18, -d / 2 - .18)]
+            s.tube([(0, yh + R_ + .02, d / 2 + .2), (0, yh + R_ + .02, -d / 2 - .2)], .045, UNI, '#fff6ea', 6); s.tour([(0, 0), (.06, .05), (.0, .16)], UNI, '#ffc81f', 8, (0, yh + R_ + .03, d / 2 + .18))
+            s.boite((0, y0 + .92, d / 2 + .03), (.78, 1.84, .05), PEINT, c2 if c2 != '#fff6ea' else c, b=.012, vert=1); s.boite((0, y0 + 1.88, d / 2 + .03), (.92, .09, .08), PEINT, BL, b=.01); [s.boite((q * .43, y0 + .93, d / 2 + .03), (.08, 1.86, .08), PEINT, BL, b=.01, vert=1) for q in (-1, 1)]; s.tour([(.13, 0), (.13, .03), (0, .03)], VERRE, BL, 14, (0, y0 + 1.5, d / 2 + .05)) if False else None; s.boite((.28, y0 + .95, d / 2 + .075), (.05, .05, .05), METAL, '#e8b64a', b=.01); [s.boite((0, y0 + y, d / 2 + .06), (.76, .08, .02), PEINT, BL, b=0) for y in (.35, 1.5)]
     def sousface(s, w, h, rise, z0, z1, deb=.35):
         """dessous d'un toit débordant, en planches (pignon face à +z, largeur w)"""
         k = rise / (w / 2); a, b, c = (-deb, h - k * deb - .06), (w / 2, h + rise - .06), (w + deb, h - k * deb - .06); s.quad((a[0], a[1], z0), (b[0], b[1], z0), (b[0], b[1], z1), (a[0], a[1], z1), BOIS, '#c9a27a'); s.quad((b[0], b[1], z0), (c[0], c[1], z0), (c[0], c[1], z1), (b[0], b[1], z1), BOIS, '#c9a27a')

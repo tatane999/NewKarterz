@@ -47,22 +47,24 @@ if len(F): # végétation : ombre douce approchée par des boules
         bv.append(q[:3] + ic * q[3]); bf += [tuple(k + j for j in x) for x in fi]; k += 6
     bm = bpy.data.meshes.new('veg'); bm.from_pydata(B(np.concatenate(bv)).tolist(), [], bf); bo = bpy.data.objects.new('veg', bm); s.collection.objects.link(bo); bmt = bpy.data.materials.new('veg'); bmt.use_nodes = True; bmt.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.16, .34, .10, 1); bm.materials.append(bmt)
 w = bpy.data.worlds.new('w'); s.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']; gr = w.node_tree.nodes.new('ShaderNodeValToRGB'); tc = w.node_tree.nodes.new('ShaderNodeTexCoord'); sx = w.node_tree.nodes.new('ShaderNodeSeparateXYZ'); w.node_tree.links.new(tc.outputs['Generated'], sx.inputs[0]); w.node_tree.links.new(sx.outputs[2], gr.inputs[0]); w.node_tree.links.new(gr.outputs[0], bg.inputs[0]); gr.color_ramp.elements[0].color = (.86, .84, .95, 1); gr.color_ramp.elements[1].color = (.36, .56, 1.0, 1); bg.inputs[1].default_value = 1.0
-su = bpy.data.lights.new('s', 'SUN'); su.energy = 3.0; su.angle = .02; su.color = (1, .90, .72); lo = bpy.data.objects.new('s', su); sl = D['soleil'] if 'soleil' in D else (.52, .62, .58); d = Vector((sl[0], -sl[2], sl[1])); lo.rotation_euler = d.to_track_quat('Z', 'Y').to_euler(); s.collection.objects.link(lo)
+su = bpy.data.lights.new('s', 'SUN'); su.energy = 3.0; su.angle = .02; su.color = (1, .90, .72); lo = bpy.data.objects.new('s', su); SOL = D['soleils'] if 'soleils' in D else np.zeros((0, 3)); sl = SOL[0] if len(SOL) else (.52, .62, .58); d = Vector((sl[0], -sl[2], sl[1])); lo.rotation_euler = d.to_track_quat('Z', 'Y').to_euler(); s.collection.objects.link(lo)
 s.cycles.samples = SPP; s.cycles.max_bounces = 4; s.cycles.diffuse_bounces = 3; s.cycles.use_denoising = False; s.render.bake.margin = 3; s.render.bake.use_pass_color = False; bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
 s.render.bake.margin_type = 'EXTEND'
 def choisit(x): bpy.ops.object.select_all(action='DESELECT'); x.select_set(True); bpy.context.view_layer.objects.active = x
 def cuit(dire, ind, soleil, ciel, spp):
     su.energy = 3.0 if soleil else 0; bg.inputs[1].default_value = ciel; s.cycles.samples = spp; b = s.render.bake; b.use_pass_direct = dire; b.use_pass_indirect = ind; b.target = 'IMAGE_TEXTURES'; choisit(o); bpy.ops.object.bake(type='DIFFUSE'); a = np.empty(R * R * 4, np.float32); im.pixels.foreach_get(a); chrono('carte')
     b.target = 'VERTEX_COLORS'; choisit(od_); q = od_.data.color_attributes['lum']; od_.data.color_attributes.active_color = q; s.cycles.samples = max(8, spp // 2); bpy.ops.object.bake(type='DIFFUSE'); c = np.empty(len(q.data) * 4, np.float32); q.data.foreach_get('color', c); chrono('détails'); return a.reshape(R, R, 4)[..., :3].copy(), c.reshape(-1, 4)[:, :3].copy()
-c1, d1 = cuit(True, True, False, 1.0, SPP); c2, d2 = cuit(False, True, True, 0.0, SPP); lum = c1 * .80 + c2 * .85; lumv = d1 * .80 + d2 * .85; nui = None; nuv = np.zeros((len(lumv), 1))
+c1, d1 = cuit(True, True, False, 1.0, SPP); c2, d2 = cuit(False, True, True, 0.0, SPP); lum = c1 * .80 + c2 * .85; lumv = d1 * .80 + d2 * .85; nui = None; nuv = np.zeros((len(lumv), 1)); sol = []; solv = np.zeros((len(lumv), 0))
+for sl in SOL: # ombre portée du soleil, une par ambiance : elle prend le relais au-delà de la carte d'ombre du jeu
+    lo.rotation_euler = Vector((sl[0], -sl[2], sl[1])).to_track_quat('Z', 'Y').to_euler(); c_, d_ = cuit(True, False, True, 0.0, 6); E_ = np.percentile(d_.mean(1), 99.8); print('soleil plein', E_, c_.max()); sol.append(np.clip(c_.mean(2) / E_, 0, 1)); solv = np.c_[solv, np.clip(d_.mean(1) / E_, 0, 1)]
 if 'LP' in D and len(D['LP']): # troisième passe : les réverbères et les vitrines seuls, dans le noir
     for x, y, z_, k in D['LP']: q = bpy.data.lights.new('l', 'POINT'); q.energy = 520 * k; q.shadow_soft_size = .12; q = bpy.data.objects.new('l', q); q.location = B(np.array([[x, y, z_]]))[0].tolist(); s.collection.objects.link(q)
     c3, d3 = cuit(True, True, False, 0.0, SPP); nui = c3.mean(2); nuv = d3.mean(1, keepdims=True)
-lumv = np.c_[lumv, nuv]
+lumv = np.c_[lumv, nuv, solv]; NC = lumv.shape[1]
 # lissage de la lumière par sommet : moyenne par facette puis par position
-k_ = np.round(v[t[~GRF].ravel()] * 400).astype('i8'); nk = np.round(D['n'][t[~GRF].ravel()] * 3).astype('i8'); _, g_ = np.unique(np.c_[k_, nk], axis=0, return_inverse=True); g_ = g_.ravel(); ac = np.zeros((g_.max() + 1, 4)); [np.add.at(ac[:, c], g_, lumv[:, c]) for c in range(4)]; ac /= np.bincount(g_)[:, None]; T3 = g_.reshape(-1, 3)
+k_ = np.round(v[t[~GRF].ravel()] * 400).astype('i8'); nk = np.round(D['n'][t[~GRF].ravel()] * 3).astype('i8'); _, g_ = np.unique(np.c_[k_, nk], axis=0, return_inverse=True); g_ = g_.ravel(); ac = np.zeros((g_.max() + 1, NC)); [np.add.at(ac[:, c], g_, lumv[:, c]) for c in range(NC)]; ac /= np.bincount(g_)[:, None]; T3 = g_.reshape(-1, 3)
 for _ in range(3): # diffusion le long des arêtes : efface le grain sans traverser les pièces
-    q = np.zeros_like(ac); c = np.zeros(len(ac)); mo = ac[T3].mean(1); [np.add.at(q, T3[:, i], mo) for i in range(3)]; [np.add.at(c, T3[:, i], 1) for i in range(3)]; ac = ac * .45 + .55 * q / np.maximum(c, 1)[:, None]
+    q = np.zeros_like(ac); c = np.zeros(len(ac)); mo = ac[T3].mean(1); [np.add.at(q, T3[:, i], mo) for i in range(3)]; [np.add.at(c, T3[:, i], 1) for i in range(3)]; ac = np.c_[(ac * .45 + .55 * q / np.maximum(c, 1)[:, None])[:, :4], ac[:, 4:]]
 lumv = ac[g_]
 # débruitage : non local, guidé par rien d'autre que la lumière (chaque îlot est lisse)
 from scipy import ndimage as nd
@@ -74,5 +76,6 @@ def bilat(a, r=2, sg=.16):
 lum = np.stack([nd.median_filter(lum[..., c], 3) for c in range(3)], -1); lum = bilat(bilat(lum)); print('lumière moyenne', lum[lum.sum(2) > .01].mean(0), np.percentile(lum[lum.sum(2) > .01], [5, 50, 95]))
 e = np.sqrt(np.clip(lum / 2.2, 0, 1)); Image.fromarray((e[::-1] * 255).astype('u1')).save(SOR + '.webp', quality=86, method=6)
 if nui is not None: nui = nd.gaussian_filter(nd.median_filter(nui, 3), .8)[::-1]; nui = nui.reshape(R // 2, 2, R // 2, 2).max((1, 3)); Image.fromarray((np.sqrt(np.clip(nui / 2.2, 0, 1)) * 255).astype('u1')).save(SOR + '_nuit.webp', quality=80, method=6)
+if sol: q = [nd.gaussian_filter(nd.median_filter(x, 3), .5)[::-1] for x in sol]; q = [x.reshape(R // 2, 2, R // 2, 2).mean((1, 3)) for x in q] if R > 1024 else q; Image.fromarray((np.concatenate(q) * 255).astype('u1')).save(SOR + '_sol.webp', quality=78, method=6)
 np.savez(src.replace('.npz', '_lum.npz'), L=L, GRF=GRF, lumv=lumv)
 import exporte; exporte.va(src, SOR, t0)

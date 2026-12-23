@@ -188,15 +188,7 @@ deb('herbes, filets')
 # ---------- grève
 g.joue(GE[25]['items'], lambda it: it['f'] in ('box', 'gable') and it['m'][12] < -60 and it['m'][14] < -10)
 for i, (c, c2) in enumerate((('#e8412c', '#fff6ea'), ('#fff6ea', '#2f7fb0'), ('#f0b62a', '#fff6ea'), ('#fff6ea', '#2f8f86'), ('#2f7fb0', '#fff6ea'))): # cabines de bain
-    with g.a((-66 - i * 2.2, -1.62, -12.6), ry(.1 * i)):
-        W, H, d = 1.74, 2.15, 1.7; g.boite((0, .09, .1), (W + .24, .18, d + .5), BOIS, '#e8c79a', b=.02, vert=0); [g.boite((sx * (W / 2 - .1), -.25, sz * (d / 2 - .1)), (.14, .7, .14), BOIS, '#c99a6c', b=.01) for sx in (-1, 1) for sz in (-1, 1)]; y0 = .18
-        for r_, w_, z_ in ((0, W, d / 2), (np.pi, W, d / 2), (P2, d, W / 2), (-P2, d, W / 2)):
-            with g.a((0, y0, 0), ry(r_)):
-                n = int(round(w_ / .218)); [g.boite((-w_ / 2 + (k + .5) * w_ / n, H / 2 + (0 if r_ in (P2, -P2) else .24 * (1 - abs((k + .5) * 2 / n - 1)) * 1.45), z_ - .02), (w_ / n - .008, H + (0 if r_ in (P2, -P2) else .48 * (1 - abs((k + .5) * 2 / n - 1)) * 1.45), .04), PEINT, (c, c2)[k % 2], b=0, vert=1, faces='xXYZ') for k in range(n)]; [g.boite((q * (w_ / 2), H / 2, z_), (.09, H, .09), PEINT, BL, b=.01, vert=1) for q in (-1, 1)]
-        R_ = .72; yh = y0 + H
-        for q in (-1, 1): v = [(q * (W / 2 + .20), yh - .16, d / 2 + .18), (q * (W / 2 + .20), yh - .16, -d / 2 - .18), (0, yh + R_, -d / 2 - .18), (0, yh + R_, d / 2 + .18)]; g.quad(*(v if q > 0 else [v[1], v[0], v[3], v[2]]), ARDOISE, te('#5a6a96', ARDOISE)); w2 = [V(*x) - V(0, .05, 0) for x in v]; g.quad(*([w2[1], w2[0], w2[3], w2[2]] if q > 0 else w2), BOIS, '#d8b48a'); [g.tube([(q * (W / 2 + .20), yh - .17, z_), (0, yh + R_ - .01, z_)], .035, UNI, BL, 5) for z_ in (d / 2 + .18, -d / 2 - .18)]
-        g.tube([(0, yh + R_ + .02, d / 2 + .2), (0, yh + R_ + .02, -d / 2 - .2)], .045, UNI, '#fff6ea', 6); g.tour([(0, 0), (.06, .05), (.0, .16)], UNI, '#ffc81f', 8, (0, yh + R_ + .03, d / 2 + .18))
-        g.boite((0, y0 + .92, d / 2 + .03), (.78, 1.84, .05), PEINT, c2 if c2 != '#fff6ea' else c, b=.012, vert=1); g.boite((0, y0 + 1.88, d / 2 + .03), (.92, .09, .08), PEINT, BL, b=.01); [g.boite((q * .43, y0 + .93, d / 2 + .03), (.08, 1.86, .08), PEINT, BL, b=.01, vert=1) for q in (-1, 1)]; g.tour([(.13, 0), (.13, .03), (0, .03)], VERRE, BL, 14, (0, y0 + 1.5, d / 2 + .05)) if False else None; g.boite((.28, y0 + .95, d / 2 + .075), (.05, .05, .05), METAL, '#e8b64a', b=.01); [g.boite((0, y0 + y, d / 2 + .06), (.76, .08, .02), PEINT, BL, b=0) for y in (.35, 1.5)]
+    g.cabine(-66 - i * 2.2, -1.62, -12.6, .1 * i, c, c2)
 # laisse de mer : algues sèches, bois flotté, coquilles, étoiles (rien qui arrête le pas)
 for zl, n in ((23.5, 150), (17., 60), (8.5, 34)):
     for _ in range(n): x = -118 + r.rand() * 68; z = zl + 2.2 * np.sin(x * .13 + zl) + r.normal() * .5; y = float(relief(x, z)); g.touffe((x, y + .02, z), r.uniform(.14, .34), (0, 1, .3), 7, .15)
@@ -264,4 +256,4 @@ for i in range(15):
     it = dict(GE[10 + i]['items'][0]); o = dict(it['a'][-1]); o['nom'] = {5: 7}.get(i); o['coq'] = ('#b8322a', '#22345c')[i % 2]; it['a'] = it['a'][:-1] + [o]; groupe(10 + i, lambda: g.joue([it]))
 deb('bateaux')
 F_ = g.fusion(); print('sommets', len(F_['v']), 'triangles', len(F_['t']), 'touffes', len(g.F), bilan(g, F_))
-np.savez(sys.argv[2], **F_, F=np.array(g.F), LP=np.array(g.LP), GR=np.array(GR, float), foyers=np.array([[-46, 62, -20, 12, 1.], [-15, 34, -45, -16, 1.], [-45, -14, -34, -20, .8], [52, 60, 12, 97, .7]]), eau=-2.45, ech=190.)
+np.savez(sys.argv[2], **F_, F=np.array(g.F), LP=np.array(g.LP), GR=np.array(GR, float), foyers=np.array([[-46, 62, -20, 12, 1.], [-15, 34, -45, -16, 1.], [-45, -14, -34, -20, .8], [52, 60, 12, 97, .7]]), eau=-2.45, ech=190., soleils=np.array([[np.sin(a) * np.cos(e), np.sin(e), np.cos(a) * np.cos(e)] for a, e in np.radians([(-52, 26), (38, 52), (-64, 15)])]))

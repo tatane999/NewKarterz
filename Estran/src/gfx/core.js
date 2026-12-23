@@ -14,6 +14,7 @@ export const G = { // uniformes partagés par tous les matériaux
   uAmbH: { value: new THREE.Color(.95, 1.0, 1.08) }, uAmbB: { value: new THREE.Color(1.07, 1.0, .92) }, // lumière du ciel (dessus) et renvoyée par le sol (dessous)
   uDecA: { value: new THREE.Color(1.08, 1.02, 1) }, uDecS: { value: new THREE.Color(1, .95, .84) }, // décor : teinte de la lumière du ciel (précalculée) et force du soleil (vive)
   uNuit: { value: 0 },                                         // fenêtres et réverbères allumés
+  uLamp: { value: new THREE.Vector3(1.45, .88, .42) },          // leur couleur (fixée par le lieu affiché)
   uNuage: { value: new THREE.Vector4(0, 0, 0, 0) },             // x : force, y : temps, zw : pente du soleil
   uShadowMap: { value: null }, uShadowMat: { value: new THREE.Matrix4() }, uShadowOn: { value: 1 },
   uSvMap: { value: null }, uSvMat: { value: new THREE.Matrix4() }, uSvOn: { value: 0 },          // carte serrée sur les personnages proches
@@ -26,7 +27,7 @@ export const SHADOW_GLSL = /* glsl */`
 uniform highp sampler2DShadow uShadowMap,uSvMap; uniform mat4 uShadowMat,uSvMat; uniform float uShadowOn,uSvOn; uniform vec4 uNuage;
 float nuH(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
 float nuN(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(nuH(i),nuH(i+vec2(1.,0.)),f.x),mix(nuH(i+vec2(0.,1.)),nuH(i+vec2(1.,1.)),f.x),f.y); }
-float nuage(vec3 w){ if(uNuage.x<.01) return 1.; vec2 q=(w.xz-uNuage.zw*w.y)*.021+uNuage.y*vec2(.5,.22); float n=nuN(q)*.66+nuN(q*2.7+5.)*.34; return 1.-uNuage.x*smoothstep(.56,.70,n); } // ombres des nuages qui passent
+float nuage(vec3 w){ if(uNuage.x<.01) return 1.; vec2 q=(w.xz-uNuage.zw*w.y)*.021+uNuage.y*vec2(.5,.22); float n=nuN(q)*.78+nuN(q*2.3+5.)*.22; return 1.-uNuage.x*smoothstep(.52,.76,n); } // ombres des nuages qui passent
 float om(highp sampler2DShadow m, vec3 c, float t, float z){ float r=0.; for(int i=0;i<8;i++){ float a=float(i)*2.39996+.6, q=sqrt((float(i)+.5)/8.)*1.75; r+=texture(m,vec3(c.xy+vec2(cos(a),sin(a))*q*t,z)); } return r*.125; }
 float ombreF(vec3 w, float b){ if(uShadowOn<.5) return 1.; vec3 c=(uShadowMat*vec4(w,1.)).xyz*.5+.5; vec2 m=min(c.xy,1.-c.xy); if(min(m.x,m.y)<.004||c.z>1.) return 1.; return mix(1.,om(uShadowMap,c,1./float(SHADOW_RES),c.z-b),smoothstep(.004,.05,min(m.x,m.y))); }
 float ombreV(vec3 w, float b){ if(uSvOn<.5||uShadowOn<.5) return 1.; vec3 c=(uSvMat*vec4(w,1.)).xyz*.5+.5; vec2 m=min(c.xy,1.-c.xy); if(min(m.x,m.y)<.004||c.z>1.) return 1.; return mix(1.,om(uSvMap,c,1./float(SHADOW_RES),c.z-b),smoothstep(.004,.05,min(m.x,m.y))); }
