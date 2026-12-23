@@ -159,7 +159,7 @@ class Jeu(Port):
         P = np.array([p[:2] for p in prof], float); L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
         def f(a, i): u = i / 14 * L[-1]; r_, h = np.interp(u, L, P[:, 0]), np.interp(u, L, P[:, 1]); k = np.sin(np.pi * (i / 14) ** .8); no = 1 + .10 * k * np.sin(a * 3 + seed + i * .5) + .06 * k * np.sin(a * 7 - seed * 2 + i * .9); return V(x + np.sin(a) * r_ * no * sx, y + h * (1 + .10 * k * np.sin(a * 5 + seed * 3 + i)), z + np.cos(a) * r_ * no)
         return f, P
-    def boise(s, x, y, z, prof, sx=1., seed=0., n=300, t=4.2, vide=.16, vers=(0, 0), toits=0, i0=0.):
+    def boise(s, x, y, z, prof, sx=1., seed=0., n=300, t=4.2, vide=.16, vers=(0, 0), toits=0, i0=0., evite=None):
         """forêt lointaine sur une colline, côté terrain seulement, trouée de clairières ; toits : maisons blanches nichées dans les arbres"""
         f, P = s._pente(x, y, z, prof, sx, seed); r = s.r; w = np.interp(np.linspace(0, 14, 60), np.linspace(0, 14, 60), np.interp(np.linspace(0, 1, 60), np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))] / np.linalg.norm(np.diff(P, axis=0), axis=1).sum(), P[:, 0]) + 6); w[np.linspace(0, 14, 60) < i0] = 0; w /= w.sum(); face = np.arctan2(vers[0] - x, vers[1] - z); H = []
         for j in range(toits):
@@ -169,6 +169,7 @@ class Jeu(Port):
             a = face + r.uniform(-1.62, 1.62); i = r.choice(60, p=w) / 60 * 14 + r.uniform(0, .23)
             if np.sin(a * 9 + seed * 5 + i * .8) + .6 * np.sin(a * 23 + i * 1.7 - seed) > 1.6 - vide * 4: continue
             p = f(a, i)
+            if evite is not None and ((np.abs(evite[:, 0] - p[0]) < 6.2) & (p[2] - evite[:, 1] > -5) & (p[2] - evite[:, 1] < 9)).any(): continue
             if any(abs(p[0] - q[0]) < 6 and -8 < (np.linalg.norm(p[[0, 2]] - np.array(vers)) - np.linalg.norm(q[[0, 2]] - np.array(vers))) < 3 for q in H) and any(np.linalg.norm(p[[0, 2]] - np.array(vers)) < np.linalg.norm(q[[0, 2]] - np.array(vers)) - 1 for q in H if abs(p[0] - q[0]) < 6): continue
             o = f(a, max(0, i - .5)) - p; g_ = V(-o[0], abs(o[1]) + 6, -o[2]); g_ = V(p[0] - x, 0, p[2] - z); g_ = g_ / (np.linalg.norm(g_) + 1e-6) * .75 + [0, .55, 0]; q = t * r.uniform(.75, 1.25); s.touffe(p + [0, q * .42, 0], q, g_ + r.normal(size=3) * .22, 9, .15)
     def massif(s, x0, z0, x1, z1, y, n, h=.8, sorte=10, mele=.35): # haie fleurie
