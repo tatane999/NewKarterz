@@ -1,5 +1,5 @@
 // Les super-techniques. Chacune a son propre découpage. Repère local : +z devant, +x à gauche, joueur en (0,0,0).
-import * as THREE from 'three'; import { ELEMENTS, E, rand, clamp, waveWall } from './director.js'; import { D } from './techs2.js'; import { K, keys, mirror } from './poses.js'; import { Creatures, spiritMat, ringMesh, plume } from '../gfx/fx.js'; import { Geo, shade } from '../gfx/geo.js'; import { loft } from '../gfx/sculpte.js'; import { TECHS } from '../data/techs.js';
+import * as THREE from 'three'; import { ELEMENTS, E, rand, clamp, waveWall } from './director.js'; import { D } from './techs2.js'; import { M } from './techs3.js'; import { K, keys, mirror } from './poses.js'; import { Creatures, spiritMat, ringMesh, plume } from '../gfx/fx.js'; import { Geo, shade } from '../gfx/geo.js'; import { loft } from '../gfx/sculpte.js'; import { TECHS } from '../data/techs.js';
 const V = THREE.Vector3, PI = Math.PI, V3 = (x, y, z) => new V(x, y, z), BALL = .115; const mix = (a, b, t) => a + (b - a) * t, S = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 const palOf = el => ELEMENTS[el].c, bgOf = el => ELEMENTS[el].bg;
 // ---- briques communes
@@ -9,7 +9,7 @@ function away(c, t0, t1, from, to, o = {}) { c.ball.visible = true; c.ballPath([
 const spinBall = (c, a, b, p, w = 22) => c.ballPath([[a, p], [b, p]], w);
 function rings(c, a, b, n, col, o = {}) { for (let i = 0; i < n; i++) { const t = a + (b - a) * i / n; const m = c.add(ringMesh(col, { hdr: 1.6, w: .10, jag: .1, flat: false })); m.visible = false; c.during(t, t + (o.d || .42), u => { m.visible = u < 1; if (!m.k) { m.k = 1; m.position.copy(c.ball.position); } m.scale.setScalar(mix(o.s0 || .5, o.s || 2.4, u)); m.u.uT.value = mix(.35, 1, E.out(u)); m.u.uO.value = 1 - u; }); } }
 
-export const T = { ...D,
+export const T = { ...D, ...M,
   // ======================================================= VENT
   rafale(c) { // le joueur devient l'axe d'un tourbillon, monte, et libère le vent
     const a = c.adopt(c.ctx.a), p = palOf('vent'), k = 1 + c.lv * .12, g = c.lv; c.end(4.9);

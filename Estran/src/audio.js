@@ -1,8 +1,8 @@
 // Le son : une planche de bruitages, une musique à la fois (boucle sans couture), un fond d'ambiance. Rien ne joue avant le premier toucher.
 import { BRUITS, BOUCLES } from './data/sons.js';
-const BASE = 'a/son/', FORTS = new Set(['frappe_max', 'explosion', 'clameur', 'tonnerre', 'gagne', 'perd', 'recrue', 'appris', 'titre', 'cloche', 'eboulement', 'corne', 'trouve']), JUSTES = new Set(['voix', 'valide', 'valide_tech', 'ramasse', 'objectif', 'trouve', 'titre', 'recrue', 'appris', 'gagne', 'perd', 'cloche', 'sifflet', 'signe', 'tictac', 'corne', 'valse', 'ui', 'cran', 'baleine', 'coeur']), VOL = { titre: .9, port: .8, soir: 1, match: .72, rival: .72, victoire: .85, tempete: .95, recul: 1, eveil: .9 };
+const BASE = 'a/son/', FORTS = new Set(['frappe_max', 'explosion', 'clameur', 'tonnerre', 'gagne', 'perd', 'recrue', 'appris', 'titre', 'cloche', 'eboulement', 'corne', 'trouve']), JUSTES = new Set(['voix', 'valide', 'valide_tech', 'ramasse', 'objectif', 'trouve', 'titre', 'recrue', 'appris', 'gagne', 'perd', 'cloche', 'sifflet', 'signe', 'tictac', 'corne', 'valse', 'ui', 'cran', 'baleine', 'coeur']), VOL = { titre: .9, port: .8, soir: 1, match: .72, rival: .72, victoire: .85, tempete: .95, recul: 1, eveil: .9, marais: .9, festnoz: .8, aube: 1 };
 // Niveaux perçus à la sortie (LUFS). Un fond d'ambiance reste loin derrière la musique : test/son.test.js y veille.
-const GM = .62, dB = x => 20 * Math.log10(x), AMB = { mer: -42, public: -37, tempete_fond: -36 };
+const GM = .62, dB = x => 20 * Math.log10(x), AMB = { mer: -42, public: -37, tempete_fond: -36, marais_fond: -43 };
 export const niveauMusique = n => BOUCLES[n][2] + dB((VOL[n] ?? .8) * GM), niveauAmbiance = n => AMB[n], AMBIANCES = Object.keys(AMB);
 const gainAmb = n => 10 ** ((AMB[n] - BOUCLES[n][2]) / 20);
 export class Audio {

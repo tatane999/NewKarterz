@@ -144,6 +144,22 @@ son('recrue', .85)(lambda: petit(21, [(0, 'D5', .22), (.22, 'E5', .1), (.33, 'F#
 son('appris', .95)(lambda: petit(61, [(0, 'D4', .3), (0, 'A4', .3), (.32, 'E4', .12), (.45, 'F#4', .3), (.45, 'D5', .3), (.8, 'A4', 1.3), (.8, 'D5', 1.3), (.8, 'F#5', 1.3)], 2.6, 108, .5, plus=[(52, [(.8, n, 1.4) for n in ('D4', 'A4', 'D5', 'F#5')], .8), (47, [(0, 'D2', .3), (.45, 'A2', .3), (.8, 'D2', 1)], .9), (46, suite('D5 E5 F#5 A5 D6 E6 F#6 A6', .05, 6, .8), .7), (1000, [(.8, 49, .1), (.8, 36, .1), (.62, 38, .1), (.71, 38, .1)], .7)]))
 son('gagne', .9)(lambda: petit(56, [(0, 'D5', .1), (.11, 'D5', .1), (.22, 'D5', .1), (.33, 'F#5', .3), (.65, 'E5', .14), (.8, 'A5', 1.2)], 2.3, 108, plus=[(61, [(.33, 'A4', .3), (.33, 'D4', .3), (.8, 'D4', 1.2), (.8, 'F#4', 1.2), (.8, 'D5', 1.2)], .9), (1000, [(0, 38, .1), (.11, 38, .1), (.22, 38, .1), (.33, 36, .1), (.33, 49, .1), (.8, 57, .1), (.8, 36, .1)], .7)]))
 son('perd', .7)(lambda: petit(21, [(0, 'A4', .4), (.42, 'F4', .4), (.84, 'E4', .4), (1.3, 'D4', 1.1), (1.3, 'A3', 1.1)], 2.6, 78, plus=[(42, [(0, 'D3', 1.2), (1.3, 'D2', 1.2)], .8)]))
+# ---------------------------------------------------------------- les marais (toujours à la fin : l'ordre des tirages au sort des sons précédents ne change pas)
+bulle = lambda f0, f1, d=.06: (lambda n: onde(np.linspace(f0, f1, n), [(1, 1), (2, .12)]) * np.exp(-np.linspace(0, 5, n)) * np.minimum(1, np.arange(n) / 60))(int(d * SR))
+son('pas_eau', .5)(lambda: salle(mix(.30, (0, souffle(.16, [(0, 900, .8, .9), (.05, 1500, .8, .6), (.16, 700, .7, 0)], grain=.4), .7), (0, coup(.08, 170, 80, 40), .5), (.05, bulle(520, 1050), .35), (.11, bulle(700, 1300, .05), .25)), .4, .2))
+son('eau_file', .7)(lambda: souffle(3.0, [(0, 500, .7, 0), (.5, 700, .8, .55), (1.6, 950, .8, .7), (2.4, 800, .8, .4), (3.0, 600, .7, 0)], grain=.45) * .7 + mix(3.0, *[(R.uniform(.2, 2.6), bulle(f, f * R.uniform(1.5, 2.1), R.uniform(.04, .09)), R.uniform(.12, .4)) for f in np.exp(R.uniform(np.log(380), np.log(1500), 46))]))
+def grincement(): d = 1.1; t = T(d); f = 215 + 60 * np.sin(np.pi * t / d) + 12 * np.sin(PI2 * 7 * t); g = np.sin(np.pi * np.minimum(1, t / d)) ** .7 * (.55 + .45 * np.sign(np.sin(PI2 * np.cumsum(16 + 22 * np.sin(np.pi * t / d)) / SR))); x = filtre(onde(f, [(1, .5), (2, .7), (3, .5), (5, .35), (7, .2)]) * filtre(g, None, 260, 1), 180, 3000); return salle(mix(d + .1, (0, x, .8), (0, modes(.5, [(142, .6, 14), (236, .4, 18)]), .35)), .5, .25)
+son('grince', .5)(grincement)
+def rieuse(): # mouette rieuse : trois « krii » râpeux qui descendent
+    def cri(d, f): n = int(d * SR); u = np.linspace(0, 1, n); q = f * (1 + .10 * np.sin(np.pi * u) - .22 * u ** 2) * (1 + .018 * np.sin(PI2 * 62 * u * d)); return sat(onde(q, [(1, .6), (2, .8), (3, .5), (4, .25)]) * np.sin(np.pi * u ** .6) ** .8, 1.6)
+    return salle(filtre(mix(1.5, (0, cri(.30, 940), .8), (.38, cri(.24, 900), .65), (.68, cri(.42, 860), .8)), 500, 4200), 1.4, .4)
+son('mouette', .5)(rieuse)
+def fond_marais(n):
+    """clapots espacés, un froissement de roseaux, une échasse et une avocette au loin. Du silence entre tout : jamais de souffle continu."""
+    N = int((n + 1.5) * SR); y = np.zeros((N, 2)); pose = lambda t, x, p, g: (lambda i: [y.__setitem__((slice(i, i + len(x[:N - i])), c), y[i:i + len(x[:N - i]), c] + x[:N - i] * g * q) for c, q in ((0, 1.4 * (1 - p)), (1, 1.4 * p))])(int(t * SR))
+    for t, p in ((.7, .3), (1.1, .34), (4.6, .72), (5.1, .7), (8.3, .2), (11.2, .6), (11.5, .62)): pose(t, bulle(R.uniform(420, 760), R.uniform(900, 1500), .09), p, .5); pose(t, filtre(souffle(.5, [(0, 500, .7, 0), (.08, 800, .7, .7), (.5, 500, .6, 0)], grain=.4), 200, 1600), p, .32)
+    for t, p in ((2.6, .8), (9.2, .25)): v = filtre(souffle(2.2, [(0, 1500, .6, 0), (.8, 2100, .6, .5), (1.2, 1900, .6, .35), (2.2, 1500, .6, 0)], grain=.6), 600, 3200); pose(t, v * (.6 + .4 * np.sin(np.linspace(0, 46, len(v)))), p, .22)
+    kip = lambda f: filtre(onde(np.linspace(f, f * .86, 3600), [(1, 1), (2, .4)]) * np.hanning(3600), 700, 4500); [pose(6.4 + i * .19, kip(1750), .82, .16) for i in range(5)]; [pose(12.6 + i * .34, kip(1320), .22, .15) for i in range(3)]; return y + espace(y, 1.8, R) * .35
 def fonds():
     n = 14.; k = int(1.5 * SR)
     def boucle(y): y = y.copy(); y[:k] = y[:k] * np.linspace(0, 1, k)[:, None] ** .5 + y[-k:] * np.linspace(1, 0, k)[:, None] ** .5; return y[:-k]
@@ -155,7 +171,7 @@ def fonds():
     for t, v, p in ((4.3, .22, .8), (8.2, .14, .2)): i = int(t * SR); mer[i:i + len(g), 0] += g * v * p; mer[i:i + len(g), 1] += g * v * (1 - p)
     public = np.stack([gens(n + 1.5, 420, [(0, 1), (n + 1.5, 1)]), gens(n + 1.5, 420, [(0, 1), (n + 1.5, 1)])], 1) * .16 + st(lambda: souffle(n + 1.5, [(t, 750 + 150 * np.sin(t), .9, .3 + .08 * np.sin(t * 1.7)) for t in np.arange(0, n + 1.6, .5)], grain=.1)); public = public + espace(public, 1.4, R) * .5
     temp = st(lambda: souffle(n + 1.5, [(t, 420 + 260 * np.sin(t * .9) + 120 * np.sin(t * 2.3), .5, .55 + .3 * np.sin(t * 1.1)) for t in np.arange(0, n + 1.6, .2)], grain=.15))
-    return dict(mer=boucle(mer), public=boucle(public), tempete_fond=boucle(temp))
+    return dict(mer=boucle(mer), public=boucle(public), tempete_fond=boucle(temp), marais_fond=boucle(fond_marais(n)))
 if __name__ == '__main__':
     d = sys.argv[1]; os.makedirs(d, exist_ok=True); L = []; I = {}; t = .06; cible = .30
     for k, (x, v) in B.items():
