@@ -174,6 +174,8 @@ Conception : `docs/superpowers/specs/2026-12-22-estran-design.md`.
   `test/equilibre.sh 32` (victoires et buts par match d'histoire) ; `node test/telephone.mjs dossier` (version publiée, au doigt).
 - Au doigt pour de vrai : `node test/match.mjs dossier "p=rozenn" test/pilotes/doigt.mjs` (marcher, « Parler », remarcher). À lancer avant chaque mise à jour
   du lien : le 22/12, un robot qui contournait les boutons a laissé passer un blocage total. Un test doit prendre le même chemin que le joueur.
+- Avant une mise à jour du lien aussi : `ANCIEN=ancienne_construction_dev node test/ancienne.mjs dossier étape` (sauvegarde d'Antoine reprise) et pilote `memoire` (pas de fuite entre les matchs).
+  Les techniques sont répétées au chargement du match (`Director.repete`) : une nouvelle technique n'a rien à déclarer.
 - Fonds sonores : toujours ≥ 10 dB sous la musique (`test/son.test.js`), jamais de souffle continu (Antoine : « insupportable »).
 - Netteté automatique : `src/nettete.js` ; l'iPhone peut plafonner à 30 images/s, flouter n'aide pas alors. Mesures visibles dans Réglages.
 - Histoire : `src/story/` (`ch1.js` étapes, `scripts.js` tutoriel et éveil, `ecole.js` apprentissages) ; cinématiques `src/cine/` ;
@@ -183,5 +185,5 @@ Conception : `docs/superpowers/specs/2026-12-22-estran-design.md`.
   Après un changement de décor : `tools/decor/fais.sh` (lumière précalculée). Visages : `src/chars/emotions.js` (situations `!but`, `!duel`…). Fronts courts, couverts par la frange (Antoine).
 - Tranche « La Lame de Fond » : code `src/slice/` (`visage.js` partagé avec le jeu), bouton de l'écran titre `src/acces.js`, fichiers `tranche.*` séparés de
   `jeu.js`, aucune écriture dans la sauvegarde. Docs : `docs/slice/`. Avant chaque mise à jour du lien :
-  `node test/tranche_doigt.mjs dossier 0` puis `… 2` ; mesures : `node test/tranche_perf.mjs`. Trois appuis sur le titre « Estran » = compteur d'images.
+  `node test/tranche_doigt.mjs dossier 0` puis `… 2` (construction `--dev`) ; mesures : `node test/tranche_perf.mjs`. Trois appuis sur le titre « Estran » = compteur d'images.
 - Tout est original (noms, visages, techniques) ; aucun joueur ne sait de technique au début, l'histoire les apprend.

@@ -15,6 +15,39 @@
 
 Le moteur, les règles des matchs, l'histoire et le format de sauvegarde sont identiques.
 
+![Avant et après](avant-apres.jpg)
+
+## Vérifications du 23/12
+
+| Contrôle | Résultat |
+|---|---|
+| Tests unitaires | 38 sur 38 |
+| Chapitre 1 joué par un robot, en trois morceaux, du titre à la fin | aucun blocage, aucune erreur |
+| Version publiée au doigt : titre, prologue, port, dialogue | aucune erreur, aucun fichier manquant |
+| Marcher, « Parler », remarcher, album | tout passe |
+| Partie enregistrée avec l'ancienne version (étapes « recrues » et « digues ») | reprise sans différence |
+| Tranche « La Lame de Fond » au doigt, avec 0 puis 2 erreurs | tout passe |
+| Mémoire : port, match, port, quatre fois | stable |
+
+Coût d'une image, toutes passes comprises :
+
+| Lieu | Appels d'affichage | Triangles |
+|---|---|---|
+| Port, selon l'endroit | 115 à 221 | 258 000 à 778 000 |
+| Match à onze | 165 à 190 | 508 000 à 581 000 |
+
+Premier lancement d'une technique (calcul du processeur, sur la machine de test) : l'Enclume Ardente passe de 458 à 6 ms et le Goéland de 373 à 2 ms, car les techniques des deux équipes sont maintenant préparées pendant le chargement du match.
+
+## Note, sur 10
+
+| Critère | Note | Pourquoi |
+|---|---|---|
+| Personnages et visages | 8 | expressifs et lisibles ; les mains restent simples |
+| Animation | 7,5 | course et conduite de balle crédibles ; certains enchaînements de duel sont secs |
+| Lieux et lumière | 8,5 | riches et cohérents ; le grand mur de la digue reste nu |
+| Techniques | 8 | créatures et accessoires sculptés ; le public disparaît sur certains plans |
+| Fluidité sur téléphone | non notée | pas mesurable ici |
+
 ## Provisoire ou non vérifié
 
 - **Fluidité sur iPhone** : non mesurée. Ici, l'image est calculée sans carte graphique. Trois appuis sur le titre « Estran » affichent le compteur d'images.
