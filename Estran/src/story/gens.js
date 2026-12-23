@@ -60,3 +60,5 @@ export const BOUTEILLES = {
   b7: { p: [-27, 104], si: 'fonds', de: 'Yvon K., n° 10', txt: "Je sais comment la faire reculer. Il faut finir le match. Il faut juste finir le match." },
   b8: { p: [33, 128], si: 'fonds', de: 'sans nom, n° 12', txt: "Je m'échauffe. Dites à l'arbitre de ne pas siffler sans moi." },
 };
+// ---------- Kerhalen
+import { GENS2, OBJETS2, BOUTEILLES2 } from './gens2.js'; Object.assign(GENS, GENS2); Object.assign(OBJETS, OBJETS2); Object.assign(BOUTEILLES, BOUTEILLES2);

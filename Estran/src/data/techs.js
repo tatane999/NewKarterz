@@ -20,6 +20,12 @@ export const TECHS = {
   dolmen: { nom: 'Main de Dolmen', el: 'terre', type: 'arret', pui: 50, pt: 28, txt: "Cinq mille ans qu'elle attend un ballon." },
   chalut: { nom: 'Coup de Chalut', el: 'bois', type: 'arret', pui: 58, pt: 32, txt: "Rien ne passe entre les mailles. Pas même le vent." },
   lampe: { nom: 'Grande Lampe', el: 'feu', type: 'arret', pui: 54, pt: 30, txt: "Une flamme qu'on n'a jamais laissée s'éteindre." },
+  // ---------- Kerhalen
+  sel: { nom: 'Fleur de Sel', el: 'terre', type: 'tir', pui: 64, pt: 38, txt: "Un an de patience, une seconde pour cueillir." },
+  echasse: { nom: 'Échasse Blanche', el: 'bois', type: 'tir', pui: 66, pt: 40, txt: "Vu d'assez haut, un gardien, c'est très petit." },
+  miroir: { nom: 'Miroir des Œillets', el: 'vent', type: 'dribble', pui: 54, pt: 30, txt: "Elle est partie à gauche. Son reflet aussi. Pas la même gauche." },
+  mulon: { nom: 'Grand Mulon', el: 'terre', type: 'defense', pui: 58, pt: 32, txt: "Trois tonnes de sel. À pousser avec le nez." },
+  gabelle: { nom: 'La Gabelle', el: 'feu', type: 'arret', pui: 62, pt: 34, txt: "Tout ce qui passe se pèse. Ce qui pèse trop ne passe pas." },
 };
 for (const k in TECHS) TECHS[k].id = k;
 export const TYPES = { tir: 'Tir', dribble: 'Dribble', defense: 'Défense', arret: 'Arrêt' };

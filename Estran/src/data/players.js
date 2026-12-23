@@ -1,4 +1,5 @@
 // Joueurs. ap = aptitudes (0-100) : tir, dri(bble), def, phy, vit, arr(êt), end(urance), cran.
+import { PLAYERS2 } from './players2.js';
 // tech = [niveau d'éveil, technique] : personne n'en a au départ, elles ont disparu avec la mer. rar : 1 commune, 2 brillante, 3 argent, 4 or, 5 légende.
 import { CIVIL } from './civil.js';
 const F = '#f7d3b4', C = '#efbf97', H = '#dba273', T = '#b97b4e', M = '#8f5a38', N = '#6b412b';
@@ -48,6 +49,7 @@ export const PLAYERS = {
   ysee: { nom: 'Ysée Vauquelin', surnom: 'Ysée', pos: 'ATT', el: 'terre', num: 10, h: 1.70, skin: '#f3dcc9', hair: 'lames', hairCol: '#e9eef6', hairHi: '#ffffff', face: { eye: 'fin', iris: '#c4364a', girl: 1, brow: '#9aa3b5' }, boots: '#1a2238', boots2: '#ff6a3a', ap: ap(94, 90, 52, 60, 88, 24, 84, 92), rar: 5, tech: [[8, 'briselames'], [10, 'menhir']], bio: "Fille du directeur des Digues. N'a jamais joué sur du sable." },
 };
 for (const k in CIVIL) if (PLAYERS[k]) PLAYERS[k].clothes = CIVIL[k];
+Object.assign(PLAYERS, PLAYERS2);
 // Joueurs de complément : adversaires dessinés à partir d'une graine, jamais deux silhouettes identiques dans une équipe
 const HS = ['court', 'bol', 'pics', 'carre', 'meche', 'boucles', 'rase', 'queue', 'crete', 'banane', 'tresse', 'locks', 'long', 'chignon', 'afro', 'couettes'], SK = [F, C, H, T, M, N], HC = ['#3a2a24', '#6b4327', '#1f1d2b', '#a8702f', '#c9a55c', '#5c5f6b', '#7d2f2a', '#3b4f63', '#8a5a7a', '#d8d2c4'], EY = ['vif', 'dur', 'rond', 'doux', 'fin', 'grand'], IR = ['#4b7fd0', '#6b4a2f', '#5e7a2f', '#a5532a', '#7a5bd0', '#33333f', '#2aa7a0'];
 const PRE = ['Aël', 'Brieuc', 'Charlie', 'Denez', 'Elouan', 'Fanch', 'Gaïa', 'Hervé', 'Iris', 'Jade', 'Kilian', 'Léna', 'Milo', 'Noé', 'Oona', 'Perrine', 'Quentin', 'Ronan', 'Sterenn', 'Théo', 'Ugo', 'Violette', 'Wassim', 'Yaël'], NOM = ['Abiven', 'Berthou', 'Cariou', 'Donval', 'Evrard', 'Fichou', 'Guéna', 'Hamon', 'Izard', 'Jaffrès', 'Kerneis', 'Lagadec', 'Mével', 'Nédélec', 'Omnès', 'Pichon', 'Queffélec', 'Rolland', 'Salaün', 'Tromeur', 'Urvoas', 'Vigouroux'];

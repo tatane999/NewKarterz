@@ -14,6 +14,11 @@ export const KITS = {
   chantierG: { id: 'chaG', a: '#f08a2c', b: '#c46a18', c: '#1d3d35', s: '#1d3d35', k: '#f08a2c', k2: '#1d3d35', n: '#fff', g: '#1d3d35', motif: 'gardien', long: 1 },
   epave: { id: 'epa', nom: "L'Équipage de l'Épave", a: '#6d8f98', b: '#3c5a63', c: '#cfe6ea', s: '#2c4249', k: '#6d8f98', k2: '#cfe6ea', n: '#eafcff', no: '#2c4249', motif: 'chevron', crest: 'vague', ca: '#eafcff' },
   epaveG: { id: 'epaG', a: '#2c4249', b: '#456370', c: '#cfe6ea', s: '#1d2d33', k: '#2c4249', k2: '#cfe6ea', n: '#eafcff', g: '#cfe6ea', motif: 'gardien', long: 1 },
+  // ---------- Kerhalen
+  sauniers: { id: 'sau', nom: 'Les Sauniers', a: '#fdfbf6', b: '#f3c9cf', c: '#c2415a', s: '#5b6b7a', k: '#fdfbf6', k2: '#c2415a', n: '#c2415a', no: '#fdfbf6', motif: 'oeillets', crest: 'sel', ca: '#c2415a', cb: '#fdfbf6' },
+  sauniersG: { id: 'sauG', a: '#c2415a', b: '#a02f48', c: '#fdfbf6', s: '#5b6b7a', k: '#c2415a', k2: '#fdfbf6', n: '#fdfbf6', no: '#7a2036', g: '#fdfbf6', motif: 'gardien', crest: 'sel', ca: '#fdfbf6', cb: '#c2415a', long: 1 },
+  nuit: { id: 'nui', nom: "L'Équipe de Nuit", a: '#27324a', b: '#1b2238', c: '#ff6a3a', s: '#1b2238', k: '#27324a', k2: '#ff6a3a', n: '#ffd98a', no: '#1b2238', motif: 'bloc', crest: 'lune', ca: '#ffd98a', cb: '#27324a', band: '#ff6a3a' },
+  nuitG: { id: 'nuiG', a: '#ff6a3a', b: '#d94f22', c: '#1b2238', s: '#1b2238', k: '#ff6a3a', k2: '#1b2238', n: '#1b2238', no: '#ff6a3a', g: '#ffd98a', motif: 'gardien', crest: 'lune', ca: '#1b2238', cb: '#ff6a3a', long: 1 },
 };
 // Équipes adverses. ids : joueurs nommés à leur poste (le reste est complété), tech : répertoire des anonymes par poste (éveillé au niveau 4).
 import { filler, PLAYERS } from './players.js'; const POS = { '4-4-2': 'GB DEF DEF DEF DEF MIL MIL MIL MIL ATT ATT', '4-3-3': 'GB DEF DEF DEF DEF MIL MIL MIL ATT ATT ATT', '3-5-2': 'GB DEF DEF DEF MIL MIL MIL MIL MIL ATT ATT', '3-4-3': 'GB DEF DEF DEF MIL MIL MIL MIL ATT ATT ATT', '5v5': 'GB DEF MIL MIL ATT' };
@@ -23,9 +28,12 @@ export const TEAMS = {
   goelands: { f: .90, fa: .98, kit: 'goelands', form: '4-3-3', niv: 6, iq: .5, seed: 80, noms: { 9: 'bleuenn' }, el: ['vent', 'vent', 'bois'], tech: { ATT: ['rafale', 'goeland'], MIL: ['brume', 'algues'], DEF: ['casier', 'ardoise'], GB: ['chalut'] }, stade: 'criee', cap: 'bleuenn', mot: "L'équipe de la criée. Rapides, bruyants, partout." },
   epave: { kit: 'epave', form: '3-5-2', niv: 17, iq: .8, seed: 120, noms: { 9: 'vraquier' }, el: ['vent', 'terre'], tech: { ATT: ['rafale', 'baleine'], MIL: ['brume', 'phare', 'menhir'], DEF: ['goemon', 'ardoise'], GB: ['chalut'] }, stade: 'greve', cap: 'vraquier', mot: "Personne ne les a vus arriver." },
   digues: { f: .80, maree: 1, kit: 'digues', form: '3-4-3', niv: 9, iq: .72, seed: 160, noms: { 2: 'octave', 9: 'ysee' }, el: ['terre', 'terre', 'feu'], tech: { ATT: ['forge', 'briselames'], MIL: ['menhir', 'feufollet'], DEF: ['vanne', 'ardoise'], GB: ['dolmen'] }, stade: 'digues', cap: 'ysee', mot: 'La Compagnie joue comme elle construit : droit, haut, cher.' },
+  sauniers: { f: .84, fa: 1, maree: 1, kit: 'sauniers', form: '4-4-2', niv: 13, iq: .74, seed: 400, noms: { 2: 'goulven', 3: 'maiwenn', 6: 'enora', 7: 'ewen' }, el: ['terre', 'bois', 'vent', 'terre'], tech: { ATT: ['sel', 'echasse'], MIL: ['miroir', 'algues'], DEF: ['mulon', 'ardoise'], GB: ['gabelle'] }, stade: 'saline', cap: 'enora', mot: 'Ils ont neuf cents ans de patience. Ils te laissent venir.' },
+  nuit5: { f: .92, fa: 1, kit: 'nuit', form: '5v5', niv: 11, iq: .66, seed: 430, noms: { 1: 'cassard' }, el: ['vent', 'terre', 'feu'], tech: { ATT: ['rafale'], MIL: ['brume', 'feufollet'], DEF: ['vanne'], GB: ['dolmen'] }, stade: 'saline', mood: 'nuit', cap: 'cassard', mot: 'Cinq gardiens, zéro but à garder. Ce soir, ils en ont un.' },
   legende: { kit: 'legende', form: '4-4-2', niv: 20, iq: .8, seed: 200, noms: { 9: 'yvon' }, el: ['vent'], tech: { ATT: ['goeland'], MIL: ['brume'], DEF: ['casier'], GB: ['dolmen'] }, stade: 'legende', cap: 'yvon', mot: '' },
 };
 for (const k in TEAMS) TEAMS[k].id = k;
-export function teamIds(k) { const t = TEAMS[k]; return POS[t.form].split(' ').map((p, i) => t.noms[i] || filler(t.seed + i, p, { el: t.el[i % t.el.length], acc: KITS[t.kit].c, tech: (T => T ? [[4, T[i % T.length]]] : [])(t.tech[p]), boost: (i * 7) % 5 - 2 })); }
-export const teamSide = (k, o = {}) => { const t = TEAMS[k]; return { ids: teamIds(k), form: t.form, niv: o.niv || t.niv, iq: t.iq, boost: t.f, fa: t.fa, key: k, cap: t.cap, ...o }; };
+// pris : une personne passée chez nous ne joue plus contre nous
+export function teamIds(k, pris) { const t = TEAMS[k]; return POS[t.form].split(' ').map((p, i) => t.noms[i] && !pris?.(t.noms[i]) ? t.noms[i] : filler(t.seed + i, p, { el: t.el[i % t.el.length], acc: KITS[t.kit].c, tech: (T => T ? [[4, T[i % T.length]]] : [])(t.tech[p]), boost: (i * 7) % 5 - 2 })); }
+export const teamSide = (k, o = {}) => { const t = TEAMS[k]; return { ids: teamIds(k, o.pris), form: t.form, niv: o.niv || t.niv, iq: t.iq, boost: t.f, fa: t.fa, key: k, cap: o.pris?.(t.cap) ? null : t.cap, ...o }; };
 export { PLAYERS };
