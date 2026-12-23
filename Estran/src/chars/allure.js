@@ -37,7 +37,7 @@ export const ALLURE = {
   riton: Q('colosse', 'poing', 'dogue', { r: 1.2 }), rivet: Q('hanches', '-hanche', 'bas', { v: .9 }), bleuenn: Q('-hanche', 'poing', 'vif', { r: 1.2, v: 1.2 }), rozenn: Q('menton', '-hanche', 'droit', { v: .6, t: 3 }), yvon: Q('hanche', 'repos', 'vif', { v: .9, t: 2 }), ysee: Q('fiere', 'croises', 'droit', { v: .5, t: -4 }),
 };
 const NOMS = ['repos', '-repos', 'hanche', '-hanche', 'croises', 'poches', '-poches', 'hanches', 'dos', 'nuque', 'menton'], GARDES = ['vif', 'vif', 'droit', 'bas'];
-export function allure(d, h) { return ALLURE[d.fig] || Q(NOMS[h % 11], NOMS[(h >> 5) % 11], (d.broad || 1) > 1.08 ? 'dogue' : GARDES[(h >> 9) % 4], { r: .8 + (h >> 11) % 7 * .1, v: .6 + (h >> 13) % 8 * .1, t: (h >> 15) % 11 - 5, s: (h >> 17) % 4 ? 0 : 1 }); }
+export function allure(d, h) { h >>>= 0; return ALLURE[d.fig] || Q(NOMS[h % 11], NOMS[(h >>> 5) % 11], (d.broad || 1) > 1.08 ? 'dogue' : GARDES[(h >>> 9) % 4], { r: .8 + (h >>> 11) % 7 * .1, v: .6 + (h >>> 13) % 8 * .1, t: (h >>> 15) % 11 - 5, s: (h >>> 17) % 4 ? 0 : 1 }); }
 // chaque attitude est résolue une fois par carrure, en deux temps : inspiration, expiration
 const cache = new Map();
 function pose(n, l) {
