@@ -12,6 +12,8 @@ void forme(inout vec3 p){ float m=aMat.x; if(m<.5||m>16.5&&m<17.5){ float k=smoo
   if(br<1.&&p.y>.62&&(m>1.5&&m<4.5)){ float k=(1.-br)*(smoothstep(1.27,1.12,p.y)+(m<3.5&&m>2.5?.16:0.)); p.x*=1.+(uGras*4.2+(uLarge-1.)*.62*smoothstep(.74,1.10,p.y))*k; p.z*=1.+uGras*7.5*k; if(m>3.5) p.xz*=mix(vec2(1.),vec2(.84,.90),smoothstep(.71,.81,p.y)); }
   if(m<1.5&&m>.5&&ax<.25&&p.y>.53&&p.y<.75){ float k=1.-.17*smoothstep(.54,.60,p.y); vec2 c=vec2(sg*.080,.004); p.xz=c+(p.xz-c)*k; }
   if(p.y<.9&&(m>3.5&&m<4.5||m>6.5&&m<7.5||m<1.5&&ax<.25)){ float k=1.+uGras*5.*smoothstep(.05,.16,p.y)*(m>3.5&&m<4.5?smoothstep(.70,.55,p.y):1.); vec2 c=vec2(sg*.083,-.006); p.xz=c+(p.xz-c)*k; }
+  if(m>1.5&&m<2.5&&ax<.16&&p.y>1.12) p-=aOut*.0052*smoothstep(1.13,1.17,p.y)*smoothstep(.16,.13,ax); // le maillot passe sous le col
+  float fin=1.-clamp(uGras*45.+(uLarge-1.)*2.5,0.,1.); if(m>1.5&&m<2.5){ float q=exp(-pow((p.y-.93)/.105,2.))*(1.-br); p.x*=1.-.085*q*fin; p.z*=1.-.05*q*fin; } if(m>3.5&&m<4.5){ float q=smoothstep(.78,.60,p.y); vec2 c=vec2(sg*.078,-.004); p.xz=mix(p.xz*(1.-.075*fin),c+(p.xz-c)*(1.-.15*fin),q); }
   if(m>1.5&&m<2.5){ float q=smoothstep(.96,.78,p.y)*smoothstep(.17,.12,ax); p.xz+=uHem.xy*q; p.y+=uHem.z*q; } }`;
 export const VS = VSC + /* glsl */`
 varying vec3 vR,vRN,vN,vW,vG; varying vec2 vM; varying vec4 vE;
