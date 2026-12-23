@@ -170,7 +170,7 @@ Conception : `docs/superpowers/specs/2026-12-22-estran-design.md`.
 - Construire : `rm -rf dist && node build.mjs` (version publiée) ; `node build.mjs --dev` (paramètres d'essai, `?p=etape&niv=…`).
   Publier uniquement un `dist/` propre. Pas de `.bin` : non servi aux visiteurs d'un lien public → converti en `.b64.json`.
 - Garder les clés de sauvegarde (`src/save.js`) d'une version à l'autre : Antoine a une partie en cours.
-- Vérifier : `node --test test/*.test.js` ; `test/chapitre.sh dossier` (tout le chapitre joué par un robot, 3 morceaux en parallèle) ;
+- Vérifier : `node --test test/*.test.js` ; `test/chapitre.sh dossier` (tout le chapitre joué par un robot, 4 morceaux en parallèle) ;
   `test/equilibre.sh 32` (victoires et buts par match d'histoire) ; `node test/telephone.mjs dossier` (version publiée, au doigt).
 - Au doigt pour de vrai : `node test/match.mjs dossier "p=rozenn" test/pilotes/doigt.mjs` (marcher, « Parler », remarcher). À lancer avant chaque mise à jour
   du lien : le 22/12, un robot qui contournait les boutons a laissé passer un blocage total. Un test doit prendre le même chemin que le joueur.
@@ -182,7 +182,8 @@ Conception : `docs/superpowers/specs/2026-12-22-estran-design.md`.
   match `src/match/` (`rules.js` chiffres, `sim.js` calcul, `view.js` image) ; équipes et force `src/data/teams.js` (`f`, `fa`).
 - Son : composé par script dans `tools/son/`, sorties dans `assets/son/`, table `src/data/sons.js` générée.
 - Rendu : tout le chapitre 1 utilise le rendu de la tranche depuis le 23/12. Fabrication et outils de vérification : `docs/rendu/fabrication.md`.
-  Après un changement de décor : `tools/decor/fais.sh` (lumière précalculée). Visages : `src/chars/emotions.js` (situations `!but`, `!duel`…). Fronts courts, couverts par la frange (Antoine).
+  Après un changement de décor : `tools/decor/fais.sh` (lumière précalculée). Horizon relevé de la baie : `G.uPente` ; cible visuelle d'Antoine et écarts : `docs/rendu/rapport.md`.
+  Coiffures : toujours vérifier de dos. Visages : `src/chars/emotions.js` (situations `!but`, `!duel`…). Fronts courts, couverts par la frange (Antoine).
 - Tranche « La Lame de Fond » : code `src/slice/` (`visage.js` partagé avec le jeu), bouton de l'écran titre `src/acces.js`, fichiers `tranche.*` séparés de
   `jeu.js`, aucune écriture dans la sauvegarde. Docs : `docs/slice/`. Avant chaque mise à jour du lien :
   `node test/tranche_doigt.mjs dossier 0` puis `… 2` (construction `--dev`) ; mesures : `node test/tranche_perf.mjs`. Trois appuis sur le titre « Estran » = compteur d'images.

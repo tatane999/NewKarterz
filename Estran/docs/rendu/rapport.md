@@ -33,10 +33,23 @@ Coût d'une image, toutes passes comprises :
 
 | Lieu | Appels d'affichage | Triangles |
 |---|---|---|
-| Port, selon l'endroit | 115 à 221 | 258 000 à 778 000 |
-| Match à onze | 165 à 190 | 508 000 à 581 000 |
+| Port, selon l'endroit | 102 à 200 | 276 000 à 823 000 |
+| Match à onze | 174 à 206 | 443 000 à 1 149 000 (gros plan d'un but) |
 
 Premier lancement d'une technique (calcul du processeur, sur la machine de test) : l'Enclume Ardente passe de 458 à 3 ms et le Goéland de 373 à 9 ms, car les techniques des deux équipes sont maintenant préparées pendant le chargement du match.
+
+## Vers l'illustration visée (soir du 23/12)
+
+Référence donnée par Antoine : une illustration d'animation, un dribbleur lancé vers la caméra devant une baie au soleil bas.
+
+| Dans l'illustration | Dans le jeu maintenant | Écart restant |
+|---|---|---|
+| Course penchée, cri, bras lancés | buste couché dans les duels gagnés, cri aux coins tombants, sueur | poses calculées, moins libres qu'un dessin |
+| Grosse chevelure en mèches | coiffures redessinées, de dos aussi | pas de dégradé peint mèche par mèche |
+| Baie, collines, voiliers, soleil bas | baie, phare et reflet du soleil visibles au ras du sol | collines plus simples, village moins détaillé |
+| Cumulus blancs à ventre lavande | nuages éclairés par grandes masses | |
+| Herbe dorée, brins qui volent | herbe dorée au loin, brins et terre au tacle | touffes plus régulières au premier plan |
+| Tribune à l'ombre, public dessiné | tribune couverte, public à l'ombre | public en silhouettes planes |
 
 ## Note, sur 10
 

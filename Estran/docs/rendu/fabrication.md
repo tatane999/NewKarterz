@@ -8,6 +8,10 @@ Le rendu de la tranche « La Lame de Fond » sert maintenant à tout le chapitre
 - `src/chars/character.js` : animation, course, regard, cheveux à ressorts. `matieres.js` : ombrage. `kit.js` : maillots et tenues de ville.
 - `src/slice/visage.js` : visage dessiné par le calcul (yeux, sourcils, bouche, rougeur, sueur, larmes), partagé avec la tranche.
 - `src/chars/emotions.js` : ce que chacun ressent. Une situation s'écrit `!but`, `!duel`, `!perdu`… et `ressent(def, …)` choisit l'expression selon le caractère. Ordre : ordre de scène, réaction, humeur, course, fatigue.
+- `src/chars/coiffures.js` : chaque coiffure est écrite en mèches (`m`, `crin`, `fond`, `nuque`). `rang(azimuts, haut, bas, …)` pose une rangée de mèches en écaille à l'arrière ; `relevee(k)` dessine la nuque en pointe des chignons et des couettes. Toujours regarder l'arrière : c'est la vue la plus fréquente en jeu.
+- `matieres.js` : `forme()` retouche la silhouette (pieds et poings forts, mâchoire rentrée dans le cou) ; `Ls` rapproche la lumière du spectateur pour que le visage ne tombe jamais entièrement dans l'ombre.
+- Duels : `fonce` (`src/match/gestes.js`) couche le buste et rentre la tête ; `!perce` choisit le cri de celui qui passe.
+- Corps et tenues : `tools/perso/corps.sh`, `habits.sh`, puis `emballe.py` et `assemble.mjs`.
 - Portraits de l'album : `D=dossier node test/vignettes.mjs [noms]`, à copier dans `assets/vignettes/`.
 
 ## Lieux (port, Criée, grève, Digues, stade de légende)
@@ -18,6 +22,12 @@ Le rendu de la tranche « La Lame de Fond » sert maintenant à tout le chapitre
 2. `lieu_port.py`, `lieu_stade.py` et `jeu.py` construisent les pièces détaillées. `matieres.py` peint les textures (`tex.webp`, `sols.webp`).
 3. `cuit.py` calcule la lumière (Cycles) : ciel, rebonds, ombres du soleil par ambiance, réverbères et vitrines pour la nuit.
 4. `exporte.py` puis `allege.mjs` écrivent `assets/lieux/<nom>.json` et ses images, avec une version légère pour le lointain et les reflets.
+
+5. Nuages : `python tools/decor/nuages.py assets/ciel2.webp` (rouge et vert : relief, bleu : crête, alpha : nuage). `teinteNuage()` (`sky.js`) les éclaire par grandes masses, puis par bourgeons ; `merNuages()` s'en sert aussi.
+
+Horizon relevé : `G.uPente` fait monter doucement tout ce qui est à plus de 78 m (mer, collines, bateaux, ciel) pour que la baie se voie caméra au ras du sol. `makeStadium` la règle (Criée .11, grève .05), `makePort` la remet à zéro. Tout nouvel objet lointain doit appeler `montee()` dans son ombrage.
+
+Ambiances (`MOODS`) : `sun` dit d'où vient la lumière, `astre` où l'on voit le soleil ; les deux peuvent différer.
 
 En jeu : `src/world/decor.js` (affichage), `port.js`, `stadium.js`, `src/gfx/sky.js` (ciel, mer, nuages).
 
@@ -35,4 +45,5 @@ En jeu : `src/world/decor.js` (affichage), `port.js`, `stadium.js`, `src/gfx/sky
 - `node test/studio.mjs image.png "p=malo,ysee&faces=rire,fache" 900 700` : personnages ; `obj=1` : objets à ramasser.
 - `node test/studio.mjs image.png "c=menhir&a=titouan&cols=3&ts=1.2,2.4,3.3&w=380&h=560" 1140 560` : une technique à des instants précis.
 - `S=dossier test/voir.sh nom "requête" pilote [colonnes] [largeur]` : planche d'une scène jouée. Pilotes utiles : `vuematch`, `fetes`, `match3`, `tuto`, `epreuve`, `film`, `dial`, `album`, `conduite`.
+- `node test/studio.mjs image.png "z=1&stade=criee" 1672 941` : scène témoin (`src/dev/cible.js`), à comparer à l'illustration visée. `mood=`, `cam=`, `fov=`, `qui=` la règlent ; `tetes=a,b&tour=180` montre des têtes sous tous les angles.
 - Coût d'image : pilotes `cout` (port, `"p=recrues&niv=8"`) et `coutmatch` (`"m=goelands&niv=12"`).
