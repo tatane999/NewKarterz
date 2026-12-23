@@ -28,21 +28,21 @@ Faites ici avec Chromium, sans carte graphique (`node test/tranche_perf.mjs`).
 
 | Moment | Calcul par image (médiane / 95 %) | Appels de dessin | Triangles au plus | Avant allègement |
 |---|---|---|---|---|
-| Exploration | 0,4 / 2,2 ms | 116 | 0,67 M | 2,00 M |
-| Dialogue | 0,2 / 0,9 ms | 80 | 0,81 M | 2,11 M |
-| Écran partagé | 0,2 / 1,7 ms | 164 | 1,13 M | 3,25 M |
-| Dribble | 0,1 / 0,4 ms | 96 | 0,93 M | 2,12 M |
-| Montée de l'eau | 0,2 / 0,7 ms | 127 | 0,85 M | 2,09 M |
-| Lame dressée | 0,2 / 0,5 ms | 145 | 0,87 M | 2,01 M |
-| Vol du ballon | 0,1 / 0,3 ms | 146 | 0,66 M | 1,50 M |
-| Éclatement du mur | 0,1 / 0,2 ms | 238 | 0,91 M | 2,17 M |
-| Dissipation | 0,3 / 1,0 ms | 151 | 0,79 M | 2,07 M |
+| Exploration | 0,3 / 1,0 ms | 118 | 0,70 M | 2,00 M |
+| Dialogue | 0,1 / 0,5 ms | 82 | 0,85 M | 2,11 M |
+| Écran partagé | 0,2 / 2,6 ms | 165 | 1,20 M | 3,25 M |
+| Dribble | 0,3 / 0,7 ms | 95 | 0,97 M | 2,12 M |
+| Montée de l'eau | 0,1 / 0,7 ms | 128 | 0,87 M | 2,09 M |
+| Lame dressée | 0,2 / 0,5 ms | 146 | 0,89 M | 2,01 M |
+| Vol du ballon | 0,4 / 0,8 ms | 146 | 0,66 M | 1,50 M |
+| Éclatement du mur | 0,1 / 0,4 ms | 239 | 0,93 M | 2,17 M |
+| Dissipation | 0,3 / 1,2 ms | 153 | 0,84 M | 2,07 M |
 
 Triangles comptés toutes passes comprises : image, contours, ombres, reflet dans la mer.
 
 L'allègement (`tools/slice/allege.mjs`) donne à chaque personnage une version légère (20 % des triangles pour les héros, 34 % pour les habitants) pour le lointain, les ombres et les reflets, et au port une version à 27 % pour le reflet. Le port est aussi découpé en carrés de 9 m : ceux qui sont hors champ ne sont pas dessinés. À instants identiques, l'écart est de 0,4 % des pixels au plus. En échange, il y a plus d'appels de dessin.
 
-Téléchargement propre à la tranche : 15,4 Mo. Mémoire JavaScript : 91 à 139 Mo selon le moment (relevé brut, avant nettoyage automatique).
+Téléchargement propre à la tranche : 15,4 Mo. Mémoire JavaScript : 86 à 148 Mo selon le moment (relevé brut, avant nettoyage automatique).
 
 **Non mesuré : la fluidité sur l'iPhone 14 Plus.** Le calcul laisse de la marge sur les 16,7 ms d'une image à 60 par seconde, mais le coût du dessin dépend de la puce graphique et ne peut pas être mesuré ici. La netteté baisse seule si le téléphone ralentit pendant l'exploration. Trois appuis sur le titre « Estran » affichent le compteur d'images.
 
