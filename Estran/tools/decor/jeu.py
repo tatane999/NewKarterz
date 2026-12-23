@@ -1,7 +1,7 @@
 """Remonte un lieu du jeu avec les pièces détaillées de la tranche : chaque élément du plan (tools/decor/plan.mjs) garde sa place exacte."""
 import sys, os, json, colorsys; sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'slice')); import numpy as np; import geo as G_; from geo import *; from port import Port, BL, NO
 ENS2, CHAUME, VASE, BETON, TERRAIN = 17, 18, 19, 20, 21; G_.ECH.update({ENS2: 1., CHAUME: 2.4, VASE: 4.5, BETON: 3.4, TERRAIN: 8.}); ECH = G_.ECH
-MOY = np.array([[.97, .95, .91], [.79, .71, .63], [.81, .74, .64], [.38, .43, .56], [.92, .91, .88], [.72, .57, .41], [.83, .73, .54], [.51, .72, .33], [.68, .61, .57], [.94, .87, .7], [.95, .94, .94], [.59, .56, .5], [.25, .35, .5], [.8, .8, .8], [1, .95, .8], [1, 1, 1], [1, 1, 1], [.6, .6, .6], [.80, .66, .42], [.62, .57, .50], [.86, .86, .86], [1, 1, 1]])
+MOY = np.array([[.97, .95, .91], [.79, .71, .63], [.81, .74, .64], [.38, .43, .56], [.92, .91, .88], [.72, .57, .41], [.83, .73, .54], [.51, .72, .33], [.68, .61, .57], [.94, .87, .7], [.95, .94, .94], [.59, .56, .5], [.25, .35, .5], [.8, .8, .8], [1, .95, .8], [1, 1, 1], [1, 1, 1], [.6, .6, .6], [.80, .66, .42], [.62, .57, .50], [.86, .86, .86], [1, 1, 1], [.6, .6, .6], [.95, .94, .95]])
 P2 = np.pi / 2
 def te(c, lay, k=1.): return np.clip(hx(c) / MOY[lay] * k, .04, 1.4)
 def hsv(c): h, s, v = colorsys.rgb_to_hsv(*[float(min(1, q)) for q in hx(c)]); return h * 360, s, v

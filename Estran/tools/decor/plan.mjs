@@ -2,7 +2,7 @@
 // Rien n'est redessiné ici : on exécute le constructeur du jeu et on note chaque pièce, sa place et sa couleur.
 import esbuild from 'esbuild'; import fs from 'fs'; import path from 'path'; import os from 'os'; import { pathToFileURL } from 'url';
 const [, , lieu, sortie] = process.argv, T = fs.mkdtempSync(path.join(os.tmpdir(), 'plan-'));
-fs.writeFileSync(T + '/e.js', `import * as THREE from 'three'; import { Geo } from '${path.resolve('src/gfx/geo.js')}'; import { makePort } from '${path.resolve('tools/decor/plans/port.js')}'; import { makeMarais } from '${path.resolve('src/world/marais.js')}'; import { makeStadium } from '${path.resolve('tools/decor/plans/stadium.js')}';
+fs.writeFileSync(T + '/e.js', `import * as THREE from 'three'; import { Geo } from '${path.resolve('src/gfx/geo.js')}'; import { makePort } from '${path.resolve('tools/decor/plans/port.js')}'; import { makeMarais } from '${path.resolve('tools/decor/plans/marais.js')}'; import { makeStadium } from '${path.resolve('tools/decor/plans/stadium.js')}';
 export { THREE, Geo, makePort, makeMarais, makeStadium };`);
 const NOTE = { name: 'note', setup(b) { b.onLoad({ filter: /world\/props2?\.js$/ }, a => { let s = fs.readFileSync(a.path, 'utf8'); s = s.replace(/^export function (\w+)\(g,/gm, (m, n) => `export function ${n}(g, ...z) { return globalThis.NOTE('${n}', g, z, () => ${n}_(g, ...z)); }\nfunction ${n}_(g,`); return { contents: s, loader: 'js' }; }); } };
 await esbuild.build({ entryPoints: [T + '/e.js'], bundle: true, format: 'esm', platform: 'node', outfile: T + '/o.mjs', plugins: [NOTE], logLevel: 'error', loader: { '.json': 'json' }, nodePaths: [path.resolve('node_modules')], define: { __DEV: 'true' } });
