@@ -5,7 +5,7 @@ const VSC = /* glsl */`
 #include <skinning_pars_vertex>
 attribute vec3 aOut; attribute vec4 aMat; attribute vec4 aEx; uniform float uMach,uMent,uGras,uLarge,uPoi; uniform vec4 uHem,uTen;
 // mâchoire, carrure, ourlet du maillot
-float ourlet(float z, float w){ float m=aMat.x; if(uTen.x>.5||m<1.5||m>2.5||abs(position.x)>.20||position.y>1.02) return z; float d=.024*smoothstep(1.02,.90,position.y); float v=w-d; return (projectionMatrix[2][2]*-v+projectionMatrix[3][2])/v*w; }
+float ourlet(float z, float w){ float m=aMat.x, x=abs(position.x), d; if(uTen.x>.5) return z; if(x>.34) d=.036; else { if(m<1.5||m>2.5||x>.20||position.y>1.02) return z; d=.020*smoothstep(1.02,.90,position.y)+.030*smoothstep(.97,.89,position.y); } float v=w-d; return (projectionMatrix[2][2]*-v+projectionMatrix[3][2])/v*w; }
 void forme(inout vec3 p){ float m=aMat.x, pan=0.; if(m>24.5&&m<30.5){ if(m>29.5) m=7.; else if(p.y<.03) return; else { pan=1.; m=2.; } } if(m<.5||m>16.5&&m<17.5){ float k=smoothstep(uMent+.009,uMent-.025,p.y)*smoothstep(-.02,.05,p.z); p.y-=uMach*k*.0115; p.z-=uMach*k*.003; return; }
   if(m>8.5&&m<12.5||m>13.5) return; float ax=abs(p.x), sg=p.x<0.?-1.:1., t=(ax-.116)*.7431-(p.y-1.212)*.6691, br=smoothstep(.125,.165,ax)*step(.90,p.y);
   // la corpulence grossit chaque membre autour de son axe : plis et motifs restent intacts

@@ -24,6 +24,7 @@ void marques(vec2 p, inout vec3 a, float aa){
     else if(g<5.5){ float l=min(seg(q,vec2(-10.,2.6),vec2(9.,3.2),1.8,1.0),seg(q,vec2(-7.,-3.),vec2(8.,-2.),1.7,.9)); a=mix(a,uMqC,bande(l,0.,aa)); }
     else if(g<6.5){ float n=nuN(q*.32+3.)*.6+nuN(q*.9)*.4, d=length(q/vec2(10.,5.)); a=mix(a,uMqC,smoothstep(1.05,.35,d+(n-.5)*1.1)*.72); }
     else if(g<7.5){ float n=nuN(q*.22)*.6+nuN(q*.6+5.)*.4, d=length(q/vec2(13.,16.)); a=mix(a,a*mix(vec3(1.02,.72,.66),vec3(.92,.60,.54),step(.5,n)),smoothstep(1.05,.75,d+(n-.5)*.9)*.75); }
+    else if(g>8.5){ float w=q.y>4.?mix(5.6,1.5,smoothstep(4.,9.,q.y)):mix(5.6,8.4,smoothstep(4.,-3.,q.y)); w*=smoothstep(14.5,12.,q.y); float d=abs(q.x)-w+.8*sin(q.y*1.9+q.x*.9), n=nuN(vec2(q.x*1.1+q.y*.12,q.y*.16)); a=mix(a,mix(uMqC,uMqC*1.9+.03,step(.60,n)*.55),smoothstep(aa,-aa,d)*step(-16.,q.y)*step(q.y,12.5)*.94); }
     else { float d=length(max(abs(q)-vec2(13.,.6),0.))-3.0+.5*sin(q.x*.9); a=mix(a,vec3(.985,.985,1.),bande(d,0.,aa)*.93); } } }
 // rend : rgb = couleur, a = part « peinte » (échappe en partie à l'ombre). yeux = 1 sur l'œil et le sourcil
 vec4 visage(vec2 p, vec3 peau, float aa, out float yeux, out float lum){
