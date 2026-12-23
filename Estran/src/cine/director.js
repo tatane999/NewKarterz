@@ -87,7 +87,7 @@ export class Cine {
   emit(o) { const p = this._pt(o.p, 0, 0); if (o.v) { const v = new V(o.v[0], o.v[1], o.v[2]).applyQuaternion(this.root.quaternion); return this.pt.emit({ ...o, p, v }); } return this.pt.emit({ ...o, p, v: undefined }); }
   burst(t, n, f) { return this.at(t, () => { for (let i = 0; i < n; i++) this.emit(f(i, i / n)); }); }
   stream(a, b, rate, f) { let acc = 0; return this.during(a, b, (u, t, dt) => { if (u >= 1) return; acc += dt * rate; while (acc > 1) { acc--; this.emit(f(u, t)); } }); }
-  dust(t, p, n = 14, c = '#e8dcc0', s = 1) { return this.burst(t, n, i => { const a = i / n * 6.28 + rand(.4), v = rand(1.5, 4) * s; return { p: [p[0] + Math.sin(a) * .2, p[1] + .1, p[2] + Math.cos(a) * .2], v: [Math.sin(a) * v, rand(.3, 1.6) * s, Math.cos(a) * v], k: 2, s: .35 * s, s2: 1.1 * s, l: rand(.4, .8), c, solid: 1, d: 3.5, rv: rand(-2, 2) }; }); }
+  dust(t, p, n = 11, c = '#e8dcc0', s = 1) { return this.burst(t, n, i => { const a = i / n * 6.28 + rand(.4), v = rand(1.5, 4) * s; return { p: [p[0] + Math.sin(a) * .2, p[1] + .1, p[2] + Math.cos(a) * .2], v: [Math.sin(a) * v, rand(.3, 1.6) * s, Math.cos(a) * v], k: 2, s: .45 * s, s2: 1.35 * s, l: rand(.4, .85), c, solid: 1, d: 3.5, rv: rand(-2, 2) }; }); }
   get sable() { return this.ctx?.world?.kind === 'greve'; }
   // mottes et brins arrachés : longs brins filants, petites feuilles qui tournoient, un peu de terre ; sur la plage, du sable
   grass(t, p, n = 18, dir = [0, 0]) { return this.at(t, () => this.brins(p, n, dir)); }

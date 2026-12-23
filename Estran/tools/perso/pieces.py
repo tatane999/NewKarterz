@@ -42,7 +42,7 @@ def corps(c):
     v, t, n = mesh(T.cou(who), (-.075, 1.20, -.08), (.075, 1.372, .045), .0050, 900); v, t, n = tranche(v, t, n, np.minimum(v[:, 1] - (1.212 - .25 * (v[:, 2] + .01)), .064 - np.hypot(v[:, 0], v[:, 2] + .012))); add('cou', v, t, n, 1, X.poids(v))
     fm = K.main_(who); v, t, n = mi(*mesh(fm, (.40, .74, -.07), (.56, .98, .08), .0026, 1900)); add('mains', v, t, n, 1, X.poids_main(v))
     g = K.G[who]; fb = lambda p: K.bras(p, g, .0012); v, t, n = mi(*mesh(fb, (.10, .90, -.06), (.46, 1.25, .06), .0040, 1700)); tt = K.armT(v); v, t, n = tranche(v, t, n, np.minimum(tt - .085, .433 - tt)); add('bras', v, t, n, 1, X.poids(v))
-    v, t, n = mi(*mesh(lambda p: K.jambe(p, g), (.0, .10, -.10), (.17, .74, .09), .0050, 1900)); v, t, n = tranche(v, t, n, np.minimum((.625 if m else .660) - v[:, 1], v[:, 1] - .375)); add('jambes', v, t, n, 1, X.poids(v))
+    v, t, n = mi(*mesh(lambda p: smax(K.jambe(p, g), .0060 + .14 * np.clip(p[:, 1] - .575, 0, 1) - p[:, 0], .014), (.0, .10, -.10), (.17, .74, .09), .0050, 1900)); v, t, n = tranche(v, t, n, np.minimum((.625 if m else .660) - v[:, 1], v[:, 1] - .375)); w = X.poids(v); g_ = v[:, 0] > 0; w[g_, 13] += w[g_, 0] + w[g_, 17]; w[g_, 17] = 0; w[~g_, 17] += w[~g_, 0] + w[~g_, 13]; w[~g_, 13] = 0; w[:, 0] = 0; add('jambes', v, t, n, 1, w) # chaque cuisse est fermée et ne suit que son os : rien ne s'étire à l'entrejambe
     fj, fs, fp = K.jersey(who), K.short(who), pantalon(who); y = .562 if m else .598
     # encolure : le maillot monte jusqu'au cou et couvre les épaules ; le bord suit sa surface
     EX, EF, EA = (.0625, .0530, .0685) if m else (.0570, .0480, .0620)
