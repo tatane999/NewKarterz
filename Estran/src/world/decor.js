@@ -38,6 +38,8 @@ vec3 terrain(vec2 p,vec3 V,inout vec3 N,out float mou){ mou=0.; float D=length(c
   if(!in1){ vec2 g=p*2.6,i=floor(g),f=fract(g)-.5; float h=h1(i),r=length(f-(vec2(h1(i+2.),h1(i+5.))-.5)*.6); a=mix(a,h>.987?vec3(1.):vec3(1.,.86,.34),step(.972,h)*smoothstep(.17,.12,r)*pr); }
   float us=smoothstep(8.,.5,length(vec2(uPL.x-abs(p.x)-2.6,p.y*.5)))+smoothstep(3.4,.3,length(p))*.7+smoothstep(1.3,.2,length(vec2(uPL.x-abs(p.x)-8.8*uPL.x/42.,p.y)))*.6,mu=smoothstep(.60,.80,us*.85*n2*1.6+us*.22)*uMud; vec3 te=texture(uTex,vec3(p/3.,9.)).rgb*vec3(.74,.58,.42); a=mix(a,te,mu*.72);
   float us2=.86+.28*dot(t1,vec3(.2,.5,.1)); a=mix(a,vec3(.99,1.,.96)*us2,ln*.93*(1.-mu*.4)*mix(1.,smoothstep(.10,.34,t1.g),pr*.35));
+  float bas=1.-smoothstep(.16,.5,uAstre.y),loin=smoothstep(7.,42.,D)*(1.-smoothstep(.05,.30,V.y)),face=pow(max(dot(-vd,normalize(uAstre.xz+1e-4)),0.),3.); // soleil bas : au ras du sol, l'herbe lointaine devient de l'or, surtout face à lui
+  a*=mix(vec3(1.),vec3(1.26,1.10,.98),loin*bas); a=mix(a,a*vec3(1.42,1.20,.92)+vec3(.05,.035,.01),loin*bas*face*.8);
 #endif
   return a; }`;
 const VS = /* glsl */`attribute vec2 aLu; attribute vec4 aFl,aTi,aVl,aSo; uniform vec4 uSolM; varying float vSo; uniform float uTime,uEch; varying vec3 vW,vN,vT; varying vec4 vV; varying vec2 vU,vL; flat varying float vK,vS;

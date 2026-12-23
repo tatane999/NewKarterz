@@ -1,72 +1,81 @@
-"""Cumulus sculptés : boules sur quatre niveaux (chou-fleur), dessinées avec leur relief -> assets/ciel2.webp, 180° x 50°, répété deux fois.
-Rouge et vert = normale (droite, haut), bleu = profondeur des creux, alpha = nuage. Le jeu les éclaire avec le soleil du moment."""
-import numpy as np, sys, os; from PIL import Image; from scipy.ndimage import gaussian_filter as gf, map_coordinates, zoom
-W, H, SS = 4096, 1024, 2; w, h = W * SS, H * SS; R = np.random.default_rng(11); out = sys.argv[1]
-PX = w / 180.  # pixels par degré, mêmes dans les deux sens
-Z = np.full((h, w), -1e9, np.float32); N = np.zeros((h, w, 3), np.float32); CR = np.zeros((h, w), np.float32)
-def boule(c, r, anc, base, k):
-    """c : centre (degrés, z vers nous), anc : [(centre, poids)] des boules mères, qui adoucissent la normale"""
-    x0, x1 = int((c[0] - r) * PX), int((c[0] + r) * PX) + 1; y0, y1 = max(int((c[1] - r) * PX), int(base * PX), 0), min(int((c[1] + r) * PX) + 1, h)
-    if y1 <= y0: return
-    X = (np.arange(x0, x1) + .5) / PX - c[0]; Y = (np.arange(y0, y1) + .5) / PX - c[1]; X, Y = np.meshgrid(X, Y); q = r * r - X * X - Y * Y; m = q > 0
-    if not m.any(): return
-    zz = np.sqrt(np.maximum(q, 0)); z = c[2] + zz; ix = np.arange(x0, x1) % w; sub = np.ix_(np.arange(y0, y1), ix); cur = Z[sub]; m &= z > cur
-    if not m.any(): return
-    n = np.stack([X, Y, zz], -1) / r * .30; P = np.stack([X + c[0], Y + c[1], z], -1)
-    for (cc, rr), p in zip(anc, (.40, .34, .30)): d = P - cc; n += d / np.maximum(np.linalg.norm(d, axis=-1, keepdims=True), 1e-6) * p
-    Z[sub] = np.where(m, z, cur); a = N[sub]; a[m] = n[m]; N[sub] = a; b = CR[sub]; b[m] = (zz / r)[m] * (.55 + .45 * k); CR[sub] = b
-def pousse(c, r, anc, base, niv, B, k=1.):
-    B.append((c, r, anc, base, k))
-    if niv == 0: return
-    n = [0, 7, 11, 15][niv]
-    for i in range(n):
-        a = R.uniform(-.55, np.pi + .55); b = R.uniform(-.25, 1.25); d = np.array([np.cos(a) * np.cos(b), np.sin(a) * np.cos(b) * .95 + .10, np.sin(b)]); rr = r * R.uniform(.28, .50) * (1.05 if niv == 3 else 1.); cc = c + d * r * R.uniform(.82, 1.0)
-        pousse(cc, rr, [(c, r)] + anc[:2], base, niv - 1, B, R.uniform(.7, 1.))
-def cumulus(x, base, larg, haut, bosses, prof=0.):
-    """bosses : (centre, hauteur, demi-largeur) en parts de la largeur et de la hauteur ; on remplit la silhouette de boules, grosses au coeur, petites au bord"""
-    B = []; env = lambda u: max(max(q[1] * np.exp(-(abs(u - q[0]) / q[2]) ** 2.6) for q in bosses), .16 * np.exp(-(abs(u) / 1.05) ** 8)) * haut
-    n = int(30 + larg * haut * .19); us = (np.arange(n) + R.uniform(0, 1, n)) / n * 2.3 - 1.15; R.shuffle(us)
-    for i, u in enumerate(us):
-        t = env(u)
-        if t < .35: continue
-        f = 1. if i % 5 < 3 else R.uniform(.12, .75); lo = env(u - .14), env(u + .14); r = np.clip(min(t * .42, larg * .24) * R.uniform(.62, 1.12), .35, 5.) * (.62 + .38 * min(lo) / max(t, 1e-3)); y = max(t * f - r * .92, r * .25); pousse(np.array([x + u * larg, base + y, prof + (1 - f) * r * 1.6 + R.normal() * r * .3]), r, [], base, 3 if r > 1.2 and f > .5 else 2, B)
-    B.sort(key=lambda b: -b[0][2] - b[1]); [boule(*b) for b in B]; return len(B)
-BRUT = sys.argv[2] if len(sys.argv) > 2 else None  # forme gardée d'un essai à l'autre, pour ne régler que la lumière
-if BRUT and os.path.exists(BRUT): D_ = np.load(BRUT); Z, N, CR = D_['Z'], D_['N'], D_['CR']
-else:
-    T = 0
-    T += cumulus(20, 3.0, 11, 12, [(-.45, .62, .42), (.15, 1., .36), (.70, .45, .30)], -8)
-    T += cumulus(60, 2.2, 17, 27, [(-.62, .40, .30), (-.22, .74, .32), (.12, 1.0, .30), (.42, .80, .28), (.80, .38, .26)])
-    T += cumulus(97, 4.5, 8, 6, [(-.35, .8, .5), (.4, 1., .42)], -8)
-    T += cumulus(124, 2.6, 15, 18, [(-.66, .42, .30), (-.20, .80, .36), (.20, 1., .30), (.66, .55, .32)], -2)
-    T += cumulus(158, 3.4, 12, 10, [(-.55, .62, .38), (.05, 1., .42), (.66, .66, .30)], -8)
-    for i in range(18): x = R.uniform(0, 180); y = R.uniform(5, 24); s = R.uniform(1., 3.4); T += cumulus(x, y, s, s * .55, [(-.35, .8, .5), (.35, 1., .45)], -30)
-    print(T, 'boules')
-    if BRUT: np.savez(BRUT, Z=Z, N=N, CR=CR)
-al = (Z > -1e8).astype(np.float32); n = N / np.maximum(np.linalg.norm(N, axis=-1, keepdims=True), 1e-6)
-# le grand relief, lu dans la profondeur adoucie, porte la lumière ; le petit ne fait que la ciseler
-m = np.where(al > 0, Z, 0); mac = 0
-for sg, p in ((14, .45), (40, .55)): a_ = np.maximum(gf(al, sg, mode=('nearest', 'wrap')), 1e-3); b_ = gf(m, sg, mode=('nearest', 'wrap')) / a_ + (a_ - .5) * sg / PX * 1.6; gy, gx = np.gradient(b_, 1 / PX); q = np.stack([-gx, -gy, np.full_like(gx, .75)], -1); mac = mac + p * q / np.linalg.norm(q, axis=-1, keepdims=True)
-n = n * .50 + mac * .85; n = np.stack([gf(n[..., i] * al, 2.2) / np.maximum(gf(al, 2.2), 1e-3) for i in range(3)], -1); n /= np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-6); del mac
-# creux : ce qui est en retrait de son voisinage est dans l'ombre
-z0 = np.where(al > 0, Z, np.nan); m = np.nan_to_num(z0, nan=0.); occ = 0
-for s, p in ((5, .30), (16, .38), (48, .32)): a_ = gf(al, s, mode=('nearest', 'wrap')); b_ = gf(m * al, s, mode=('nearest', 'wrap')) / np.maximum(a_, 1e-3); occ = occ + p * np.clip((b_ - m) / (s / PX * .9), -.4, 1)
-cr = gf(np.clip(.80 - occ * .85, 0, 1) * (.80 + .20 * CR), 1.5)
-def bas(a): return a.reshape(H, SS, W, SS, *a.shape[2:]).mean((1, 3))
-A = bas(al); n = bas(n * al[..., None]) / np.maximum(A, 1e-3)[..., None]; cr = bas(cr * al) / np.maximum(A, 1e-3)
-# bruit fractal en boucle : bords qui se défont, voiles d'altitude
+"""Cumulus peints à la façon des décors d'animation : des bourgeons qui se chevauchent, crête ciselée en pleine lumière, ventre doux dans l'ombre.
+-> assets/ciel2.webp, 180° x 50°, répété deux fois. Rouge et vert = normale (droite, haut), bleu = proximité de la crête, alpha = nuage.
+Le jeu les éclaire avec le soleil du moment.   python tools/decor/nuages.py sortie.webp"""
+import numpy as np, sys, os; from PIL import Image; from numba import njit
+from scipy.ndimage import distance_transform_edt as edt, gaussian_filter as gf, map_coordinates
+W, H, SS = 4096, 1024, 2; w, h = W * SS, H * SS; R = np.random.default_rng(23); out = sys.argv[1]; PX = w / 180.
+N = np.zeros((h, w, 2), np.float32); C = np.zeros((h, w), np.float32); A = np.zeros((h, w), np.float32)
+@njit(cache=True)
+def disques(M, Z, nx, ny, D):
+    for x, y, r, z in D:
+        for j in range(max(0, int(y - r)), min(M.shape[0], int(y + r) + 2)):
+            for i in range(max(0, int(x - r)), min(M.shape[1], int(x + r) + 2)):
+                a, b = (i + .5 - x) / r, (j + .5 - y) / r; q = 1 - a * a - b * b
+                if q > 0:
+                    q = q ** .5; M[j, i] = 1; t = z + r * q
+                    if t > Z[j, i]: Z[j, i] = t; nx[j, i] = a; ny[j, i] = b
+def bourgeon(x, y, r, plat=.82, fin=1., jupe=1., al=1., base=0., fr=.30, gx0=0., gy0=0.):
+    """x, y (degrés) : centre ; r : rayon ; plat : écrasement ; jupe : jusqu'où descend le ventre ; fr : épaisseur de la crête éclairée"""
+    P = r * PX; m = int(P * 1.42) + 6; n = 2 * m; s = (n, n); M = np.zeros(s, np.uint8); Z = np.full(s, -1e9, np.float32); nx = np.zeros(s, np.float32); ny = np.zeros(s, np.float32); D = [(m, m, P * .90, 0.)]; ph = R.uniform(0, 7)
+    # le contour : trois tailles de bosses, chacune posée sur le bord de la précédente
+    k = int(R.integers(8, 12)); 
+    for i in range(k):
+        a = -.45 + (np.pi + .9) * (i + R.uniform(.1, .9)) / k; q = P * R.uniform(.20, .36); d = P * (.80 + .10 * np.sin(a * 3 + ph)); X, Y = m + np.cos(a) * d, m + np.sin(a) * d; D.append((X, Y, q, P * .25))
+        if fin < .3: continue
+        for _ in range(5):
+            b = a + R.uniform(-1.25, 1.25); q2 = q * R.uniform(.30, .55); X2, Y2 = X + np.cos(b) * q * .86, Y + np.sin(b) * q * .86; D.append((X2, Y2, q2, P * .36))
+            if q2 > 7:
+                for _ in range(4): c = b + R.uniform(-1.3, 1.3); q3 = q2 * R.uniform(.30, .55); D.append((X2 + np.cos(c) * q2 * .86, Y2 + np.sin(c) * q2 * .86, q3, P * .42))
+    # quelques bosses à l'intérieur, sous la crête
+    for _ in range(int(9 * fin)): a = R.uniform(.0, np.pi); d = P * R.uniform(.40, .75); D.append((m + np.cos(a) * d, m + np.sin(a) * d, P * R.uniform(.10, .22), P * .30))
+    disques(M, Z, nx, ny, np.array(D, np.float64)); J, I = np.mgrid[0:n, 0:n]; u, v = (I + .5 - m) / P, (J + .5 - m) / P
+    B = M.astype(bool) | ((v < 0) & (np.abs(u) < .90 - .12 * np.clip(-v, 0, 2) ** 2)); E = np.pad(B, ((40, 0), (0, 0)), constant_values=True); d = edt(E)[40:] / P  # seul le bord du haut compte
+    cr = np.exp(-(d / fr) ** 1.25); g = gf(d.astype(np.float32) * P, max(1.5, P * .035)); gy, gx = np.gradient(g); l = np.sqrt(gx * gx + gy * gy + .15); ex, ey = -gx / l, -gy / l  # pente du bord
+    q = np.clip(1.02 - (u * .92) ** 2 - np.clip(v, -.3, 2) ** 2, .02, 1) ** .5; o = gf(nx, 1.3), gf(ny, 1.3); f = cr ** .7
+    NX = u * .62 * (1 - .35 * f) + ex * .34 * f + o[0] * .50 * f; NY = (v * .62 + .12) * (1 - .35 * f) + ey * .34 * f + o[1] * .50 * f
+    NX, NY = NX + gx0, NY + gy0  # place du bourgeon dans le nuage : tout un flanc se tourne vers le soleil, l'autre s'en détourne
+    oc = np.clip((Z - gf(np.where(Z > -1e8, Z, 0), max(2, P * .05))) / (P * .05), -1, 1) * .16 * f  # le creux entre deux bosses
+    a = B * np.clip((v + jupe) / (.75 * jupe), 0, 1) ** 1.0 * al; a = gf(a.astype(np.float32), .7)
+    x0 = int(x * PX) - m; y0 = int((y * PX) - m * plat); hh = int(n * plat); jj = (np.arange(hh) + .5) / plat - .5; pr = lambda t: map_coordinates(t.astype(np.float32), [jj[:, None].repeat(n, 1), np.arange(n)[None].repeat(hh, 0)], order=1, mode='nearest')
+    a, NX, NY, cr = pr(a), pr(NX), pr(NY), pr(np.clip(cr + oc, 0, 1)); ys = np.arange(y0, y0 + hh); ok = (ys >= 0) & (ys < h); sub = np.ix_(ys[ok], (x0 + np.arange(n)) % w); a, NX, NY, cr = a[ok], NX[ok], NY[ok], cr[ok]
+    if base: a = a * np.clip((ys[ok] / PX - base + .8) / 1.6, 0, 1)[:, None]
+    q = A[sub]; tot = a + q * (1 - a); t = np.where(tot > 1e-4, a / np.maximum(tot, 1e-4), 0); z = N[sub]; z[..., 0] += (NX - z[..., 0]) * t; z[..., 1] += (NY - z[..., 1]) * t; N[sub] = z; c = C[sub]; C[sub] = c + (cr - c) * t; A[sub] = tot
+def masse(X, Y, r, al, base, gx, gy):
+    """un grand volume : bord ciselé, couronne de bourgeons sur sa moitié haute, et tout le ventre laissé lisse, dans l'ombre"""
+    bourgeon(X, Y, r, .88, 1., 1.7, al, base, .20, gx, gy); L = []
+    for a in np.linspace(-.05, np.pi + .05, int(R.integers(7, 10))): a += R.uniform(-.16, .16); L.append((X + np.cos(a) * r * R.uniform(.66, .84), Y + np.sin(a) * r * R.uniform(.56, .74), r * R.uniform(.20, .50)))
+    for _ in range(int(R.integers(3, 6))): a = R.uniform(.2, 2.6); L.append((X + np.cos(a) * r * .46, Y + np.sin(a) * r * R.uniform(.26, .46), r * R.uniform(.15, .30)))
+    for a, b, e in sorted(L, key=lambda q: -q[1]):
+        bourgeon(a, b, e, .86, 1., 1.25, al, base, .34, gx, gy)
+        for _ in range(2 if e > .7 else 0): t = R.uniform(-.1, 3.2); bourgeon(a + np.cos(t) * e * .8, b + np.sin(t) * e * .62, e * R.uniform(.26, .46), .86, 1., 1.1, al, base, .40, gx, gy)
+def cumulus(x, base, larg, haut, M, al=1.):
+    """M : les grandes masses (place en largeur -1..1, hauteur 0..1, rayon en part de la hauteur), peintes de haut en bas"""
+    for u, v, r in sorted(M, key=lambda m: -m[1]):  # le corps, plein et dans l'ombre : aucun jour entre deux masses
+        X, r = x + u * larg * .94, r * haut
+        for y in np.arange(base + v * haut - r * .35, base - r, -r * .8): bourgeon(X, y, r * .98, 1., .9, 2.4, al, base, .06, np.clip(u * .3, -.4, .4), -.10)
+    for u, v, r in sorted(M, key=lambda m: -m[1]): masse(x + u * larg, base + v * haut, r * haut, al, base, np.clip(u * .30, -.4, .4), (v - .40) * .45)
+    for i in range(int(larg * .8)): u = R.uniform(-1.1, 1.1); bourgeon(x + u * larg, base + R.uniform(-.2, .05 * haut), R.uniform(.7, 1.9) * (.6 + haut / 40), .46, 1., 1., al * .95, base, .30, u * .3, -.10)
+def bande(x, y, l, e, al):  # nuage couché : une traînée de petits bourgeons plats
+    for i in range(int(l / e * 1.1)): t = R.uniform(-1, 1); bourgeon(x + t * l, y + R.normal() * e * .25, e * R.uniform(.7, 1.5) * (1.1 - .7 * abs(t)), R.uniform(.24, .40), .8, .9, al, 0, .42)
+def moutons(x, y, l, pente, al):  # altocumulus : des bancs de petites plaques serrées, qui s'effilochent
+    for g in range(5):
+        t0 = R.uniform(-.8, .8); g0, g1 = x + t0 * l, y + t0 * l * pente + R.normal() * .8; s_ = R.uniform(1.2, 2.6)
+        P = [(g0 + R.normal() * s_, g1 + R.normal() * s_ * .20) for _ in range(int(s_ * 13))]; P.sort(key=lambda p: -p[1])
+        for a, b in P: e = R.uniform(.20, .62) * np.exp(-((a - g0) / s_ / 2) ** 2); bourgeon(a, b, max(e, .14), R.uniform(.40, .62), 1., .9, al * R.uniform(.7, 1), 0, .55, .05, .05)
+for x in np.linspace(4, 176, 9): bande(x + R.uniform(-6, 6), R.uniform(2.6, 5.2), R.uniform(5, 10), R.uniform(.5, .9), .62)
+for x, y, l, p in ((34, 25, 6, .16), (88, 27, 7, .22), (94, 19, 5, .15), (110, 35, 6, .20), (146, 25, 6, .14), (166, 33, 8, .18), (8, 33, 6, .2)): moutons(x, y, l, p, .82)
+cumulus(20, 3.2, 11, 11, [(.05, .80, .20), (-.22, .62, .20), (.34, .58, .21), (-.52, .36, .20), (.02, .40, .24), (.62, .30, .26), (-.80, .14, .19), (-.28, .16, .28), (.34, .15, .26), (.92, .10, .17)])
+cumulus(96, 3.6, 8, 5.5, [(.30, .74, .26), (-.36, .54, .26), (.02, .40, .26), (.62, .36, .26), (-.72, .18, .22), (-.10, .10, .24), (.92, .10, .18)])
+cumulus(158, 3.0, 12, 10, [(-.10, .80, .20), (.20, .66, .20), (-.40, .52, .22), (.52, .44, .24), (.06, .40, .30), (-.76, .24, .22), (.80, .20, .22), (-.34, .16, .29), (.32, .14, .30)])
+cumulus(60, 2.4, 19, 25, [(.02, .82, .17), (-.24, .74, .13), (.26, .66, .16), (-.10, .58, .21), (-.44, .50, .15), (.42, .47, .15), (.12, .42, .20), (-.30, .32, .20), (.62, .30, .15), (-.66, .24, .14), (.34, .22, .21), (.86, .15, .12), (-.06, .15, .17), (-.46, .10, .16), (.64, .08, .15), (-.88, .07, .10), (.18, .04, .15)])
+cumulus(125, 2.6, 16, 17, [(-.14, .80, .19), (.12, .70, .21), (-.36, .58, .19), (.36, .50, .18), (-.06, .46, .25), (-.60, .34, .18), (.58, .31, .21), (.20, .26, .24), (-.34, .20, .25), (.84, .15, .16), (-.82, .12, .15), (.46, .07, .20), (-.02, .05, .20), (-.58, .04, .16)])
+for x in (10, 40, 78, 108, 142, 172): bande(x + R.uniform(-4, 4), R.uniform(2.4, 3.6), R.uniform(5, 9), R.uniform(.45, .8), .85)
+for i in range(10): bourgeon(R.uniform(0, 180), R.uniform(8, 22), R.uniform(.5, 1.1), .55, 1., .9, .9, 0, .4)
+bas = lambda a: a.reshape(H, SS, W, SS, *a.shape[2:]).mean((1, 3)); AA = bas(A); n = bas(N * A[..., None]) / np.maximum(AA, 1e-3)[..., None]; cr = bas(C * A) / np.maximum(AA, 1e-3)
 def bruit(fx, fy, o=5, g=1):
     r = np.random.default_rng(g); t = np.zeros((H, W)); a = 1.; tot = 0
     for i in range(o): gx, gy = int(fx * 2 ** i), int(fy * 2 ** i); q = r.standard_normal((gy + 3, gx)); Y, X = np.meshgrid(np.arange(H) / H * gy + 1, np.arange(W) / W * gx, indexing='ij'); t += a * map_coordinates(q, [Y, X], order=3, mode='grid-wrap'); tot += a; a *= .55
     return t / tot
-b1, b2 = bruit(48, 12, 5, 3), bruit(48, 12, 5, 4); Y, X = np.meshgrid(np.arange(H), np.arange(W), indexing='ij'); D = lambda a, k: map_coordinates(a, [np.clip(Y + b1 * k, 0, H - 1), (X + b2 * k) % W], order=1, mode='grid-wrap')
-k = 7.; A = D(A, k); cr = D(cr, k); n = np.stack([D(n[..., i], k) for i in range(3)], -1)
-el = (np.arange(H) + .5) / H * 50; E = el[:, None]
-A = np.clip(A * 1.0, 0, 1) * np.clip((E - 1.2 + b1 * 1.2) / 2.8, 0, 1)
-# voiles : bandes étirées et petits moutons, très légers
-v = np.clip(bruit(9, 16, 6, 7) * 1.1 - .22, 0, 1) * np.clip((E - 10) / 10, 0, 1) * np.clip((48 - E) / 10, 0, 1); mo = np.clip(bruit(70, 40, 4, 9) + .25, 0, 1); v = np.clip(v * (.55 + .9 * mo), 0, .85); n0 = np.array([.0, .55, .75])
-AA = A + v * (1 - A); n = (n * A[..., None] + n0 * (v * (1 - A))[..., None]) / np.maximum(AA, 1e-3)[..., None]; cr = (cr * A + .80 * v * (1 - A)) / np.maximum(AA, 1e-3)
-im = np.stack([n[..., 0] * .5 + .5, n[..., 1] * .5 + .5, cr, AA], -1); im[AA < .004, :3] = (.5, .75, .7); im = (np.clip(im, 0, 1) * 255 + .5).astype(np.uint8)
-Image.fromarray(im[::-1], 'RGBA').save(out, quality=88, method=6, alpha_quality=92); print(os.path.getsize(out) // 1024, 'Ko')
-# aperçu éclairé
-s = np.array([.80, .45, .10]); s /= np.linalg.norm(s); nn = n / np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-3); l = (nn @ s) * .5 + .5; l = np.clip((l * 1. + cr * .40 - .52) / .60, 0, 1)[..., None]; C = np.array([.66, .62, .82]) * (1 - l) + np.array([1., .97, .90]) * l; sky = np.array([.20, .45, .85]) * (E / 50)[..., None] + np.array([.75, .86, .96]) * (1 - (E / 50)[..., None]); C = sky * (1 - AA[..., None]) + C * AA[..., None]; Image.fromarray((np.clip(C, 0, 1) * 255).astype(np.uint8)[::-1]).resize((2048, 512)).save(out + '.png')
+b1, b2 = bruit(48, 12, 5, 3), bruit(48, 12, 5, 4); Y, X = np.meshgrid(np.arange(H), np.arange(W), indexing='ij'); k = 3.5; D = lambda a: map_coordinates(a, [np.clip(Y + b1 * k, 0, H - 1), (X + b2 * k) % W], order=1, mode='grid-wrap'); AA = D(AA); cr = D(cr); n = np.stack([D(n[..., i]) for i in range(2)], -1); E = ((np.arange(H) + .5) / H * 50)[:, None]; AA = np.clip(AA, 0, 1) * np.clip((E - 1. + b1 * 1.2) / 2.2, 0, 1)
+v = np.clip(bruit(9, 16, 6, 7) * 1.1 - .30, 0, 1) * np.clip((E - 12) / 10, 0, 1) * np.clip((48 - E) / 10, 0, 1); mo = np.clip(bruit(70, 40, 4, 9) + .25, 0, 1); v = np.clip(v * (.55 + .9 * mo), 0, .6); T = AA + v * (1 - AA); n = (n * AA[..., None] + np.array([0., .55]) * (v * (1 - AA))[..., None]) / np.maximum(T, 1e-3)[..., None]; cr = (cr * AA + .75 * v * (1 - AA)) / np.maximum(T, 1e-3)
+im = np.stack([n[..., 0] * .5 + .5, n[..., 1] * .5 + .5, cr, T], -1); im[T < .004, :3] = (.5, .75, .5); im = (np.clip(im, 0, 1) * 255 + .5).astype(np.uint8); Image.fromarray(im[::-1], 'RGBA').save(out, quality=86, method=6, alpha_quality=92); print(os.path.getsize(out) // 1024, 'Ko')
