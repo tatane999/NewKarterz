@@ -1,5 +1,5 @@
 // Un personnage : maillage fondu en trois finesses, squelette et captures de mouvement, cheveux à ressorts, visage continu, appuis au sol.
-import { ressent } from './emotions.js'; import * as THREE from 'three';
+import { ressent, caractere } from './emotions.js'; import * as THREE from 'three';
 import { G, shadowDefines, LAYER_CAST, LAYER_VIF, VIVANTS } from '../gfx/core.js';
 import { os, geometrie, enCache, rend, chaines, morpho } from './modele.js'; export { loadBody } from './modele.js';
 import { VS, FS, OVS, OFS } from './matieres.js'; import { kitTexture } from './kit.js'; import { MINES } from '../slice/visage.js'; import { traits, joue } from './figure.js'; import { figure } from '../data/figures.js';
@@ -108,9 +108,16 @@ export class Character {
   }
   /** Expression du moment : celle qu'on lui a donnée, sinon celle que la situation appelle. */
   mineDe() { if (this.expr !== 'neutre') return this.expr; if (this.emoT > 0) return this.emoE; if (this.humeur) return ressent(this.def, this.humeur); if (this.speed > 4.4) return this.fatigue > .6 ? 'effort' : ressent(this.def, '!course'); if (this.fatigue > .7) return 'epuise'; return 'neutre'; }
+  /** Au repos, le visage n'est jamais vide : une petite mine passe, à demi, puis s'efface ; parfois les yeux partent en coin et la tête suit. */
+  _tics(E, dt) {
+    const c = this.tic ||= { t: 1 + (this.id0 % 40) / 10, e: null, g: 2 + (this.id0 % 50) / 9, x: 0, a: 0, m: {} }; const libre = this.expr === 'neutre' && !(this.emoT > 0) && this.speed < 1.5 && !(this.parle > 0);
+    c.t -= dt; if (c.t < 0) { c.e = c.e || !libre ? null : TICS[caractere(this.def)][Math.random() * 5 | 0]; c.t = c.e ? .7 + Math.random() * 1.4 : 2.2 + Math.random() * 4.5; } if (!libre) c.e = null;
+    c.g -= dt; if (c.g < 0) { c.x = c.x || !libre || this.look ? 0 : (Math.random() < .5 ? -1 : 1) * (.55 + Math.random() * .45); c.g = c.x ? .7 + Math.random() * 1.6 : 3 + Math.random() * 6; if (Math.random() < .5) this.clic = 1; } if (!libre) c.x = 0; c.a += (c.x - c.a) * Math.min(1, dt * 5); this.oeilX = c.x * 4.4;
+    if (!c.e) return E; const W = joue(this.fg, c.e), m = c.m; for (const n in E) m[n] = E[n] + (W[n] - E[n]) * .6; return m;
+  }
   _visage(dt) {
     if (this.emoT > 0) this.emoT -= dt;
-    const M = this.mine_, E = joue(this.fg, this.mineDe()), u = this.u, k = this.hd || this.kv < 6 ? dt > 0 ? 1 - Math.exp(-dt * this.mineV) : 1 : 1; for (const n in M) M[n] += (E[n] - M[n]) * k; if (this.kv > 7) { u.uOeil.value.set(M.og, M.od, M.pl, M.pu); u.uSourcil.value.set(M.sg, M.sd, M.ag, M.ad); u.uFronce.value = M.fr * 1.4; u.uBouche.value.set(M.bl, M.bo, M.so, M.as); u.uBouche2.value.set(41.5 + M.by, M.ro, M.de, M.mo); u.uEmo.value.set(M.fa, 0, 0, borne((M.so - .9) * 1.8, 0, 1)); return; }
+    let E = joue(this.fg, this.mineDe()); if (!this.noBlink && dt > 0) E = this._tics(E, dt); const M = this.mine_, u = this.u, k = this.hd || this.kv < 6 ? dt > 0 ? 1 - Math.exp(-dt * this.mineV) : 1 : 1; for (const n in M) M[n] += (E[n] - M[n]) * k; if (this.kv > 7) { u.uOeil.value.set(M.og, M.od, M.pl, M.pu); u.uSourcil.value.set(M.sg, M.sd, M.ag, M.ad); u.uFronce.value = M.fr * 1.4; u.uBouche.value.set(M.bl, M.bo, M.so, M.as); u.uBouche2.value.set(41.5 + M.by, M.ro, M.de, M.mo); u.uEmo.value.set(M.fa, 0, 0, borne((M.so - .9) * 1.8, 0, 1)); return; }
     if (!this.noBlink) { this.blinkT -= dt; if (this.blinkT < 0) { this.clic = 1; this.blinkT = Math.random() < .18 ? .22 : 1.6 + Math.random() * 3.2; } } if (this.clic > 0) this.clic = Math.max(0, this.clic - dt / .17); const f = 1 - Math.min(1, Math.sin((1 - this.clic) * Math.PI) * (this.clic > 0 ? 1.25 : 0));
     this.sacT -= dt; if (this.sacT < 0) { this.sacT = .5 + Math.random() * 1.7; this.sac[0] = (Math.random() - .5) * 1.5; this.sac[1] = (Math.random() - .5) * .8; } let bo = M.bo, bl = M.bl; if (this.parle > 0) { this.parle -= dt; const x = G.uTime.value * 11.5 + this.id0 % 9, v = Math.max(0, .5 + .5 * Math.sin(x) * Math.sin(x * .43 + 1.3) + .22 * Math.sin(x * 1.7)) * Math.min(1, this.parle * 8); bo = Math.max(bo * .45, 1.5 + v * 11); bl *= .86 + .2 * bruit(x * .4); }
     const q = dt > 0 ? Math.min(1, dt * 26) : 1; this.boA += (bo - this.boA) * q; const w = this.lookW, y = borne((this.yx || 0) * .24 * w + this.sac[0] + (this.oeilX || 0), -6.4, 6.4), yv = borne(-(this.yy || 0) * .16 * w + this.sac[1] + (this.oeilY || 0), -3.4, 3.4); this.rx += (y - this.rx) * q; this.ryy += (yv - this.ryy) * q;
@@ -123,7 +130,8 @@ export class Character {
   bonePos(i, out = new V3()) { this.root.updateWorldMatrix(true, true); return out.setFromMatrixPosition(this.bones[i].matrixWorld); }
   dispose() { VIVANTS.delete(this); for (const g of this.geo) rend(g); this.geo = []; for (const m of [this.mat, this.omat, this.vmat]) m.dispose(); this.skel.dispose(); this.root.removeFromParent(); }
 }
-/* au travail debout : les bras font l'ouvrage, les jambes gardent la station de chacun */ const OUVRAGE = { ecrit: 1, melange: 1, mange: 1, boit: 1, corde: 1, marteau: 1, piano: 1, peche: 1, montre: 1 }, jambes = (P, T) => { for (const b of [0, 13, 14, 15, 16, 17, 18, 19, 20]) for (let k = 0; k < 4; k++) P.q[b * 4 + k] = T.q[b * 4 + k]; P.h.set(T.h); };
+/* au travail debout : les bras font l'ouvrage, les jambes gardent la station de chacun */ const TICS = { ardent: ['doute', 'fier', 'concentre', 'defi', 'fier'], joueur: ['amuse', 'sourire', 'curieux', 'amuse', 'surpris'], froid: ['doute', 'fier', 'pensif', 'froid', 'doute'], doux: ['sourire', 'curieux', 'doux', 'gene', 'pensif'] };
+const OUVRAGE = { ecrit: 1, melange: 1, mange: 1, boit: 1, corde: 1, marteau: 1, piano: 1, peche: 1, montre: 1 }, jambes = (P, T) => { for (const b of [0, 13, 14, 15, 16, 17, 18, 19, 20]) for (let k = 0; k < 4; k++) P.q[b * 4 + k] = T.q[b * 4 + k]; P.h.set(T.h); };
 const ASSIS = { assis: 1, pensif: 1 }, LEGS = [13, 14, 17, 18]; function ampBone(p, i, k) { const j = i * 4, w = Math.max(-1, Math.min(1, p.q[j + 3])), a = Math.acos(Math.abs(w)), s0 = Math.sin(a); if (s0 < .01) return; const s = Math.sin(a * k) / s0; for (let n = 0; n < 3; n++) p.q[j + n] *= s; p.q[j + 3] = Math.cos(a * k) * Math.sign(w || 1); }
 const _v = new V3(), _w = new V3(), _p = new V3(), _t = new V3(), _x = new V3(), _s0 = new V3(), _s1 = new V3(), _s2 = new V3(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _qh = new THREE.Quaternion(), _m = new THREE.Matrix4();
 const mix = (a, b, t) => a + (b - a) * t, lis = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, bruit = x => { const i = Math.floor(x), f = x - i, h = n => { const s = Math.sin(n * 127.1) * 43758.5453; return (s - Math.floor(s)) * 2 - 1; }, k = f * f * (3 - 2 * f); return h(i) * (1 - k) + h(i + 1) * k; }, _o = new V3(), pousse = (p, z, r) => { _o.subVectors(p, z); const l = _o.length(); if (l < r && l > 1e-6) p.addScaledVector(_o, (r - l) / l); };

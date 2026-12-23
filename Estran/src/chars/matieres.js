@@ -5,6 +5,7 @@ const VSC = /* glsl */`
 #include <skinning_pars_vertex>
 attribute vec3 aOut; attribute vec4 aMat; attribute vec4 aEx; uniform float uMach,uMent,uGras,uLarge,uPoi; uniform vec4 uHem;
 // mâchoire, carrure, ourlet du maillot
+float ourlet(float z, float w){ float m=aMat.x; if(m<1.5||m>2.5&&m<24.5||m>26.5||abs(position.x)>.20) return z; float d=.024*smoothstep(1.02,.90,position.y); float v=w-d; return (projectionMatrix[2][2]*-v+projectionMatrix[3][2])/v*w; }
 void forme(inout vec3 p){ float m=aMat.x, pan=0.; if(m>24.5&&m<30.5){ if(m>29.5) m=7.; else if(p.y<.03) return; else { pan=1.; m=2.; } } if(m<.5||m>16.5&&m<17.5){ float k=smoothstep(uMent+.009,uMent-.025,p.y)*smoothstep(-.02,.05,p.z); p.y-=uMach*k*.0115; p.z-=uMach*k*.003; return; }
   if(m>8.5&&m<12.5||m>13.5) return; float ax=abs(p.x), sg=p.x<0.?-1.:1., t=(ax-.116)*.7431-(p.y-1.212)*.6691, br=smoothstep(.125,.165,ax)*step(.90,p.y);
   // la corpulence grossit chaque membre autour de son axe : plis et motifs restent intacts
@@ -15,6 +16,7 @@ void forme(inout vec3 p){ float m=aMat.x, pan=0.; if(m>24.5&&m<30.5){ if(m>29.5)
   if(m>1.5&&m<2.5&&pan<.5&&ax<.16&&p.y>1.12) p-=aOut*.0052*smoothstep(1.13,1.17,p.y)*smoothstep(.16,.13,ax); // le maillot passe sous le col
   float fin=1.-clamp(uGras*45.+(uLarge-1.)*2.5,0.,1.); if(m>1.5&&m<2.5){ float q=exp(-pow((p.y-.93)/.105,2.))*(1.-br); p.x*=1.-.085*q*fin; p.z*=1.-.05*q*fin; } if(m>3.5&&m<4.5){ float q=smoothstep(.78,.60,p.y); vec2 c=vec2(sg*.078,-.004); p.xz=mix(p.xz*(1.-.075*fin),c+(p.xz-c)*(1.-.15*fin),q); p.x*=1.-.075*fin*exp(-pow((p.y-.70)/.095,2.)); }
   if(m>1.5&&m<2.5){ float q=smoothstep(.96,.78,p.y)*smoothstep(.17,.12,ax); p.xz+=uHem.xy*q; p.y+=uHem.z*q; } }`;
+// ourlet : le bas du maillot passe toujours devant le short ; on avance sa profondeur de deux centimètres, jamais sa place à l'image
 export const VS = VSC + /* glsl */`
 varying vec3 vR,vRN,vN,vW,vG; varying vec2 vM; varying vec4 vE;
 void main(){ vec3 transformed=position, objectNormal=normal; forme(transformed); vR=position; vRN=aOut; vM=vec2(aMat.x,aMat.y/255.); vE=aEx;
@@ -22,7 +24,7 @@ void main(){ vec3 transformed=position, objectNormal=normal; forme(transformed);
   #include <skinnormal_vertex>
   vec3 g=(skinMatrix*vec4(aOut,0.)).xyz;
   #include <skinning_vertex>
-  vec4 w=modelMatrix*vec4(transformed,1.); vW=w.xyz; vN=normalize(mat3(modelMatrix)*objectNormal); vG=normalize(mat3(modelMatrix)*g); gl_Position=projectionMatrix*viewMatrix*w; }`;
+  vec4 w=modelMatrix*vec4(transformed,1.); vW=w.xyz; vN=normalize(mat3(modelMatrix)*objectNormal); vG=normalize(mat3(modelMatrix)*g); gl_Position=projectionMatrix*viewMatrix*w; gl_Position.z=ourlet(gl_Position.z,gl_Position.w); }`;
 const COMMUN = /* glsl */`
 uniform float uTime; uniform vec3 uSun,uSunCol,uAmbH,uAmbB,uKeyC; uniform vec4 uKeyP; uniform vec2 uRes;
 #define uT uTime
@@ -82,7 +84,7 @@ void main(){
     vec3 S=normalize(vR-vec3(0.,1.455,-.015)); vec3 H=normalize(normalize(V+vec3(0.,.15,0.))+vec3(0.,.95,0.)+L*.25); float an=dot(normalize(mix(N,G,.25)),H); float dent=(nuN(vec2(u*5.+r*31.,3.))-.5)*.10+(f2-.5)*.05; float b=S.y+dent*.8-.10*abs(u); float an2=smoothstep(.40,.43,b)*(1.-smoothstep(.56,.60,b)); an2*=smoothstep(.72,.86,an); an2*=1.-vE.w; if(m>9.5) an2*=.35; c=mix(c,mix(c*1.35,uMecheH,.72),an2*(.25+.75*lit)*.85); if(m>10.5) c*=mix(vec3(1.),vec3(.80,.78,.90),.65); }
   if(m>7.5&&m<8.5||m>15.5&&m<16.5||m>17.5&&m<18.5||m>23.5&&m<24.5||m>28.5){ vec3 H=normalize(L+V); c+=smoothstep(.955,.975,dot(N,H))*.30*omb*ens; }
   // contre-jour : liseré net du côté du soleil, plus fort quand il est derrière
-  float fr=1.-clamp(dot(G,V),0.,1.), dos=clamp(-dot(V,normalize(vec3(L.x,0.,L.z))),0.,1.); float ri=smoothstep(.62,.72,fr+dos*.14)*smoothstep(.02,.35,dot(G,L)+dos*.35)*ens*(face?.35:1.); c+=uSunCol*(a*.55+.16)*ri*(.35+dos*.9);
+  float fr=1.-clamp(dot(G,V),0.,1.), dos=clamp(-dot(V,normalize(vec3(L.x,0.,L.z))),0.,1.); float ri=smoothstep(.62,.72,fr+dos*.14)*smoothstep(.02,.35,dot(G,L)+dos*.35)*ens*(face?.35:1.); c+=uSunCol*(a*.55+.10)*ri*(.35+dos*.9)*clamp(1.22-c*(peau?1.:.92),0.,1.);
   c+=cleF(vW,N)*(a*.75+.08); c+=uGlowC*uGlowK*(pow(fr,2.3)*1.6+.07); c=mix(c,vec3(1.3),uHit); gl_FragColor=vec4(applyFog(c,vW,cameraPosition,uSun),1.); }`;
 export const OVS = VSC + /* glsl */`
 uniform float uW; uniform vec2 uRes; varying vec3 vR,vRN,vW; varying vec2 vM; varying vec4 vE;
@@ -91,5 +93,5 @@ void main(){ vec3 transformed=position, objectNormal=aOut; forme(transformed); v
   #include <skinnormal_vertex>
   #include <skinning_vertex>
   vec4 w=modelMatrix*vec4(transformed,1.); vW=w.xyz; vec3 n=normalize(mat3(modelMatrix)*objectNormal); vec4 p=projectionMatrix*viewMatrix*w; vec2 d=normalize((projectionMatrix*viewMatrix*vec4(n,0.)).xy*vec2(uRes.x/uRes.y,1.)+1e-6);
-  float ech=projectionMatrix[1][1]/p.w; float k=clamp(.0021*ech,.00100,.0060)*uW; if(aMat.x<.5){ k*=position.z>.03&&position.y<1.50&&abs(position.x)<.074?mix(.35,.8,smoothstep(.03,.07,abs(position.x))):.9; } else if(aMat.x<1.5) k*=.78; else if(aMat.x>8.5&&aMat.x<11.5) k*=mix(1.05,.45,smoothstep(.45,1.,aEx.y)); k*=.55+.45*vM.y+.15; p.xy+=d*vec2(uRes.y/uRes.x,1.)*k*p.w; p.z+=(aMat.x>8.5&&aMat.x<11.5?.00035:.00022)*p.w; gl_Position=p; }`;
+  float ech=projectionMatrix[1][1]/p.w; float k=clamp(.0021*ech,.00100,.0060)*uW; if(aMat.x<.5){ k*=position.z>.03&&position.y<1.50&&abs(position.x)<.074?mix(.35,.8,smoothstep(.03,.07,abs(position.x))):.9; } else if(aMat.x<1.5) k*=.78; else if(aMat.x>8.5&&aMat.x<11.5) k*=mix(1.05,.45,smoothstep(.45,1.,aEx.y)); k*=.55+.45*vM.y+.15; p.xy+=d*vec2(uRes.y/uRes.x,1.)*k*p.w; p.z=ourlet(p.z,p.w)+(aMat.x>8.5&&aMat.x<11.5?.00035:.00022)*p.w; gl_Position=p; }`;
 export const OFS = /* glsl */`varying vec3 vR,vRN,vW; varying vec2 vM; varying vec4 vE; uniform vec3 uGlowC; uniform float uGlowK; ${COMMUN}${TEINTES} void main(){ if(vM.x>15.5&&vM.x<16.5&&uTen2.z<.5) discard; vec3 a=base(vR,vRN,vM.x,vE); float g=dot(a,vec3(.3,.59,.11)); vec3 c=vM.x<1.5?a*vec3(.42,.20,.20):mix(vec3(g),a,1.3)*a*vec3(.36,.30,.42)+vec3(.018,.014,.035); if(g>.72&&vM.x>1.5) c=vec3(.30,.32,.46); c=applyFog(c+uGlowC*uGlowK*.7,vW,cameraPosition,uSun); gl_FragColor=vec4(c,1.); }`;
