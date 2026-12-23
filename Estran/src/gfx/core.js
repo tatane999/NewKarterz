@@ -20,9 +20,11 @@ export const G = { // uniformes partagés par tous les matériaux
   uSvMap: { value: null }, uSvMat: { value: new THREE.Matrix4() }, uSvOn: { value: 0 },          // carte serrée sur les personnages proches
   uKeyC: { value: new THREE.Color('#8fe6ff') }, uKeyP: { value: new THREE.Vector4(0, 1, 0, 0) }, // lumière colorée portée par une technique (w : force)
   uRes: { value: new THREE.Vector2(1, 1) },
+  uPente: { value: 0 },                                       // lointain relevé, comme au cinéma d'animation : la baie reste visible quand la caméra est au ras du sol
   uDim: { value: 0 },                                         // assombrit le décor pendant les techniques
   uDimCol: { value: new THREE.Color(0.05, 0.05, 0.16) },
 };
+export const PENTE_GLSL = /* glsl */`uniform float uPente; float montee(vec2 p){ float d=max(0.,length(p)-78.); return uPente*d*d/(d+40.); } `;
 export const SHADOW_GLSL = /* glsl */`
 uniform highp sampler2DShadow uShadowMap,uSvMap; uniform mat4 uShadowMat,uSvMat; uniform float uShadowOn,uSvOn; uniform vec4 uNuage;
 float nuH(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
