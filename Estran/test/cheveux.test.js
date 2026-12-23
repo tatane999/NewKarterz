@@ -1,0 +1,2 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import { retenu, ecartMax } from '../src/chars/retenue.js';
+test('une mèche secouée ne dépasse jamais son écart permis, et un petit écart passe intact', () => { for (const n of ['front', 'haut', 'dos', 'coteG']) for (const a of [.3, 1, 2, 3.1]) assert.ok(retenu(a, ecartMax(n, 0, true)) <= .24); assert.ok(Math.abs(retenu(.03, .24) - .03) < .001); assert.ok(retenu(3.1, ecartMax('Q', 0, false)) < .63); });
