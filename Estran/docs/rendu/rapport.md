@@ -45,7 +45,9 @@ Référence donnée par Antoine : une illustration d'animation, un dribbleur lan
 | Dans l'illustration | Dans le jeu maintenant | Écart restant |
 |---|---|---|
 | Course penchée, cri, bras lancés | buste couché dans les duels gagnés, cri aux coins tombants, sueur | poses calculées, moins libres qu'un dessin |
-| Grosse chevelure en mèches | coiffures redessinées, de dos aussi | pas de dégradé peint mèche par mèche |
+| Grosse chevelure en mèches | coiffures refaites en grandes masses, reflets peints, mèche claire entre les yeux | contours un peu plus mécaniques qu'au pinceau |
+| Regard en biais, sourcils épais, cri, sueur | paupière et sourcil suivent la colère, nez avec arête et ombre, ombre du menton sur le cou | |
+| Maillot et short amples, grands plis francs | tissu qui flotte et se soulève avec la jambe, plis en triangle, col en V, poings dessinés | plis moins variés que dessinés à la main |
 | Baie, collines, voiliers, soleil bas | baie, phare et reflet du soleil visibles au ras du sol | collines plus simples, village moins détaillé |
 | Cumulus blancs à ventre lavande | nuages éclairés par grandes masses | |
 | Herbe dorée, brins qui volent | herbe dorée au loin, brins et terre au tacle | touffes plus régulières au premier plan |
@@ -55,7 +57,7 @@ Référence donnée par Antoine : une illustration d'animation, un dribbleur lan
 
 | Critère | Note | Pourquoi |
 |---|---|---|
-| Personnages et visages | 8 | expressifs et lisibles ; les mains restent simples |
+| Personnages et visages | 9 | 37 visages reconnaissables, expressions fortes, tissu vivant ; de très près, certains bords restent un peu durs |
 | Animation | 7,5 | course et conduite de balle crédibles ; certains enchaînements de duel sont secs |
 | Lieux et lumière | 8,5 | riches et cohérents ; le grand mur de la digue reste nu |
 | Techniques | 8 | créatures et accessoires sculptés ; le public disparaît sur certains plans |

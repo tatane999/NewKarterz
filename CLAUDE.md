@@ -183,7 +183,7 @@ Conception : `docs/superpowers/specs/2026-12-22-estran-design.md`.
 - Son : composé par script dans `tools/son/`, sorties dans `assets/son/`, table `src/data/sons.js` générée.
 - Rendu : tout le chapitre 1 utilise le rendu de la tranche depuis le 23/12. Fabrication et outils de vérification : `docs/rendu/fabrication.md`.
   Après un changement de décor : `tools/decor/fais.sh` (lumière précalculée). Horizon relevé de la baie : `G.uPente` ; cible visuelle d'Antoine et écarts : `docs/rendu/rapport.md`.
-  Coiffures : toujours vérifier de dos. Visages : `src/chars/emotions.js` (situations `!but`, `!duel`…). Fronts courts, couverts par la frange (Antoine).
+  Coiffures : `src/chars/coupes.js`, toujours vérifier de dos. Visages : `src/chars/emotions.js` (situations `!but`, `!duel`…). Fronts courts, couverts par la frange (Antoine).
 - Tranche « La Lame de Fond » : code `src/slice/` (`visage.js` partagé avec le jeu), bouton de l'écran titre `src/acces.js`, fichiers `tranche.*` séparés de
   `jeu.js`, aucune écriture dans la sauvegarde. Docs : `docs/slice/`. Avant chaque mise à jour du lien :
   `node test/tranche_doigt.mjs dossier 0` puis `… 2` (construction `--dev`) ; mesures : `node test/tranche_perf.mjs`. Trois appuis sur le titre « Estran » = compteur d'images.
