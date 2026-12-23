@@ -2,7 +2,7 @@
 maillot et short larges aux grands plis francs ; chaussures à crampons."""
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'slice')); from lib import *; import corps as K
 SH, EL, WR, U, NV, sym, armT, ls = K.SH, K.EL, K.WR, K.U, K.NV, K.sym, K.armT, K.lisse; F = np.array([0, 0, 1.])
-K.G['malo'].update(br=1.0, ja=1.0, ep=1.0); K.G['ysee'].update(br=.86, ja=.96, ep=.92); K.G['costaud'] = dict(K.G['malo'])
+K.G['malo'].update(br=1.16, ja=1.12, ep=1.0); K.G['ysee'].update(br=.95, ja=1.05, ep=.92); K.G['costaud'] = dict(K.G['malo'])
 def oval(e, c, ax, r): M = np.stack(ax); return ellipsoid((e - c) @ M.T, (0, 0, 0), r)
 def bras(p, g, o=0., k=1):
     e = sym(p); b = g['br']; q = lambda t, n=0., z=0.: SH + U * t + NV * n + F * z
@@ -36,8 +36,8 @@ def jersey(who):
     g = K.G[who]; m = who == 'malo'; fh = 1.0 if m else .84
     def f(p):
         o = .017 if m else .012; e = sym(p); q = p * [1, 1, 1.24]; q[:, 2] += .009; t = K.torse(p, g, o); fl = polycap(q, [(0, .72, 0), (0, .80, 0), (0, .90, 0), (0, 1.00, 0), (0, 1.12, 0)], [(.140 if m else .132), (.134 if m else .125), (.122 if m else .110), (.115 if m else .100), (.117 if m else .101)]) / 1.10; t = smin(t, fl, .03)
-        pec = ellipsoid(p, (0, 1.140, .040), (.100, .055, .062)) if m else ellipsoid(sym(p), (.040, 1.118, .052), (.050, .046, .044)); t = smin(t, pec, .035); tra = capsule(e, V(.030, 1.236, -.020), V(.118, 1.214, -.012), .040 if m else .034, .046 if m else .039); t = smin(t, tra, .024)
-        a = SH + U * .008; b = SH + U * .22; s = capsule(e, a, b, (.053 if m else .046), (.082 if m else .066)); d = smin(t, s, .030); nr = np.abs(d) < .026
+        pec = ellipsoid(p, (0, 1.140, .040), (.100, .055, .062)) if m else ellipsoid(sym(p), (.040, 1.118, .052), (.050, .046, .044)); t = smin(t, pec, .035); tra = capsule(e, V(.030, 1.236, -.020), V(.128, 1.213, -.012), .042 if m else .035, .050 if m else .041); t = smin(t, tra, .024)
+        a = SH + U * .008; b = SH + U * .22; s = capsule(e, a, b, (.057 if m else .048), (.087 if m else .070)); d = smin(t, s, .030); nr = np.abs(d) < .026
         if nr.any():
             r = p[nr]; an = np.arctan2(r[:, 0], (r[:, 2] + .007) * 1.15); u = an * .110; y = r[:, 1]; ta = armT(r); hb = ls(1.02, 1.08, y); w = 1 - ls(.045, .085, ta * hb + (1 - hb) * -1); D = K.plis(u, y, PJ) * w * fh + .0085 * np.sin(an * 5 + 1.3 + np.sin(an * 2)) * ls(.92, .77, y) * w
             v = (sym(r) - SH) @ NV; ph = np.arctan2(r[:, 2] + .008, v) * .055; sg = np.sign(r[:, 0]); L = [([(.026, .150), (.075, .112), (.140, .096)], .017, .0096), ([(.024, -.150), (.070, -.118), (.140, -.104)], .017, .0092), ([(.034, .062), (.085, .040), (.150, .046)], .017, .0072), ([(.044, -.052), (.095, -.026), (.150, -.036)], .017, .0070)]
@@ -48,7 +48,7 @@ PS = {1: [([(.026, .716), (.070, .758), (.130, .782)], .017, .0110), ([(.030, .6
 def short(who):
     g = K.G[who]; m = who == 'malo'; fh = 1 if m else .9
     def f(p):
-        e = sym(p); q = p * [1, 1, 1.20]; q[:, 2] += .008; h = capsule(q, (0, .80, 0), (0, .90, 0), .118 * g['ha'], .104 * g['ha']) / 1.08; l = polycap(e, [(.060, .83, -.002), (.084, .66, .002), (.094, .48, .004)], [.084 * g['ha'], .097 if m else .090, .114 if m else .104]); d = smin(h, l, .016); nr = np.abs(d) < .026
+        e = sym(p); q = p * [1, 1, 1.20]; q[:, 2] += .008; h = capsule(q, (0, .80, 0), (0, .90, 0), .118 * g['ha'], .104 * g['ha']) / 1.08; l = polycap(e, [(.060, .83, -.002), (.084, .66, .002), (.108, .48, .006)], [.084 * g['ha'], .094 if m else .088, .103 if m else .096]); cr = .0030 - np.abs(p[:, 0]) - np.clip(p[:, 1] - .640, 0, 1) * 1.6 + np.clip(.640 - p[:, 1], 0, 1) * .05; d = smax(smin(h, l, .016), cr, .010); nr = np.abs(d) < .026
         if nr.any():
             r = p[nr]; x, y, z = np.abs(r[:, 0]), r[:, 1], r[:, 2]; sg = np.sign(r[:, 0]); side = np.abs(np.arctan2(z, x - .06)) / 1.57; u = .04 + .105 * (1 - np.clip(side, 0, 1.7)); D = np.zeros(len(r))
             for k in (1, -1): D = np.where(sg * np.where(z > 0, 1, -1) == k, K.plis(u, y, PS[k]), D)
@@ -69,13 +69,24 @@ def chaussure(who):
     def f(p):
         e = sym(p); x, y, z = (e[:, 0] - .087) / k, e[:, 1], (e[:, 2] + .012) / k; q = np.stack([x, y, z], 1); mid = curve([-.075, -.05, 0, .06, .11, .17], [0, 0, .001, .005, .006, -.004])(z); X = q.copy(); X[:, 0] -= mid
         out = curve([-.074, -.066, -.045, -.01, .03, .075, .11, .140, .165, .178], [.004, .020, .0285, .0275, .0305, .0385, .0395, .0315, .0165, .003])(np.clip(z, -.074, .178)); lift = .012 * np.clip((z - .095) / .080, 0, 1) ** 2; ln = np.maximum(np.abs(X[:, 0]) - out, np.maximum(-.0745 - z, z - .1785))
-        sem = smax(ln - .0012, np.abs(y - .0185 - lift) - .0062, .003)
+        sem = smax(ln - .0012, np.abs(y - .0207 - lift) - .0054, .003)
         h = curve([-.075, -.055, -.02, .02, .055, .09, .125, .155, .178], [.088, .090, .080, .078, .066, .052, .043, .034, .022])(np.clip(z, -.075, .178)) + lift * .5; yy = np.clip((y - .016) / np.maximum(h - .016, .01), 0, 1.6); w = out * np.sqrt(np.maximum(1 - yy ** 2.4, 0)) * (1 - .10 * yy); up = smax(np.abs(X[:, 0]) - np.maximum(w, .001), np.maximum(y - h, -.070 - z), .010) * .80; up = smax(up, z - .1725, .012)
         col = capsule(X, (0, .080, -.030), (0, .098, -.028), .0285, .0285); up = smin(up, col, .012); lg = capsule(X, (0, .068, .024), (0, .104, -.002), .0200, .0205); up = smin(up, lg, .012); trou = capsule(X, (0, .094, -.026), (0, .16, -.030), .0258, .034); up = smax(up, -trou, .004)
         lac = None
         for i in range(5): zz = .014 + i * .0145; yy0 = curve([-.0, .02, .055, .09], [.092, .082, .069, .0555])(zz); c = capsule(np.stack([np.abs(X[:, 0]), y, z + (np.abs(X[:, 0]) * .18)], 1), (0, yy0 + .003, zz), (.0155 + i * .001, yy0 - .006, zz), .0024); lac = c if lac is None else np.minimum(lac, c)
         up = smin(up, lac, .0012); d = smin(up, sem, .0012)
-        for sx, zz in ((.020, .118), (-.020, .118), (.024, .066), (-.024, .066), (.017, -.048), (-.017, -.048)): lf = .012 * max(0, (zz - .095) / .080) ** 2; d = np.minimum(d, capsule(X, (sx, .014 + lf, zz), (sx, .0045 + lf, zz), .0082, .0052))
         return d * k
     return f
 K.chaussure = chaussure
+def crampons(who, n=9):
+    """six crampons coniques par pied, taillés à part pour rester nets"""
+    k = 1 if who == 'malo' else .94; V_, T_ = [], []; A = np.linspace(0, 2 * np.pi, n, endpoint=False)
+    for sx, zz in ((.021, .122), (-.018, .124), (.026, .070), (-.024, .072), (.017, -.046), (-.017, -.046)):
+        lf = .012 * max(0, (zz - .095) / .080) ** 2; mid = np.interp(zz, [-.075, -.05, 0, .06, .11, .17], [0, 0, .001, .005, .006, -.004])
+        for sg in (1, -1):
+            i = len(V_) * (3 * n + 1); R = [(.0108, .0185), (.0092, .0100), (.0066, .0012)]; v = np.array([[sg * (.087 + k * (sx + mid + r * np.sin(q))), k * (y + lf), k * (zz + r * np.cos(q)) - .012] for r, y in R for q in A] + [[sg * (.087 + k * (sx + mid)), k * (.0004 + lf), k * zz - .012]]); V_.append(v); t = []
+            for j in range(2):
+                for q in range(n): a, b, c, d = j * n + q, j * n + (q + 1) % n, (j + 1) * n + q, (j + 1) * n + (q + 1) % n; t += [(a, c, b), (b, c, d)]
+            t += [(2 * n + q, 3 * n, 2 * n + (q + 1) % n) for q in range(n)]; t = np.array(t); t = t if sg > 0 else t[:, ::-1]; e = np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]]); T_.append((t if (e * (v[t].mean(1) - v[:-1].mean(0))).sum() > 0 else t[:, ::-1]) + i)
+    return np.concatenate(V_), np.concatenate(T_)
+K.crampons = crampons

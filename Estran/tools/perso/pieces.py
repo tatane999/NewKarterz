@@ -24,14 +24,16 @@ def calotte(nom, who, k, l, ep):
     if l == 'ras': lim = np.interp(az, [0, 30, 44, 56, 66, 74, 84, 96, 108, 125, 180], [33, 32, 27, 12, 8, -8, -10, 4, -8, -30, -38])
     v, t, n = tranche(v, t, n, el - lim); e = np.zeros((len(v), 4), np.float32); e[:, 1] = .15; e[:, 3] = 1; add(nom, cran(v, k), t, n, 11 if l != 'ras' else 12, tetew(len(v)), ex=e)
 def pantalon(who):
-    g = K.G[who]; m = who == 'malo'
+    g = K.G[who]; m = who == 'malo'; fj_ = K.jersey(who)
     def f(p):
         e = K.sym(p); q = p * [1, 1, 1.22]; q[:, 2] += .008; h = capsule(q, (0, .80, 0), (0, .90, 0), .110 * g['ha'], .102 * g['ha']) / 1.08; l = polycap(e, [(.062, .83, -.002), (.078, .66, .000), (.082, .47, .004), (.084, .28, -.012), (.0845, .06, -.018)], [.078 * g['ha'], .076 * g['ja'], .064 * g['ja'], .0595 * g['ja'], .0620 * g['ja']]); d = smin(h, l, .016); nr = np.abs(d) < .022
         if nr.any():
             r = p[nr]; x, y, z = np.abs(r[:, 0]), r[:, 1], r[:, 2]; sg = np.sign(r[:, 0]); an = np.arctan2(z + .008, x - .083); u = an * .062
             L = [([(-.10, .735), (-.03, .752), (.05, .742)], .013, .0066), ([(-.09, .705), (-.02, .700), (.05, .715)], .013, .0056), ([(.02, .515), (.07, .490), (.12, .505)], .014, .0062), ([(.03, .470), (.08, .445), (.13, .462)], .013, .0058), ([(-.12, .455), (-.05, .440), (.02, .462)], .013, .0040), ([(.05, .180), (.10, .160), (.16, .175)], .012, .0050), ([(-.10, .150), (-.03, .135), (.05, .150)], .012, .0054), ([(-.02, .115), (.05, .100), (.12, .112)], .011, .0052), ([(-.15, .110), (-.09, .098), (-.02, .108)], .011, .0044), ([(.03, .66), (.045, .58), (.05, .50)], .014, .0040)]
             D = K.plis(u, y, [([(a * 1., b_ + (.012 if 1 else 0)) for a, b_ in Q], w, h_) for Q, w, h_ in L]) + .0016 * np.sin(an * 3 + y * 22 + sg) * ls(.70, .3, y); D *= ls(.0, .012, np.abs(r[:, 0])) ; d[nr] -= D
-        return d + .018 * ls(.750, .790, p[:, 1])
+        d = d + .018 * ls(.750, .790, p[:, 1]); j = p[:, 1] > .768
+        if j.any(): d[j] = np.maximum(d[j], fj_(p[j]) + .0075) # la ceinture reste sous le maillot
+        return d
     return f
 def bas(o, who, ff, nom, mat, k=1.1e-3):
     K.ourlet(o); v, t = X.bpyobj(o); n = grad(ff, v, k); mn = vnormals(v, t); bad = (n * mn).sum(1) < .35; n[bad] = mn[bad]; add(nom, v, t, n, mat, X.poids(v))
@@ -41,7 +43,7 @@ def corps(c):
     fm = K.main_(who); v, t, n = mi(*mesh(fm, (.40, .74, -.07), (.56, .98, .08), .0026, 1900)); add('mains', v, t, n, 1, X.poids_main(v))
     g = K.G[who]; fb = lambda p: K.bras(p, g, .0012); v, t, n = mi(*mesh(fb, (.10, .90, -.06), (.46, 1.25, .06), .0040, 1700)); tt = K.armT(v); v, t, n = tranche(v, t, n, np.minimum(tt - .085, .433 - tt)); add('bras', v, t, n, 1, X.poids(v))
     v, t, n = mi(*mesh(lambda p: K.jambe(p, g), (.0, .10, -.10), (.17, .74, .09), .0050, 1900)); v, t, n = tranche(v, t, n, np.minimum((.625 if m else .660) - v[:, 1], v[:, 1] - .375)); add('jambes', v, t, n, 1, X.poids(v))
-    fj, fs, fp = K.jersey(who), K.short(who), pantalon(who); y = .545 if m else .585
+    fj, fs, fp = K.jersey(who), K.short(who), pantalon(who); y = .562 if m else .598
     # encolure : le maillot monte jusqu'au cou et couvre les épaules ; le bord suit sa surface
     EX, EF, EA = (.0625, .0530, .0685) if m else (.0570, .0480, .0620)
     def bord(a, k=1.): x = np.sin(a) * EX * k; z = np.where(np.cos(a) > 0, EF, EA) * np.cos(a) * k - .004; y = np.full(len(a), 1.33); q = np.stack([x, y, z], 1); [q.__setitem__((slice(None), 1), q[:, 1] - np.clip(fj(q), -.004, .02) * .7) for _ in range(40)]; return q
@@ -67,7 +69,7 @@ def corps(c):
     tc = .374 if m else .392; v, t, n = mi(*mesh(K.manches(who), (.10, .90, -.06), (.45, 1.25, .06), .0045, 1300)); tt = K.armT(v); v, t, n = tranche(v, t, n, np.minimum(tt - .085, tc + .006 - tt)); add('manches', v, t, n, 5, X.poids(v))
     v, t, n = mi(*mesh(K.poignet(who), (.35, .90, -.05), (.45, 1.03, .05), .0032, 700)); tt = K.armT(v); v, t, n = tranche(v, t, n, np.minimum(tt - tc, tc + .021 - tt)); add('poignets', v, t, n, 6, X.poids(v))
     v, t, n = mi(*mesh(K.chaussette(who), (.02, .055, -.10), (.15, .42, .07), .0045, 1500)); v, t, n = tranche(v, t, n, np.minimum(.4035 - v[:, 1], v[:, 1] - .062)); add('chaussettes', v, t, n, 7, X.poids(v))
-    v, t, n = mi(*mesh(K.chaussure(who), (.02, -.004, -.10), (.15, .15, .185), .0028, 3600)); add('chaussures', v, t, n, 8, X.poids(v))
+    v, t, n = mi(*mesh(K.chaussure(who), (.02, -.004, -.10), (.15, .15, .185), .0026, 3900)); cv, ct = K.crampons(who); t = np.r_[t, ct + len(v)]; n = np.r_[n, vnormals(cv, ct)]; v = np.r_[v, cv]; add('chaussures', v, t, n, 8, X.poids(v))
     # gants de gardien : paume épaisse, doigts larges, manchette
     U, WR = K.U, K.WR
     def fg(p): e = K.sym(p); u = (e - WR) @ U; d = fm(p) - .0052 - .0012 * np.clip(u / .05, 0, 1); man = capsule(e, WR - U * .046, WR + U * .006, .0265, .0255) - .0009 * np.sin(u * 420); return smin(d, man, .008)

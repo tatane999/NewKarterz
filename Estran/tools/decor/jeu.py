@@ -140,14 +140,58 @@ class Jeu(Port):
     def p_pot(s, a, o): x, y, z, r = dfl(a, [0, 0, 0, 0]); s.casier(x, y, z, r, ('#2f7f86', '#1f4f8f', '#e8702c')[int(abs(x * 7 + z * 3 + y * 5)) % 3])
     def p_rock(s, a, o): x, y, z, k = a[:4]; s.rocher((x, y + k * .18, z), k * .92, (1, .72, 1), 2 if k < 1.4 or s.loin else 3)
     def p_bunting(s, a, o): p, q, n, sag = dfl(a, [0, 0, 14, 1]); s.guirlande(p, q, sag, n)
-    def p_tree(s, a, o):
-        x, y, z, k = dfl(a, [0, 0, 0, 1]); loin = s.loin; B = [(-.7, 2.5, .2, .85), (.65, 2.6, -.2, .85), (0, 2.4, .7, .8), (0, 3.1, 0, 1.0), (-.2, 2.6, -.7, .8)]
+    def p_tree(s, a, o): # feuillu : tronc fourchu, couronnes inégales, chaque touffe éclairée comme un morceau de l'arbre entier
+        x, y, z, k = dfl(a, [0, 0, 0, 1]); s.arbre(x, y, z, k * .92, (o or {}).get('sorte') or 8)
+    def arbre(s, x, y, z, k=1., sorte=8, haut=1.):
+        loin = s.loin; r = s.r; q0 = r.uniform(0, 6.283); C = [(0, 3.55, 0, 1.18), (.1, 4.55, -.1, .92)]
+        for i in range(6): a = q0 + i * 1.047 + r.uniform(-.25, .25); d = r.uniform(1.05, 1.5); C.append((np.cos(a) * d, r.uniform(2.55, 3.5), np.sin(a) * d, r.uniform(.72, 1.0)))
+        for i in range(3): a = q0 + .5 + i * 2.1; C.append((np.cos(a) * .75, r.uniform(4.0, 4.5), np.sin(a) * .75, r.uniform(.62, .82)))
         with s.a((x, y, z), np.eye(3)):
-            s.tube([(0, 0, 0), (.05 * k, .6 * k, 0), (.1 * k, 1.1 * k, 0), (-.05 * k, 1.7 * k, .05 * k), (-.1 * k, 2.3 * k, .1 * k)], [.24 * k, .17 * k, .14 * k, .12 * k, .07 * k], BOIS, '#d8a884', 6 if loin else 9)
-            if not loin: [s.tube([(.06 * k, 1.4 * k, 0), (b[0] * .5 * k, (b[1] - .5) * k, b[2] * .5 * k), (b[0] * k, b[1] * k, b[2] * k)], [.08 * k, .05 * k, .03 * k], BOIS, '#d8a884', 5) for b in B]
-            for b in B:
-                m = 3 if loin else 15
-                for i in range(m): q = 2.39996 * i + b[0] * 5; h = 1 - 2 * (i + .5) / m; r = np.sqrt(max(0, 1 - h * h)); d_ = V(np.cos(q) * r, h, np.sin(q) * r); s.touffe(((b[0] + d_[0] * b[3] * .72) * k, (b[1] + d_[1] * b[3] * .60) * k, (b[2] + d_[2] * b[3] * .72) * k), b[3] * k * (.80 if loin else .46), d_ + [0, .45, 0], 0, .8)
+            h = [(0, -.1, 0), (.05 * k, .7 * k, .02 * k), (-.04 * k, 1.5 * k, .05 * k), (.03 * k, 2.3 * k * haut, 0), (0, 3.3 * k * haut, 0)]; s.tube(h, [.27 * k, .18 * k, .15 * k, .11 * k, .05 * k], BOIS, '#a98568', 5 if loin else 9)
+            if not loin: [s.tube([V(*h[2 + i % 2]), V(c[0] * .45 * k, (c[1] * haut - .75) * k, c[2] * .45 * k), V(c[0] * .85 * k, c[1] * haut * k, c[2] * .85 * k)], [.085 * k, .06 * k, .025 * k], BOIS, '#a98568', 5) for i, c in enumerate(C[2:8])]
+            M = V(0, 3.2 * haut, 0)
+            for c in C:
+                m = 3 if loin else 11
+                for i in range(m):
+                    q = 2.39996 * i + c[0] * 7; t = 1 - 2 * (i + .5) / m; w = np.sqrt(max(0, 1 - t * t)); d_ = V(np.cos(q) * w, t, np.sin(q) * w); p = V(c[0], c[1] * haut, c[2]) + d_ * c[3] * [.70, .55, .70]; e = p - M; e /= np.linalg.norm(e) + .3
+                    s.touffe(p * k, c[3] * k * (.98 if loin else .66) * r.uniform(.88, 1.12), d_ * .45 + e * .75 + [0, .18, 0], sorte, .7)
+    def _pente(s, x, y, z, prof, sx, seed): # même surface que colline(), en continu : a (angle), i (0..14)
+        P = np.array([p[:2] for p in prof], float); L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
+        def f(a, i): u = i / 14 * L[-1]; r_, h = np.interp(u, L, P[:, 0]), np.interp(u, L, P[:, 1]); k = np.sin(np.pi * (i / 14) ** .8); no = 1 + .10 * k * np.sin(a * 3 + seed + i * .5) + .06 * k * np.sin(a * 7 - seed * 2 + i * .9); return V(x + np.sin(a) * r_ * no * sx, y + h * (1 + .10 * k * np.sin(a * 5 + seed * 3 + i)), z + np.cos(a) * r_ * no)
+        return f, P
+    def boise(s, x, y, z, prof, sx=1., seed=0., n=300, t=4.2, vide=.16, vers=(0, 0), toits=0, i0=0.):
+        """forêt lointaine sur une colline, côté terrain seulement, trouée de clairières ; toits : maisons blanches nichées dans les arbres"""
+        f, P = s._pente(x, y, z, prof, sx, seed); r = s.r; w = np.interp(np.linspace(0, 14, 60), np.linspace(0, 14, 60), np.interp(np.linspace(0, 1, 60), np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))] / np.linalg.norm(np.diff(P, axis=0), axis=1).sum(), P[:, 0]) + 6); w[np.linspace(0, 14, 60) < i0] = 0; w /= w.sum(); face = np.arctan2(vers[0] - x, vers[1] - z); H = []
+        for j in range(toits):
+            a = face + r.uniform(-1.25, 1.25); i = r.uniform(max(.6, i0), 7.5); p = f(a, i); H.append(p); la, hh = r.uniform(5, 8), r.uniform(4.5, 7); c = ('#fffaf0', '#fff3dc', '#fbf3e0', '#ffe9d2')[j % 4]; to = ('#c9694a', '#d57a52', '#5a6a86', '#c25f45', '#4f5f80')[j % 5]
+            with s.a((p[0], p[1] - 1.2, p[2]), ry(np.arctan2(vers[0] - p[0], vers[1] - p[2]) + r.uniform(-.5, .5))): s.boite((0, hh / 2, 0), (la, hh, 6), CREPI, c, b=0); s.p_gable([0, hh, 0, la + .5, 2.6, 6.8, to], {'wall': c}); [s.boite((q * la * .26, hh * .62, 3.03), (.95, 1.35, .05), UNI, '#4a5a7a', b=0) for q in (-1, 0, 1)]; [s.boite((q * la * .26, hh * .22, 3.03), (.95, 1.35, .05), UNI, '#4a5a7a', b=0) for q in (-1, 1)]
+        for j in range(n):
+            a = face + r.uniform(-1.62, 1.62); i = r.choice(60, p=w) / 60 * 14 + r.uniform(0, .23)
+            if np.sin(a * 9 + seed * 5 + i * .8) + .6 * np.sin(a * 23 + i * 1.7 - seed) > 1.6 - vide * 4: continue
+            p = f(a, i)
+            if any(abs(p[0] - q[0]) < 6 and -8 < (np.linalg.norm(p[[0, 2]] - np.array(vers)) - np.linalg.norm(q[[0, 2]] - np.array(vers))) < 3 for q in H) and any(np.linalg.norm(p[[0, 2]] - np.array(vers)) < np.linalg.norm(q[[0, 2]] - np.array(vers)) - 1 for q in H if abs(p[0] - q[0]) < 6): continue
+            o = f(a, max(0, i - .5)) - p; g_ = V(-o[0], abs(o[1]) + 6, -o[2]); g_ = V(p[0] - x, 0, p[2] - z); g_ = g_ / (np.linalg.norm(g_) + 1e-6) * .75 + [0, .55, 0]; q = t * r.uniform(.75, 1.25); s.touffe(p + [0, q * .42, 0], q, g_ + r.normal(size=3) * .22, 9, .15)
+    def massif(s, x0, z0, x1, z1, y, n, h=.8, sorte=10, mele=.35): # haie fleurie
+        for i in range(n): u = s.r.rand(); q = h * s.r.uniform(.55, .85); v = s.r.rand() ** .7; a = s.r.uniform(0, 6.283); s.touffe((x0 + (x1 - x0) * u + np.cos(a) * h * .45, y + v * h * 1.1 + .1, z0 + (z1 - z0) * u + np.sin(a) * h * .45), q, (np.cos(a) * .6, .35 + v, np.sin(a) * .6), 11 if s.r.rand() < mele + .4 * (1 - v) else sorte, .5)
+    def voile_au_large(s, x, y, z, k=1., yaw=0., c='#e8412c'):
+        with s.a((x, y, z), ry(yaw) * k):
+            n = 12; t = np.linspace(0, 1, n + 1); b = .95 * np.sin(np.pi * np.clip(t * .92 + .12, 0, 1)) ** .8
+            for q in (1, -1): [s.quad((-3.4 + 7 * t[i], -.2, q * b[i] * .55), (-3.4 + 7 * t[i + 1], -.2, q * b[i + 1] * .55), (-3.4 + 7 * t[i + 1], .75 + .3 * t[i + 1] ** 3, q * b[i + 1]), (-3.4 + 7 * t[i], .75 + .3 * t[i] ** 3, q * b[i]), PEINT, BL) if q > 0 else s.quad((-3.4 + 7 * t[i + 1], -.2, q * b[i + 1] * .55), (-3.4 + 7 * t[i], -.2, q * b[i] * .55), (-3.4 + 7 * t[i], .75 + .3 * t[i] ** 3, q * b[i]), (-3.4 + 7 * t[i + 1], .75 + .3 * t[i + 1] ** 3, q * b[i + 1]), PEINT, BL) for i in range(n)]
+            [s.quad((-3.4 + 7 * t[i], .74, b[i]), (-3.4 + 7 * t[i + 1], .74, b[i + 1]), (-3.4 + 7 * t[i + 1], .74, -b[i + 1]), (-3.4 + 7 * t[i], .74, -b[i]), BOIS, '#e8c79a') for i in range(n)]; s.tube([(.4, .7, 0), (.4, 9.2, 0)], .07, UNI, '#fbf3e0', 5); s.tube([(.4, 1.6, 0), (-3.2, 1.7, .5)], .05, UNI, '#fbf3e0', 4)
+            for P, cc in (([(.3, 9.0, .02), (.3, 1.7, .02), (-3.1, 1.8, .5)], '#fffaf0'), ([(.5, 8.4, 0), (.6, 1.1, .5), (3.5, 1.1, 0)], c)):
+                v = np.array(P); m = v.mean(0) + [0, 0, .5]; v = np.r_[v, [m]]; tt = [(0, 1, 3), (1, 2, 3), (2, 0, 3)]; s.add(v, tt, v[:, :2], TISSU, cc); s.add(v, [q[::-1] for q in tt], v[:, :2], TISSU, cc)
+    def auvent(s, L, z0, z1, y0, y1, c='#8fa6bd', poteaux=(), c2='#5b6f8c'):
+        """toiture de tribune : bac acier sur fermes, avant-toit relevé ; face au terrain (+z)"""
+        n = int(L / .62)
+        for i in range(n):
+            a, b = -L / 2 + L * i / n, -L / 2 + L * (i + 1) / n; m = a + (b - a) * .62; s.quad((a, y1 + .05, z1), (m, y1 + .05, z1), (m, y0 + .05, z0), (a, y0 + .05, z0), METAL, c); s.quad((m, y1 + .05, z1), (b, y1 + .11, z1), (b, y0 + .11, z0), (m, y0 + .05, z0), METAL, hx(c) * .90)
+        s.quad((-L / 2, y0 - .02, z0), (L / 2, y0 - .02, z0), (L / 2, y1 - .02, z1), (-L / 2, y1 - .02, z1), METAL, hx(c) * .72, nu=int(L / 4), nv=3)
+        s.boite((0, y1 - .02, z1 + .05), (L + .3, .34, .10), PEINT, '#fbf3e0', b=.012, vert=0); s.boite((0, y1 - .16, z1 + .08), (L + .3, .07, .10), PEINT, '#1f3a6b', b=0, vert=0)
+        for q in (-1, 1): u = V(q * (L / 2 + .06), y0, z0); w = V(q * (L / 2 + .06), y1, z1); s.quad(*([u - [0, .16, 0], w - [0, .16, 0], w + [0, .16, 0], u + [0, .16, 0]][:: -q]), PEINT, '#fbf3e0')
+        for k in range(1, 5): t = k / 5; s.boite((0, y0 + (y1 - y0) * t - .09, z0 + (z1 - z0) * t), (L, .13, .08), METAL, c2, b=0, faces='yzZ')
+        for x in poteaux:
+            s.tour([(.13, 0), (.13, .12), (.085, .16), (.085, y0 - .1)], METAL, c2, 8, (x, 0, z0 + .25)); s.tour([(.10, 0), (.10, .10), (.065, .14), (.065, y1 - .1)], METAL, c2, 8, (x, 0, z1 - .75))
+            s.tube([(x, y0 - .12, z0), (x, y1 - .12, z1)], .06, METAL, c2, 6); s.tube([(x, y0 - .95, z0 + .25), (x, y0 + (y1 - y0) * .26 - .12, z0 + (z1 - z0) * .26)], .04, METAL, c2, 5); s.tube([(x, y1 - .9, z1 - .75), (x, y1 - .13, z1 - 1.9)], .035, METAL, c2, 5)
     def p_pine(s, a, o): x, y, z, k, l = dfl(a, [0, 0, 0, 1, .8]); s.pin2(x, y, z, 3.9 * k, .26 * l, k)
     def pin2(s, x, y, z, h, pen, ech):
         p = [(x + pen * h * t ** 1.6, y + h * t, z + .05 * h * np.sin(t * 4)) for t in np.linspace(0, 1, 6)]; s.tube(p, np.linspace(.20, .07, 6) * ech, BOIS, '#c98a62', 6); top = V(*p[-1])

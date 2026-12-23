@@ -74,7 +74,7 @@ def criee():
     g.enseigne(0, 6.95, -32.18, 0, 9., 6, ENSEIGNE, NO); [g.lueur(x, 6.0, -36.5, 4.) for x in (-24, -12, 0, 12, 24)]; deb('tribune')
     for s_, n in ((-1, 1), (1, 2)):
         def bout():
-            with g.a((s_ * 49.7, 0, 0), ry(-s_ * P2)): gradin(7, 52, .5, .66, 1.05, (-9, 9)); barriere(52, .35, (-9, 9), *((NO, '#ffc81f') if s_ < 0 else ('#3f86c0', '#fff6ea')))
+            with g.a((s_ * 49.7, 0, 0), ry(-s_ * P2)): gradin(7, 52, .5, .66, 1.05, (-9, 9)); barriere(52, .35, (-9, 9), *((NO, '#ffc81f') if s_ < 0 else ('#3f86c0', '#fff6ea'))); g.auvent(54, -8.3, .9, 7.5, 6.9, '#93a9c0', np.linspace(-26, 26, 7))
             g.joue(tout(['house', 'tree'], lambda p: abs(p[0] - s_ * 66) < 8 and abs(p[2]) < 38)); [g.lueur(s_ * 53, 7.5, z, 3.) for z in (-18, 0, 18)]
         groupe(n, I4, bout)
     deb('virages')
@@ -90,8 +90,10 @@ def criee():
             g.boite((x, .42, -.4), (3.2, .84, 1.3), CREPI, '#cfe3ec', b=.03); g.boite((x, .87, -.4), (3.36, .08, 1.46), GRANIT, '#eef2f4', b=.02); [g.caisse(x - 1 + k, .91, -.4, .1 * k, ('#2f8fc4', '#e8c79a', '#fbf7ea')[k], True, h=.24) for k in range(3)]; g.tube([(x, 3.5, .4), (x, 2.9, .4)], .012, METAL, NO, 4); g.tour([(.30, -.02), (.16, .12), (.05, .20), (0, .22)], METAL, '#e8412c', 12, (x, 2.72, .4)); g.tour([(0, -.07), (.09, .0), (.08, .06)], LAMPE, BL, 8, (x, 2.70, .4)); g.lueur(x, 2.4, .6, .9)
     for x in (-66, -48, -30, 30, 48, 66): g.reverbere(x, 0, 38.5, 0, NO, True, False)
     for x in (-38, -27, 27, 38): g.p_bench([x, 0, 40.5, np.pi, '#2f7fb0'], {}); g.buisson((x + 2.4, .35, 40.8), .55, 1 + int(x > 0), 18, 14); g.boite((x + 2.4, .2, 40.8), (1.2, .4, .8), BOIS, '#d8a070', b=.02)
-    for x in (-70, -60, 60, 70): g.p_tree([x, 0, 46, 1.9], {})
-    [g.p_tree([s_ * x, 0, z, k], {}) for s_ in (-1, 1) for x, z, k in ((41, -45, 1.8), (52, -44, 2.0))]; [g.herbes(a, -30.9, b, -30.9, .03, 24, .2) for a, b in ((-46, -20), (20, 46))]; g.herbes(-46, 30.95, 46, 30.95, .03, 70, .2); deb('abords')
+    for s_ in (-1, 1): # arbres du quai, haies fleuries, garde-corps face à la baie
+        [g.arbre(s_ * x, 0, z, k) for x, z, k in ((72, 45, 1.7), (63.5, 49, 1.35), (69, 37, 2.0), (41, -46.5, 1.75), (50.5, -45, 2.1), (60, -47, 1.8), (57.5, -37.5, 1.5))]
+        g.garde([(s_ * 24, 0, 53.2), (s_ * 75.2, 0, 53.2), (s_ * 75.2, 0, 33)], 1.12, '#f4f1e8', '#5b6f8c', 1.5); g.massif(s_ * 53, 34.6, s_ * 72, 34.6, 0, 80, .75); g.massif(s_ * 44.5, -41.5, s_ * 60, -41.5, 0, 80, .9, 10)
+    [g.herbes(a, -30.9, b, -30.9, .03, 24, .2) for a, b in ((-46, -20), (20, 46))]; g.herbes(-46, 30.95, 46, 30.95, .03, 70, .2); deb('abords')
     # le port en face
     g.loin = 1; loin = lambda p: p[2] < -90
     with g.a((0, 0, -113)): g.quai(-165, 165, -3.4, 1.02, [(-3.4, -2.1, '#8a9a6c'), (-2.1, 1.02, BL)], cour=False, nu=30)
@@ -101,7 +103,14 @@ def criee():
     g.joue(tout(['house', 'tree', 'rock'], loin)); g.loin = 0
     with g.a((-6, 15.5, -170)):
         g.boite((0, 5, -6), (9, 10, 18), GRANIT, BL, b=0); g.p_gable([0, 10, -6, 9.6, 5, 18.6, '#4f5f80'], {'wall': '#d8d0c0'}); g.boite((0, 9.5, 6), (5, 19, 5), GRANIT, BL, b=.05); g.tour([(3.6, 19), (.3, 31), (0, 32)], ARDOISE, '#8fa0c8', 4, a0=np.pi / 4, lisse=False); [g.boite((q * 1.0, 15, 8.52), (.9, 2.6, .06), UNI, '#2a3150', b=0) for q in (-1, 1)]; g.tour([(1.15, 0), (1.15, .1), (0, .1)], UNI, '#fffaf0', 20, (0, 0, 0)) if False else None
-    H1, H2 = '#dff0c8', '#cfe6cc'; g.colline(-20, 0, -200, [(74, 0), (62, 13), (44, 24), (20, 31), (0, 33)], 1.9, 48, 1., t=H1); g.colline(-160, -3, -186, [(80, 0), (55, 16), (20, 24), (0, 25)], 1.3, 34, 2.3, t=H2); g.colline(96, -3, -214, [(76, 0), (48, 15), (18, 22), (0, 23)], 1.4, 34, 3.1, t=H2)
+    H1, H2 = '#b9cf95', '#a9c49c'; g.loin = 1
+    for x, y, z, P, sx, n, sd, t, nb, ta, to, i0 in ((-20, 0, -200, [(74, 0), (62, 13), (44, 24), (20, 31), (0, 33)], 1.9, 48, 1., H1, 560, 4.4, 9, 2.6), (-160, -3, -186, [(80, 0), (55, 16), (20, 24), (0, 25)], 1.3, 34, 2.3, H2, 300, 4.8, 8, .3), (96, -3, -214, [(76, 0), (48, 15), (18, 22), (0, 23)], 1.4, 34, 3.1, H2, 260, 4.8, 7, 1.)
+        # la baie, au large du terrain : caps boisés de part et d'autre, villages au ras de l'eau
+        , (235, -4, 205, [(120, 0), (96, 15), (62, 33), (26, 46), (0, 50)], 1.35, 40, 4.2, H2, 560, 6.2, 24, .5), (330, -4, 70, [(130, 0), (100, 20), (60, 42), (24, 56), (0, 60)], 1.2, 38, 5.1, H1, 420, 7.0, 12, .5), (118, -4, 330, [(105, 0), (80, 11), (46, 22), (0, 30)], 1.6, 36, 6.4, H2, 360, 6.6, 16, .5), (-250, -4, 190, [(125, 0), (96, 16), (58, 34), (24, 44), (0, 47)], 1.3, 40, 7.7, H2, 520, 6.2, 18, .5), (-345, -4, 40, [(120, 0), (92, 20), (54, 38), (0, 52)], 1.2, 36, 8.3, H1, 340, 7.0, 8, .5)):
+        g.colline(x, y, z, P, sx, n, sd, t=t); g.boise(x, y, z, P, sx, sd, nb, ta, .16, (0, 0), to, i0)
+    for x, z, k, a, c in ((92, 128, 1.5, .5, '#e8412c'), (128, 84, 1.1, -.4, '#1f3a6b'), (-70, 140, 1.3, 2.6, '#ffc81f'), (150, 150, 1.2, 1.1, '#fffaf0'), (-120, 100, 1.2, .3, '#e8412c')): g.voile_au_large(x, -2.5, z, k, a, c)
+    with g.a((128, -2.6, 110), ry(-.7)): g.boite((0, .5, 0), (46, 2.2, 3), GRANIT, BL, b=0) # le môle
+    g.loin = 0
     marin(132, 0, -103, .95); deb('ville')
     for i, G in enumerate([G for G in GE if G['mobile']]): o = G['items'][0]; groupe(3 + i, G['m'], lambda: [setattr(g, 'loin', 0), [g.joue([q]) for G_ in ((0,),) for q in [o]]] if False else g_bateau(G['m'], o))
     deb('bateaux')
@@ -245,5 +254,5 @@ def grand():
     g.colline(-60, -2, -220, [(90, 0), (74, 16), (46, 30), (18, 37), (0, 39)], 2.0, 46, 1., t='#dff0c8'); g.colline(170, -2, 190, [(90, 0), (66, 16), (30, 26), (0, 28)], 1.5, 34, 2., t='#cfe6cc'); g.colline(-190, -2, 160, [(80, 0), (60, 13), (26, 22), (0, 24)], 1.4, 34, 3., t='#cfe6cc'); deb('ville')
 {'criee': criee, 'greve': greve}.get(K, grand)()
 F_ = g.fusion(); print('sommets', len(F_['v']), 'triangles', len(F_['t']), 'touffes', len(g.F), bilan(g, F_))
-S_ = {'criee': [(38, 52), (-64, 15)], 'digues': [(38, 52), (-64, 15)], 'legende': [(24, 44)], 'greve': [(-52, 26), (38, 52), (-64, 15)]}[K] # soleils des ambiances jouées ici : jour, soir, tempête, matin
+S_ = {'criee': [(38, 52), (-64, 15), (4, 27)], 'digues': [(38, 52), (-64, 15)], 'legende': [(24, 44)], 'greve': [(-52, 26), (38, 52), (-64, 15)]}[K] # soleils des ambiances jouées ici : jour, soir, tempête, matin
 np.savez(sys.argv[2], **F_, F=np.array(g.F) if g.F else np.zeros((0, 9)), LP=np.array(g.LP), GR=np.array(GR, float), foyers=np.array([[-58, 58, -43, 43, 1.], [-47, 47, -31, 31, .9]]), eau=-2.6 if K == 'criee' else -.25 if K == 'greve' else -40., ech=190., soleils=np.array([[np.sin(a) * np.cos(e), np.sin(e), np.cos(a) * np.cos(e)] for a, e in np.radians(S_)]))
