@@ -16,12 +16,12 @@ export class PortScene {
   }
   objets() { for (const o of this.objs) o.m.removeFromParent(); this.objs = []; const J = this.jeu, add = (id, q, k, c, txt) => { const m = eclat(k, c); m.position.set(q.p[0], this.W.ground(q.p[0], q.p[1], 9) ?? 0, q.p[1]); this.pl.add(m); const h = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), halo()); h.position.y = .3; m.add(h); this.objs.push({ id, m, h, q, k, txt }); }; for (const id in OBJETS) if (J.objetVisible(id)) add(id, OBJETS[id], OBJETS[id].g || (id === 'ballon' ? 'ballon' : 'pot'), OBJETS[id].c); for (const id in BOUTEILLES) if (J.bouteilleVisible(id)) add(id, BOUTEILLES[id], 'bouteille'); }
   acteur(id) { return id === 'malo' ? this.h : this.gens.get(id) || this.figurants.find(c => c.id === id); }
-  figure(id, x, z, ry, kit) { let c = this.acteur(id); if (!c) { c = this.perso(id, kit || this.jeu.tenue(id)); this.figurants.push(c); } c.root.visible = true; c.root.position.set(x, this.W.ground(x, z, 9) ?? 0, z); c.root.rotation.y = ry; c.va = null; c.ry0 = ry; c.lastOk = 0; return c; }
+  figure(id, x, z, ry, kit) { let c = this.acteur(id); if (!c) { c = this.perso(id, kit || this.jeu.tenue(id)); this.figurants.push(c); } c.root.visible = true; c.root.position.set(x, this.W.ground(x, z, 9) ?? 0, z); c.root.rotation.y = ry; c.va = null; c.ry0 = ry; c.rot = null; c.lastOk = 0; return c; }
   congedie() { for (const c of this.figurants) c.dispose(); this.figurants = []; }
   mur(x, y, z) { if (this.W.inside(x, y, z)) return true; const g = this.W.ground(x, z, y); return g != null && g > y - .15; }
   // ---------- langage des scènes écrites (story/ch1.js)
   pose([x, z, ry = this.h.root.rotation.y]) { const H = this.h.root; H.position.set(x, this.W.ground(x, z, 9) ?? 0, z); this.h.dy = H.position.y; H.rotation.y = this.hy = this.yaw = ry; this.h.speed = 0; this.h.lastOk = 0; this.coupe = true; this._suivre(1, true); }
-  place(...L) { for (const id of L) { const c = this.gens.get(id), q = GENS[id]; if (c && q) { c.root.position.set(q.p[0], this.W.ground(q.p[0], q.p[1], 9) ?? 0, q.p[1]); c.root.rotation.y = q.ry; } } }
+  place(...L) { for (const id of L) { const c = this.gens.get(id), q = GENS[id]; if (c && q) { c.root.position.set(q.p[0], this.W.ground(q.p[0], q.p[1], 9) ?? 0, q.p[1]); c.root.rotation.y = q.ry; c.rot = null; } } }
   plan(p, l, f, v) { return async D => { D.plan(p, l, f, v); await D.attend((v?.t || 3) - .9); }; }
   async titre(a, b) { this.jeu.e.titre(a, b); await this.pause(2.4); }
   // fait venir près de Malo les personnes qui parlent et ne sont pas là

@@ -9,7 +9,7 @@ void forme(inout vec3 p){ float m=aMat.x; if(m<.5){ float k=smoothstep(1.386,1.3
   if(m>8.5&&m<12.5||m>13.5) return; float ax=abs(p.x), sg=p.x<0.?-1.:1., t=(ax-.116)*.7431-(p.y-1.212)*.6691, br=smoothstep(.125,.165,ax)*step(.90,p.y);
   // la corpulence grossit chaque membre autour de son axe : plis et motifs restent intacts
   if(br>0.&&(m<2.5||m>4.5&&m<6.5)){ vec3 c=vec3(sg*(.116+t*.7431),1.212-t*.6691,-.008), d=p-c; float k=1.+uGras*8.*smoothstep(.375,.24,t)*br+(m<1.5?uPoi*.10*smoothstep(.306,.312,t)*smoothstep(.344,.338,t):0.); p=c+d*k; }
-  if(br<1.&&p.y>.62&&(m>1.5&&m<4.5)){ float k=(1.-br)*(smoothstep(1.27,1.12,p.y)+(m<3.5&&m>2.5?.16:0.)); p.x*=1.+(uGras*4.2+(uLarge-1.)*.62*smoothstep(.74,1.10,p.y))*k; p.z*=1.+uGras*7.5*k; if(m>3.5&&p.y>.79) p.xz*=mix(1.,.93,smoothstep(.79,.82,p.y)); }
+  if(br<1.&&p.y>.62&&(m>1.5&&m<4.5)){ float k=(1.-br)*(smoothstep(1.27,1.12,p.y)+(m<3.5&&m>2.5?.16:0.)); p.x*=1.+(uGras*4.2+(uLarge-1.)*.62*smoothstep(.74,1.10,p.y))*k; p.z*=1.+uGras*7.5*k; if(m>3.5) p.xz*=mix(vec2(1.),vec2(.84,.90),smoothstep(.71,.81,p.y)); }
   if(m<1.5&&m>.5&&ax<.25&&p.y>.53&&p.y<.75){ float k=1.-.17*smoothstep(.54,.60,p.y); vec2 c=vec2(sg*.080,.004); p.xz=c+(p.xz-c)*k; }
   if(p.y<.9&&(m>3.5&&m<4.5||m>6.5&&m<7.5||m<1.5&&ax<.25)){ float k=1.+uGras*5.*smoothstep(.05,.16,p.y)*(m>3.5&&m<4.5?smoothstep(.70,.55,p.y):1.); vec2 c=vec2(sg*.083,-.006); p.xz=c+(p.xz-c)*k; }
   if(m>1.5&&m<2.5){ float q=smoothstep(.96,.78,p.y)*smoothstep(.17,.12,ax); p.xz+=uHem.xy*q; p.y+=uHem.z*q; } }`;
