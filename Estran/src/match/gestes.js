@@ -4,7 +4,7 @@ const PI = Math.PI, BALL = .115, mix = (a, b, t) => a + (b - a) * t; const kp = 
 const spark = (c, t, p, col = '#fff3c0', n = 16) => c.burst(t, n, () => ({ p, v: [rand(-6, 6), rand(-1, 6), rand(-6, 6)], k: 1, s: .07, s2: .02, st: .05, l: rand(.18, .4), c: col, hdr: 1.3, d: 3 })).burst(t, 3, () => ({ p: [p[0] + rand(-.2, .2), p[1] + rand(-.2, .2), p[2]], k: 7, s: rand(.7, 1.2), s2: .1, l: .22, c: '#ffffff', hdr: 1.4, r: rand(6.28), rv: 6 }));
 const FETES = { malo: 2, zelie: 4, youna: 3, titouan: 6, idris: 1, ines: 5, nour: 0, riton: 6, bleuenn: 3, ysee: 0, lubin: 5 }; export const fete = d => d.fete ?? FETES[d.id] ?? ([...d.nom].reduce((s, x) => s * 7 + x.charCodeAt(0) | 0, 3) & 0xffff) % 7;
 // foncer : le buste plonge, la tête se rentre et le regard reste sur l'action ; on crie, puis le sourire vient
-const fonce = (c, P, t0, t1) => { const v = new THREE.Vector3(); c.during(t0, t1, u => { const r = P.root.rotation.y; P.look = c.root.localToWorld(v.set(P.root.position.x + Math.sin(r) * 5, .70, P.root.position.z + Math.cos(r) * 5)); const k = E.io(clamp(u * 6)); P.free = Q => { mulBone(Q, 0, 5 * k, 0, 0); mulBone(Q, 2, 6 * k, 0, 0); mulBone(Q, 3, 5 * k, 0, 0); mulBone(Q, 4, -4 * k, 0, 0); }; }); };
+const fonce = (c, P, t0, t1) => { const v = new THREE.Vector3(); c.during(t0, t1, u => { const r = P.root.rotation.y; P.look = c.root.localToWorld(v.set(P.root.position.x + Math.sin(r) * 5, .70, P.root.position.z + Math.cos(r) * 5)); const k = E.io(clamp(u * 6)); P.free = Q => { mulBone(Q, 0, 8 * k, 0, 0); mulBone(Q, 1, 4 * k, 0, 0); mulBone(Q, 2, 9 * k, 0, 0); mulBone(Q, 3, 8 * k, 0, 0); mulBone(Q, 4, -15 * k, 0, 0); }; }); };
 export const Gestes = {
   // duel : l'attaquant part de l'origine vers +z ; l'adversaire l'attend à 2,4 m
   duel(c) {
