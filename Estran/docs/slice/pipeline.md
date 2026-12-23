@@ -9,6 +9,7 @@ Tout est produit par script : rien n'est acheté ni téléchargé tout fait. Pyt
 | Matières du port | `python textures.py` | `port_tex.webp` |
 | Port | `python port.py port.npz` puis `python cuisson.py port.npz 1024 10` | `port.json`, `port_lum.webp` |
 | Feuillage, ciel, rochers | `feuilles.py`, `ciel.py`, `objets.py` | `veg.webp`, `ciel.webp`, `blocs.json` |
+| Versions légères | `node tools/slice/allege.mjs` (depuis `Estran/`), **après** chaque héros, habitant ou port refait | ajoute `idx1` / `idr` aux mêmes fichiers |
 
 Modules : `tete.py` (visage), `corps.py` (corps et vêtements), `cheveux.py`, `geo.py` (briques du décor), `lib.py` (surfaces implicites, export).
 
@@ -30,4 +31,4 @@ Modules : `tete.py` (visage), `corps.py` (corps et vêtements), `cheveux.py`, `g
 - `node test/tranche_perf.mjs` : calcul, appels de dessin et triangles de chaque moment.
 - `node test/tranche.mjs dossier "de=tech&auto=1" "2,5,9"` : images à des instants précis.
 - `node test/tranche_video.mjs dossier titre rencontre` : vidéo image par image.
-- `tranche.html?ips` : compteur d'images par seconde sur le téléphone.
+- Trois appuis sur le titre « Estran » (ou `tranche.html?ips`) : compteur d’images par seconde, moyenne et pire image, sur le téléphone.

@@ -179,4 +179,7 @@ Conception : `docs/superpowers/specs/2026-12-22-estran-design.md`.
 - Histoire : `src/story/` (`ch1.js` étapes, `scripts.js` tutoriel et éveil, `ecole.js` apprentissages) ; cinématiques `src/cine/` ;
   match `src/match/` (`rules.js` chiffres, `sim.js` calcul, `view.js` image) ; équipes et force `src/data/teams.js` (`f`, `fa`).
 - Son : composé par script dans `tools/son/`, sorties dans `assets/son/`, table `src/data/sons.js` générée.
+- Tranche « La Lame de Fond » (nouveau rendu, à valider avant de l'étendre) : code `src/slice/`, bouton de l'écran titre `src/acces.js`, fichiers `tranche.*` séparés de
+  `jeu.js`, aucune écriture dans la sauvegarde. Docs : `docs/slice/` (bible artistique, fabrication, rapport). Avant chaque mise à jour du lien :
+  `node test/tranche_doigt.mjs dossier 0` puis `… 2` ; mesures : `node test/tranche_perf.mjs`. Trois appuis sur le titre « Estran » = compteur d'images.
 - Tout est original (noms, visages, techniques) ; aucun joueur ne sait de technique au début, l'histoire les apprend.
