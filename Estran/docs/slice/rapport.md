@@ -1,6 +1,6 @@
 # Tranche verticale « La Lame de Fond » — rapport
 
-23 décembre 2026. Branche `claude/keen-wright-3d33il`. Point de retour avant travaux : étiquette locale `avant-slice-aaa`.
+23 décembre 2026. Branche `claude/keen-wright-3d33il`. Point de retour avant travaux : commit `5ac340b`.
 
 ## Ce qui a été fait
 
@@ -8,7 +8,7 @@ La tranche se joue seule, depuis l'écran titre du jeu (bouton « La Lame de Fon
 
 1. **Ouverture** : le port vu du large, la caméra descend jusqu'à Malo.
 2. **Exploration** : 40 m de quai, ballon au pied, trois habitants à qui parler (Nolwenn, Gildas, Perig).
-3. **Dialogue** avec Ysée : six répliques, champ et contrechamp.
+3. **Dialogue** avec Ysée : champ et contrechamp, visages animés.
 4. **Face-à-face** : lire les appuis d'Ysée et choisir gauche, petit pont ou droite. Une erreur se rejoue.
 5. **Brise-Lames** : la technique d'Ysée arrête le tir.
 6. **Lame de Fond** : la technique de Malo, en huit temps.
