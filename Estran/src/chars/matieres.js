@@ -3,9 +3,9 @@ import { SHADOW_GLSL, FOG_GLSL } from '../gfx/core.js'; import { FIGURE_GLSL } f
 const VSC = /* glsl */`
 #include <common>
 #include <skinning_pars_vertex>
-attribute vec3 aOut; attribute vec4 aMat; attribute vec4 aEx; uniform float uMach,uMent,uGras,uLarge,uPoi; uniform vec4 uHem;
+attribute vec3 aOut; attribute vec4 aMat; attribute vec4 aEx; uniform float uMach,uMent,uGras,uLarge,uPoi; uniform vec4 uHem,uTen;
 // mâchoire, carrure, ourlet du maillot
-float ourlet(float z, float w){ float m=aMat.x; if(m<1.5||m>2.5&&m<24.5||m>26.5||abs(position.x)>.20) return z; float d=.024*smoothstep(1.02,.90,position.y); float v=w-d; return (projectionMatrix[2][2]*-v+projectionMatrix[3][2])/v*w; }
+float ourlet(float z, float w){ float m=aMat.x; if(uTen.x>.5||m<1.5||m>2.5||abs(position.x)>.20||position.y>1.02) return z; float d=.024*smoothstep(1.02,.90,position.y); float v=w-d; return (projectionMatrix[2][2]*-v+projectionMatrix[3][2])/v*w; }
 void forme(inout vec3 p){ float m=aMat.x, pan=0.; if(m>24.5&&m<30.5){ if(m>29.5) m=7.; else if(p.y<.03) return; else { pan=1.; m=2.; } } if(m<.5||m>16.5&&m<17.5){ float k=smoothstep(uMent+.009,uMent-.025,p.y)*smoothstep(-.02,.05,p.z); p.y-=uMach*k*.0115; p.z-=uMach*k*.003; return; }
   if(m>8.5&&m<12.5||m>13.5) return; float ax=abs(p.x), sg=p.x<0.?-1.:1., t=(ax-.116)*.7431-(p.y-1.212)*.6691, br=smoothstep(.125,.165,ax)*step(.90,p.y);
   // la corpulence grossit chaque membre autour de son axe : plis et motifs restent intacts
@@ -65,7 +65,7 @@ export const FS = /* glsl */`
 varying vec3 vR,vRN,vN,vW,vG; varying vec2 vM; varying vec4 vE; uniform vec3 uMecheH; uniform float uHit,uGlowK,uPasse,uVif,uEye; uniform vec3 uGlowC; uniform vec4 uKey;
 ${COMMUN}${TEINTES}${FIGURE_GLSL}
 void main(){
-  float m=vM.x, ao=vM.y; vec3 V=normalize(cameraPosition-vW), N=normalize(vN), G=normalize(vG); if(!gl_FrontFacing){ N=-N; G=-G; } bool face=m<.5, peau=m<1.5&&!(m>.5&&poignet(vR)), chev=m>8.5&&m<11.5, poil=m>16.5&&m<17.5||m>11.5&&m<12.5; if(uTen2.w>.5&&m>1.5&&m<3.5&&vR.z>0.) ao*=mix(.62,1.,smoothstep(.052,.022,abs(vR.x))); vec3 a=base(vR,vRN,m,vE); vec3 L=uKey.w>.5?normalize(uKey.xyz):uSun;
+  float m=vM.x, ao=vM.y; vec3 V=normalize(cameraPosition-vW), N=normalize(vN), G=normalize(vG); if(!gl_FrontFacing){ N=-N; G=-G; } bool face=m<.5, peau=m<1.5&&!(m>.5&&poignet(vR)), chev=m>8.5&&m<11.5, poil=m>16.5&&m<17.5||m>11.5&&m<12.5; if(m>11.5&&m<12.5) ao=max(ao,.80); if(uTen2.w>.5&&m>1.5&&m<3.5&&vR.z>0.) ao*=mix(.62,1.,smoothstep(.052,.022,abs(vR.x))); vec3 a=base(vR,vRN,m,vE); vec3 L=uKey.w>.5?normalize(uKey.xyz):uSun;
   float yeux=0., lum=0., peint=0., aa=0.;
   if(m>15.5&&m<16.5&&uTen2.z<.5){ float k=vR.x*.8+vR.y-1.44, f=fract(k*16.); if(f>.16&&!(f>.24&&f<.30)) discard; a=vec3(1.); gl_FragColor=vec4(applyFog(a,vW,cameraPosition,uSun),1.); return; }
   if(face){ vec2 p=vec2(vR.x*1000.,(vR.y-1.336)*1000.); aa=max(length(vec2(length(dFdx(p)),length(dFdy(p))))*.55,.12); if(vRN.z>.02&&vR.z>.015){ marques(p,a,aa); vec4 f=visage(p,a,aa,yeux,lum); a=f.rgb; peint=f.a; }

@@ -1,5 +1,6 @@
 // La signature de chacun : le geste qu'il fait à la caméra quand il a marqué. Poses clés écrites à la main, une expression propre au bout.
 import { keys } from '../cine/poses.js';
+import * as THREE from 'three';
 const D = { hips: [.022, .866, 0], rot: [0, -4, 2.5], spine: [0, 2, -3], chest: [-4, 2, -2], head: [2, 0, 2], fL: [.10, .085, -.01], fR: [-.13, .085, .045], hL: [.245, .80, .03], hR: [-.255, .815, .07], eL: [.7, -.2, -.9], eR: [-.7, -.2, -.9], gL: .35, gR: .3 }, p = o => ({ ...D, ...o });
 const S = {
   ciel: { v: 'sourire', e: 'joie', p: [p({ hR: [-.16, 1.05, .20], eR: [-1, -.7, .1], gR: .5, head: [8, 0, 0] }), p({ hips: [.03, .872, 0], chest: [-12, 6, -5], head: [-10, -8, 4], hR: [-.150, 1.80, .10], eR: [-1, .1, -.2], gR: .25, hL: [.045, 1.115, .150], eL: [.8, -1, -.1], gL: .25 })] },
@@ -21,4 +22,10 @@ export const signature = d => S[QUI[d.id]] || S[NOMS[[...(d.id || d.nom)].reduce
 export function signe(c, A, t, fin = .14) {
   const s = signature(A.def), [a, b] = s.p, b2 = { ...b, hips: [b.hips?.[0] ?? 0, (b.hips?.[1] ?? .866) - .006, b.hips?.[2] ?? 0], chest: [b.chest[0] + 1.6, b.chest[1], b.chest[2]], head: [b.head[0] - 1.5, b.head[1] * 1.15, b.head[2] * 1.25] }; const k = keys([0, a, 'out'], [.16, a], [.46, b, 'back'], [1.0, b2, 'io'], [1.6, b, 'io'], [2.4, b2, 'io']);
   c.at(t, () => { A.speed = 0; A.play(k, { fin, hold: 1 }); A.face(s.v); }); c.face(t + .42, A, s.e);
+}
+/** Caméra tenue sur le visage : suit la tête avec un léger retard, comme à l'épaule. */
+export function visage(c, A, t0, t1, o = {}) { const P = new THREE.Vector3(), n = new THREE.Vector3(), s = o.s || 1; let neuf = 1; const tete = () => { A.bones[4].getWorldPosition(n); if (neuf) { P.copy(n); neuf = 0; } else P.lerp(n, o.l || .16); return P; }, q = (x, y, z) => () => new THREE.Vector3(x * s, y, z).applyQuaternion(c.root.quaternion).add(tete()); c.shot(t0, t1, { sur: A, p: q(.50, .00, 1.85), p2: q(.16, .05, 1.48), l: q(0, o.y ?? -.02, 0), fov: 34, k: 1.12, kmax: 1.25, roll: 4 * s, ease: 'out' }); c.at(t0 + .12, () => { A.clic = 1; }); }
+/** Chute d'une technique : le geste du personnage en plan moyen (si ses mains sont libres), puis son visage en gros plan jusqu'à la fin. */
+export function chute(c, A, t, fin, o = {}) {
+  for (const s of c.run.shots) if (s.t0 < t && s.t1 > t) s.t1 = t; visage(c, A, t, fin, { y: -.08, ...o }); if (o.geste != null) signe(c, A, t - o.geste, .18); else c.face(t + .16, A, signature(A.def).e);
 }
