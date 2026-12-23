@@ -65,7 +65,7 @@ def ouvert(nom, bas, R=R_, o=.010, L=None, cotes=False, col='droit', w=((.76, .0
     def cut(p):
         c = [bas - p[:, 1] - .006 * np.cos(p[:, 0] * 14), cou_(p, 1.10)]
         if not ferme: c.append(np.where(p[:, 2] > 0, cw(np.clip(p[:, 1], bas - .02, 1.30)) - np.abs(p[:, 0]), -1))
-        c.append(np.where(np.abs(p[:, 0]) > .2, K.armT(p) - .407, -1) if not sans else np.where(p[:, 1] > .98, K.armT(p) + .002, -1)); return coque(fo(p), *c)
+        c.append(np.where(np.abs(p[:, 0]) > .2, K.armT(p) - .407, -1) if not sans else np.minimum(K.armT(p) + .004, .086 - np.linalg.norm(K.sym(p) - K.SH - K.armT(p)[:, None] * K.U, axis=1))); return coque(fo(p), *c)
     cot = lambda v: np.maximum(bas + .031 - v[:, 1], np.where(np.abs(v[:, 0]) > .2, K.armT(v) - .380, -1)); M_ = [(26, cot), (mat, lambda v: -cot(v))] if cotes else [(mat, None)]
     if not cotes and not sans: pa = lambda v: np.where(np.abs(v[:, 0]) > .2, K.armT(v) - .372, -1); M_ = [(26, pa), (mat, lambda v: -pa(v))]
     piece(nom, lambda p: cut(p)[0], (LO[0], bas - .03, LO[2]), HI, .0052, tris, M_, fo, lambda p: cut(p)[1], W=lambda v: bas_(v, X.poids(v))); faits.append(nom); A = np.linspace(-np.pi, np.pi, 73); Y = bord(fo, A, 1.10)[:, 1]
@@ -79,7 +79,7 @@ def ouvert(nom, bas, R=R_, o=.010, L=None, cotes=False, col='droit', w=((.76, .0
 if veut('blouson'): ouvert('blouson', .772, cotes=True, poches=(.082, .855, .003, .036))
 if veut('manteau'): ouvert('manteau', .520, L=[(.50, .062), (.62, .046), (.70, .034), (.80, .016)], w=((.50, .075), (.76, .046), (1.0, .036), (1.2, .044)), col='montant', poches=(.098, .790, .030, .012), tris=7000, bout=[(s * (.036 + .013), y) for s in (1, -1) for y in (1.10, 1.02, .94)])
 if veut('blazer'): ouvert('blazer', .715, L=[(.68, .024), (.80, .016)], w=((.70, .040), (.80, .016), (.92, .010), (1.05, .026), (1.2, .050)), col='rabat', poches=(.080, .815, .034, .010), bout=[(-.022, .945), (-.022, .875)])
-if veut('gilet'): ouvert('gilet', .765, o=.013, sans=True, matelas=True, col='montant', w=((.76, .012), (1.0, .014), (1.2, .030)), tris=5600)
+if veut('gilet'): ouvert('gilet', .765, o=.026, sans=True, matelas=True, col='montant', w=((.76, .012), (1.0, .014), (1.2, .030)), tris=5600)
 if veut('cire'): ouvert('cire', .560, o=.013, L=[(.54, .066), (.64, .050), (.72, .036), (.80, .020)], R=[.056, .056, .052, .050, .046], col='capuche', mat=29, ferme=True, poches=(.092, .800, .036, .034), tris=6400, bout=[(0, y) for y in (1.14, 1.04, .94, .84, .74)])
 # ---------- tablier et salopette : panneaux posés sur le buste
 hull = lambda p, o: smin(buste(p, o, [(.44, .092), (.56, .080), (.64, .062), (.71, .042), (.80, .014)], .5), 9. + p[:, 0] * 0, .001)
