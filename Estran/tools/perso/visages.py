@@ -3,8 +3,12 @@ python tools/perso/visages.py sortie.npz nom nom …      les mesures viennent d
 Le crâne ne change pas (les coiffures s'y posent) ; seul le visage, sous les tempes, est propre à chacun. Unités des mesures : millimètres."""
 import sys, os, json; R = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(R, '..', 'slice')); from lib import *; import bpy, tete as T, heros as X
 Y0 = T.Y0; KC = dict(g=.15, f=.19); ls = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1)); YS = [0, 5, 12, 24, 40, 58, 78, 98, 122, 150, 178, 204, 228, 246, 257, 262]
+# l'ovale : menton dessiné et avancé, mâchoire qui file droit vers l'oreille, front moins bombé, nuque qui rejoint le cou
+BASE = dict(
+    g=dict(w=[8, 19.5, 29.5, 44, 59.5, 72.5, 82.5, 88.5, 92.5, 95.5, 96, 91.5, 76, 54, 28, 6], f=[73, 82, 85.5, 85, 84.5, 86, 87.5, 89.5, 93.5, 96.5, 96, 90, 74, 52, 26, 4], b=[-50, -38, -16, 12, 44, 70, 92, 107, 118, 125, 123, 113, 92, 64, 32, 6], c=[60, 48, 33, 13, 0, -8, -12, -13, -13, -13, -13, -13, -13, -13, -13, -13]),
+    f=dict(w=[6.5, 17, 26, 40, 56, 70, 80.5, 87, 91, 93.5, 94, 89.5, 74, 52, 27, 6], f=[73, 81, 84, 83.5, 83, 84.5, 86, 88.5, 93, 96.5, 96, 90, 74, 52, 26, 4], b=[-52, -40, -18, 10, 42, 68, 90, 105, 116, 123, 121, 111, 90, 62, 31, 6], c=[62, 50, 35, 14, 0, -8, -12, -13, -13, -13, -13, -13, -13, -13, -13, -13]))
 def prof(c):
-    b = T.P['ysee' if c.get('g') == 'f' else 'malo']; q = {k: np.array(b[k], float) for k in 'wfbc'}; g = lambda k, d=0: c.get(k, d)
+    b = BASE['f' if c.get('g') == 'f' else 'g']; q = {k: np.array(b[k], float) for k in 'wfbc'}; g = lambda k, d=0: c.get(k, d)
     def aj(t, k, v): t[:len(v)] += k * np.array(v)
     aj(q['w'], g('mb'), [.5, .9, 1, .7, .25]); aj(q['w'], g('ma'), [0, .1, .35, .8, 1, .7, .25]); aj(q['w'], g('jo'), [0, 0, 0, .25, .7, 1, .75, .25]); aj(q['w'], g('po'), [0, 0, 0, 0, 0, .3, 1, .9, .3]); aj(q['w'], g('cr'), [0, 1, 4, 7, 5, 2])
     aj(q['f'], g('mv'), [1, 1, .9, .5, .1]); aj(q['f'], g('pr'), [0, 0, .1, .5, 1, .4]); q['w'] = np.maximum(q['w'], 2); return q
@@ -15,12 +19,13 @@ def tete(c, oreilles=True):
     def f(p):
         x, ya, z = p[:, 0], p[:, 1] - Y0, p[:, 2]; yy = np.where(ya < .1, .1 * (ya + lg) / (.1 + lg), ya)  # visage allongé ou raccourci : le menton bouge, les yeux non
         yc = np.clip(yy, 0, .262); w, cc = np.maximum(W(yc), .002), C(yc); fr, bk = F(yc) - cc, Bk(yc) + cc; dz = z - cc; D = np.where(dz > 0, np.maximum(fr, .003), np.maximum(bk, .003))
-        n = np.where(dz > 0, 2.12 + (.42 + .35 * g('cr')) * np.exp(-((yc - .045) / .035) ** 2), 2.25); r = ((np.abs(x) / w) ** n + (np.abs(dz) / D) ** n) ** (1 / n); rad = np.minimum(w, D); L = np.sqrt(x * x + dz * dz); d = np.where(r > 1e-4, L * (1 - 1 / np.maximum(r, 1e-4)), -rad); d = np.minimum(d, .06)
+        n = np.where(dz > 0, 2.10 + (-.20 + .62 * g('cr')) * np.exp(-((yc - .032) / .032) ** 2), 2.25); r = ((np.abs(x) / w) ** n + (np.abs(dz) / D) ** n) ** (1 / n); rad = np.minimum(w, D); L = np.sqrt(x * x + dz * dz); d = np.where(r > 1e-4, L * (1 - 1 / np.maximum(r, 1e-4)), -rad); d = np.minimum(d, .06)
         d = np.where(yy < 0, np.sqrt(np.maximum(d, 0) ** 2 + yy ** 2), np.where(yy > .262, np.sqrt(np.maximum(d, 0) ** 2 + (yy - .262) ** 2), d))
         ax, av = np.abs(x), (z > .02) * np.clip((z - .02) / .03, 0, 1); mm = .001
         d = d + av * (.0052 * g('orb', 1) * gauss(ax, ya, ex, ey + .004, .026, .0165) - .0020 * gauss(ax, ya, .047, .064, .024, .020) - .0016 * gauss(ax, ya, .030, ey + .035, .036, .010) + .0016 * gauss(ax, ya, .013, ey - .004, .009, .016))
         d = d - av * mm * (g('arc') * gauss(ax, ya, .027, ey + .024, .026, .0085) + g('pom') * gauss(ax, ya, .060, .076, .016, .012) - g('cx') * gauss(ax, ya, .057, .045, .015, .017))
         lv = g('lev', 1); d = d - av * (lv * .0009 * gauss(x, ya, 0, by + .0050, .017, .0026) - .0010 * gauss(x, ya, 0, by, .013, .0036) + lv * .0011 * gauss(x, ya, 0, by - .0060, .015, .0038)) - av * (-.0011 * gauss(x, ya, 0, by + .012, .012, .004) - .0014 * gauss(x, ya, 0, by - .015, .016, .0048)) + av * mm * g('fo') * gauss(x, ya, 0, -lg + .010, .0024, .006)
+        d = d - av * (.0024 * gauss(x, ya, 0, -lg + .011, .013, .008) - .0016 * gauss(x, ya, 0, by - .016, .017, .0055))  # le menton pointe, un creux sous la lèvre
         # nez : arête (bosse ou creux, déviation), bout, ailes
         h, sa, ra, la, ha, bo, hh, ep, dv = n_; h, hh = h / 1000, hh / 1000; zt = .0925 + sa * mm - ra * mm + .0044; a0 = V(0, Y0 + hh, .0835 + (.0015 if g('arc') > 2 else 0)); a3 = V(dv * .3 * mm, Y0 + h + .0010, zt); a1 = a0 * .62 + a3 * .38 + V(dv * mm, 0, (.0012 + bo * mm)); a2 = a0 * .28 + a3 * .72 + V(dv * .8 * mm, 0, (.0004 + bo * .55 * mm)); e_ = ep * mm
         nz = polycap(p, [a0, a1, a2, a3], [e_, e_ * 1.12, e_ * 1.25, ra * mm * .86]); nz = smin(nz, ellipsoid(p, a3 + V(0, -.0004, .0004), V(ra, ra * .92, ra) * mm), .003); e = p.copy(); e[:, 0] = np.abs(e[:, 0] - a3[0]); nz = smin(nz, ellipsoid(e, V(la * .52 * mm, Y0 + h - .0030, zt - .0085), V(la * .50, ha, 7.6) * mm), .0045); d = smin(d, nz, .0090)

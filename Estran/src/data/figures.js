@@ -87,6 +87,9 @@ export const FIG = {
   a3: { t: { lg: 14, mb: -2, ma: -4, jo: -6, po: -1, mv: 3, cx: 2.6, pom: 1.6, n: [60, 7, 4.4, 8, 4.8, 5, 112, 3.2, 0], o: [1.2, 16, 0] }, o: { x: 39, y: 98, l: 19, h: 13, b: 11, i: -1.5, e: -1, k: .56, rx: 9.6, ry: 11.5, m: 1, cil: 1, aile: .5, pu: .36, cerne: 1, lourd: 1.6 }, s: { t: 0, e: 3.4, l: 20, a: 3.6, y: 2, p: 3 }, n: { t: 3, f: 1 }, b: { y: 30, l: .9 }, j: { r: .2 }, r: { so: -.1 }, ex: .8 },
 };
 
+// ---------- l'âge du rôle : des adolescents, pas des enfants. Visage plus long, joues fondues, nez plus bas et plus net. Les écarts de chacun restent.
+for (const k in FIG) { const { t, m = [] } = FIG[k]; if (t.comme) continue; const f = t.g === 'f', rond = ['basile', 'marius', 'jos', 'suzon', 'paol'].includes(k) ? .75 : .4; t.lg = (t.lg || 0) * .5 + (f ? 1 : 4); for (const c of ['jo', 'ma', 'mb']) if (t[c]) t[c] *= t[c] > 0 ? c === 'mb' ? 1 : rond : .5; t.n = [t.n[0] - (f ? 5 : 7), t.n[1] + (f ? 1.6 : 2.6), t.n[2] * .86, t.n[3] * .92, ...t.n.slice(4)]; for (const q of m) if (Math.abs(q[1]) < 12 && q[2] > 75) q[2] -= f ? 4 : 6; }
+
 // ---------- à qui est ce visage ?
 const h32 = s => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; };
 const GARS = ['a1', 'a3', 'felix', 'come', 'karim', 'erwan', 'sami', 'marius', 'tugdual', 'octave', 'lubin', 'hugo'], FILLES = ['a2', 'soizic', 'anais', 'ines', 'bleuenn', 'bertille', 'mei', 'awa', 'rivet', 'youna'], VIEUX = ['jos', 'a3', 'octave'], VIEILLES = ['suzon', 'rozenn'];

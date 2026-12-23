@@ -23,7 +23,7 @@ def tete(who, oreilles=True):
     return f
 def cou(who):
     k = 1 if who == 'malo' else .90
-    def f(p): d = polycap(p, [(0, 1.215, -.014), (0, 1.285, -.016), (0, 1.375, -.020)], [.050 * k, .0425 * k, .0415 * k]); e = p.copy(); e[:, 0] = np.abs(e[:, 0]); d = smin(d, capsule(e, (.010, 1.238, .026), (.046, 1.372, -.012), .0065 * k, .010 * k), .016); return smin(d, capsule(e, (.0, 1.225, -.02), (.075, 1.208, -.018), .032 * k, .026 * k), .03)
+    def f(p): d = polycap(p, [(0, 1.215, -.014), (0, 1.285, -.016), (0, 1.375, -.022), (0, 1.420, -.034)], [.050 * k, .0440 * k, .0430 * k, .0370 * k]); e = p.copy(); e[:, 0] = np.abs(e[:, 0]); d = smin(d, capsule(e, (.010, 1.238, .026), (.046, 1.372, -.012), .0065 * k, .010 * k), .016); return smin(d, capsule(e, (.0, 1.225, -.02), (.075, 1.208, -.018), .032 * k, .026 * k), .03)
     return f
 if __name__ == '__main__':
     bpy = reset(); out = sys.argv[1]; x = 0
