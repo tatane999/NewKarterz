@@ -1,11 +1,11 @@
 // Ombrage des personnages : chaque matière a sa lumière et son ombre propres, le visage est peint au pixel, les contours sont teintés.
-import { SHADOW_GLSL, FOG_GLSL } from '../gfx/core.js'; import { VISAGE_GLSL } from '../slice/visage.js'; import { TX } from './kit.js';
+import { SHADOW_GLSL, FOG_GLSL } from '../gfx/core.js'; import { FIGURE_GLSL } from './figure.js'; import { TX } from './kit.js';
 const VSC = /* glsl */`
 #include <common>
 #include <skinning_pars_vertex>
-attribute vec3 aOut; attribute vec4 aMat; attribute vec4 aEx; uniform float uMach,uGras,uLarge,uPoi; uniform vec4 uHem;
+attribute vec3 aOut; attribute vec4 aMat; attribute vec4 aEx; uniform float uMach,uMent,uGras,uLarge,uPoi; uniform vec4 uHem;
 // mâchoire, carrure, ourlet du maillot
-void forme(inout vec3 p){ float m=aMat.x; if(m<.5){ float k=smoothstep(1.386,1.352,p.y)*smoothstep(-.02,.05,p.z); p.y-=uMach*k*.0115; p.z-=uMach*k*.003; return; }
+void forme(inout vec3 p){ float m=aMat.x; if(m<.5||m>16.5&&m<17.5){ float k=smoothstep(uMent+.009,uMent-.025,p.y)*smoothstep(-.02,.05,p.z); p.y-=uMach*k*.0115; p.z-=uMach*k*.003; return; }
   if(m>8.5&&m<12.5||m>13.5) return; float ax=abs(p.x), sg=p.x<0.?-1.:1., t=(ax-.116)*.7431-(p.y-1.212)*.6691, br=smoothstep(.125,.165,ax)*step(.90,p.y);
   // la corpulence grossit chaque membre autour de son axe : plis et motifs restent intacts
   if(br>0.&&(m<2.5||m>4.5&&m<6.5)){ vec3 c=vec3(sg*(.116+t*.7431),1.212-t*.6691,-.008), d=p-c; float k=1.+uGras*8.*smoothstep(.375,.24,t)*br+(m<1.5?uPoi*.10*smoothstep(.306,.312,t)*smoothstep(.344,.338,t):0.); p=c+d*k; }
@@ -28,7 +28,7 @@ ${SHADOW_GLSL}${FOG_GLSL}
 #define vn nuN
 vec3 cleF(vec3 w, vec3 N){ if(uKeyP.w<.01) return vec3(0.); vec3 d=uKeyP.xyz-w; float l=length(d); return uKeyC*uKeyP.w*max(dot(N,d/l)*.6+.4,0.)/(1.+l*l*.16); }`;
 const TEINTES = /* glsl */`
-uniform vec3 uP[24]; uniform sampler2D uKit; uniform float uPoi; uniform vec4 uTen,uTen2; // uTen : ville, pantalon, rayures de manche, brassard · uTen2 : bande de short, chaussettes, verres pleins, gants
+uniform vec3 uP[25]; uniform sampler2D uKit; uniform float uPoi; uniform vec4 uTen,uTen2; // uTen : ville, pantalon, rayures de manche, brassard · uTen2 : bande de short, chaussettes, verres pleins, gants
 float bT(vec3 p){ return (abs(p.x)-.116)*.7431-(p.y-1.212)*.6691; }
 bool poignet(vec3 r){ if(uPoi<.5||abs(r.x)<.25) return false; float t=bT(r); return t>.308&&t<.342; }
 float cousu(float d, float along, float w){ float a=fwidth(d); return smoothstep(w+a,w,abs(d))*step(.35,fract(along*150.))*smoothstep(w*5.,w*1.5,a); }
@@ -53,23 +53,14 @@ vec3 base(vec3 r, vec3 rn, float m, vec4 e){
   else if(m>12.5&&m<13.5){ if(rn.y>.30&&t<.455&&t>.415) c=uP[20]; else if(t<.392) c=uP[20]; if(rn.y<-.35) c=mix(c,vec3(.96),.55); }
   else if(m>16.5&&m<17.5){ float n=nuN(vec2(r.x*420.+r.z*160.,r.y*85.)); c*=.86+.26*n; }
   return c; }`;
-const SIGNES = /* glsl */`
-uniform vec4 uSigne,uPeintC; uniform float uBarbe; // taches de rousseur, pansement, cicatrice, rides
-void signes(vec2 p, inout vec3 a, float aa){
-  if(uSigne.x>.5){ float s=p.x>0.?1.:2.; for(int i=0;i<8;i++){ float f=float(i)*7.3+s*3.1; vec2 q=vec2(abs(p.x)-(29.+nuH(vec2(f,1.))*32.),p.y-(66.+nuH(vec2(f,2.))*13.)); a=mix(a,a*vec3(.80,.58,.46),bande(length(q),.95+.5*nuH(vec2(f,3.)),aa)*.8); } }
-  if(uBarbe>.01){ float d=length((p-vec2(0.,40.))/vec2(16.,8.5)); float g=smoothstep(66.,30.,p.y+abs(p.x)*-.18)*smoothstep(.85,1.25,d); a=mix(a,a*vec3(.78,.76,.80),g*uBarbe); }
-  if(uSigne.w>.5){ vec2 q=vec2(abs(p.x),p.y); vec3 k=a*vec3(.80,.62,.58); float l=min(seg(q,vec2(19.5,63.),vec2(26.5,46.),.55,.15),min(seg(q,vec2(30.,76.),vec2(52.,77.),.5,.1),min(seg(q,vec2(67.5,101.),vec2(74.,105.),.45,.1),seg(q,vec2(67.5,96.),vec2(74.5,95.),.45,.1)))); a=mix(a,k,bande(l,0.,aa*.7)*.8); }
-  if(uSigne.y>.5){ vec2 q=p-vec2(0.,85.); float d=length(max(abs(q)-vec2(11.5,1.6),0.))-2.4; a=mix(a,vec3(.99,.93,.80),smoothstep(aa,-aa,d)); a=mix(a,a*vec3(.62,.44,.34),smoothstep(aa,-aa,abs(d)-.32)); if(abs(q.x)<4.2&&d<-.8) a*=vec3(.95,.90,.82); }
-  if(uSigne.z>.5){ vec2 q=p-vec2(-46.,73.); float l=min(seg(q,vec2(-9.,6.),vec2(8.,-5.),.9,.4),min(seg(q,vec2(-5.,-1.),vec2(-1.,6.),.6,.3),seg(q,vec2(1.,-5.),vec2(5.,2.),.6,.3))); a=mix(a,a*vec3(.93,.60,.55),bande(l,0.,aa*.8)); }
-  if(uPeintC.w>.5){ vec2 q=vec2(p.x-49.,p.y-72.); float l=min(seg(q,vec2(-9.,3.),vec2(9.,6.),1.7,1.1),seg(q,vec2(-7.,-3.5),vec2(8.,-1.),1.7,1.0)); a=mix(a,uPeintC.rgb,bande(l,0.,aa)); } }`;
 export const FS = /* glsl */`
 varying vec3 vR,vRN,vN,vW,vG; varying vec2 vM; varying vec4 vE; uniform vec3 uMecheH; uniform float uHit,uGlowK,uPasse,uVif,uEye; uniform vec3 uGlowC; uniform vec4 uKey;
-${COMMUN}${TEINTES}${VISAGE_GLSL}${SIGNES}
+${COMMUN}${TEINTES}${FIGURE_GLSL}
 void main(){
   float m=vM.x, ao=vM.y; vec3 V=normalize(cameraPosition-vW), N=normalize(vN), G=normalize(vG); if(!gl_FrontFacing){ N=-N; G=-G; } bool face=m<.5, peau=m<1.5&&!(m>.5&&poignet(vR)), chev=m>8.5&&m<11.5, poil=m>16.5&&m<17.5||m>11.5&&m<12.5; vec3 a=base(vR,vRN,m,vE); vec3 L=uKey.w>.5?normalize(uKey.xyz):uSun;
   float yeux=0., lum=0., peint=0., aa=0.;
   if(m>15.5&&m<16.5&&uTen2.z<.5){ float k=vR.x*.8+vR.y-1.44, f=fract(k*16.); if(f>.16&&!(f>.24&&f<.30)) discard; a=vec3(1.); gl_FragColor=vec4(applyFog(a,vW,cameraPosition,uSun),1.); return; }
-  if(face){ vec2 p=vec2(vR.x*1000.,(vR.y-1.336)*1000.); aa=max(length(vec2(length(dFdx(p)),length(dFdy(p))))*.55,.12); if(vRN.z>.02&&vR.z>.015){ signes(p,a,aa); vec4 f=visage(p,a,aa,yeux,lum); a=f.rgb; peint=f.a; }
+  if(face){ vec2 p=vec2(vR.x*1000.,(vR.y-1.336)*1000.); aa=max(length(vec2(length(dFdx(p)),length(dFdy(p))))*.55,.12); if(vRN.z>.02&&vR.z>.015){ marques(p,a,aa); vec4 f=visage(p,a,aa,yeux,lum); a=f.rgb; peint=f.a; }
     if(uPasse>.5){ if(yeux<.5) discard; gl_FragColor=vec4(applyFog(a*mix(vec3(.80,.74,.86),vec3(1.),.6),vW,cameraPosition,uSun),.42); return; }
     if(abs(vR.x)>.080) a*=mix(vec3(1.),vec3(.95,.80,.76),smoothstep(.75,.35,ao)); } else if(uPasse>.5) discard;
   // lumière : le visage reçoit une lumière aplanie (pas d'ombre sous les arcades), le tissu garde ses plis
