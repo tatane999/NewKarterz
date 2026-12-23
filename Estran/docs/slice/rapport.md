@@ -81,7 +81,7 @@ Notes que je donne à mon propre travail, face aux références citées (10 = le
 - Le duel se joue contre une seule adversaire, dans un seul lieu.
 - Les voix sont des sons brefs, pas du doublage.
 - Une seule heure du jour.
-- La tranche est à part : le chapitre 1 garde l'ancien rendu.
+- La tranche est à part. Depuis le 23/12, le chapitre 1 utilise le même rendu : voir `docs/rendu/`.
 - Les images de référence annoncées dans la demande n'ont pas été reçues. Les captures « avant » viennent du jeu lui-même.
 
 ## Provenance
