@@ -6,18 +6,19 @@ import numpy as np, sys; from PIL import Image; from scipy.interpolate import sp
 N = 1024; T = np.zeros((N, N, 4), np.float32); R = np.random.default_rng(5)
 MA = lambda dos: (lambda p: ((p[:, 0] * (-1 if dos else 1) + .20) / .40 * 512 + (512 if dos else 0), (1.29 - p[:, 1]) / .53 * 512), 512 / .40, (512 if dos else 0, 0, 512, 512))
 SH = lambda dos: (lambda p: ((p[:, 0] * (-1 if dos else 1) + .20) / .40 * 410 + (410 if dos else 0), 512 + (.90 - p[:, 1]) / .40 * 512), 410 / .40, (410 if dos else 0, 512, 410, 512))
-MN = lambda: (lambda p: (820 + (p[:, 0] % 1.) * 204, 512 + p[:, 1] / .17 * 512), 512 / .17 * .72, (820, 512, 204, 512))
+MN = lambda: (lambda p: (820 + p[:, 0] * 204, 512 + p[:, 1] / .17 * 512), 512 / .17 * .72, (820, 512, 204, 512))
 def trait(C, ch, P, w, cote=1, dos=None, fin=1.):
     """P : points, w : largeur de l'ombre (m), cote : 1 = ombre sous le trait lu de gauche à droite"""
     f, k, (x0, y0, W, H) = C; P = np.array(P, float); tck, _ = splprep(P.T, s=0, k=min(3, len(P) - 1)); u = np.linspace(0, 1, 90); q = np.stack(splev(u, tck), 1); X, Y = f(q); L = np.stack([X, Y], 1); d = np.gradient(L, axis=0); d /= np.maximum(np.linalg.norm(d, axis=1, keepdims=True), 1e-6); nrm = np.stack([-d[:, 1], d[:, 0]], 1) * cote
     ww = 2.5 * w * k * np.clip(u / .16, .12, 1) * (1 - u) ** .95; m = int(w * k) + 6; a0, a1 = int(max(X.min() - m, x0)), int(min(X.max() + m, x0 + W)); b0, b1 = int(max(Y.min() - m, y0)), int(min(Y.max() + m, y0 + H))
     if a1 <= a0 or b1 <= b0: return
     gx, gy = np.meshgrid(np.arange(a0, a1) + .5, np.arange(b0, b1) + .5); D = (gx[..., None] - X) ** 2 + (gy[..., None] - Y) ** 2; i = D.argmin(-1); dist = np.sqrt(D.min(-1)); sg = (gx - X[i]) * nrm[i, 0] + (gy - Y[i]) * nrm[i, 1]; wi = np.maximum(ww[i], .01)
-    v = np.where(sg > 0, 1 - dist / wi, 1 - dist / 1.6); bout = ((i == 0) | (i == 89)); v = np.where(bout, np.minimum(v, 1 - dist / 2.), v); s = T[b0:b1, a0:a1, ch]; np.maximum(s, np.clip(v, 0, 1) * fin, out=s)
+    v = np.where(sg > 0, 1 - dist / wi, 1 - dist / 3.4); bout = ((i == 0) | (i == 89)); v = np.where(bout, np.minimum(v, 1 - dist / 3.4), v); s = T[b0:b1, a0:a1, ch]; np.maximum(s, np.clip(v, 0, 1) * fin, out=s)
 def miroir(P): return [(-x + R.normal() * .004, y + R.normal() * .005) for x, y in P]
 def lot(C, ch, L, sym=False, ech=None):
     for P, w, *c in L:
         c = c[0] if c else 1; trait(C, ch, P, w, c)
+        if C[2][0] == 820: trait(C, ch, [(x - 1, y) for x, y in P], w, c); trait(C, ch, [(x + 1, y) for x, y in P], w, c) # la manche fait le tour du bras
         if sym: trait(C, ch, miroir(P), w * R.uniform(.85, 1.1), -c)
         if ech is not None: trait(C, ech, miroir(P), w * R.uniform(.9, 1.1), -c)
 a, b = MA(0), MA(1)

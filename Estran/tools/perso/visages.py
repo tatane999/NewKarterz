@@ -38,9 +38,9 @@ def tete(c, oreilles=True):
 def barbe(c, f, genre):
     by, lg = c['by'], c.get('lg', 0); h, la = c['n'][0], c['n'][3]
     def coor(p): y = (p[:, 1] - Y0) * 1000; return y, (y + lg) / (by + lg) * 41, np.abs(p[:, 0]) * 1000, p[:, 2]
-    st = lambda x, y: 1.7 * np.sin(x * .62 + y * .20) + .9 * np.sin(x * 1.3 - y * .3)
+    st = lambda x, y: 2.3 * np.sin(x * .27 + y * .10) + .8 * np.sin(x * .52 - y * .16 + 1)  # grosses mèches, pas de bruit
     def pleine(p):
-        y, u, x, z = coor(p); bord = 26 + 34 * np.clip((x - 24) / 52, 0, 1) ** 1.3 + 26 * np.clip((x - 70) / 18, 0, 1); joue = ls(4, -6, u - bord - 5 * np.sin(x * .33)); m = ls(1.06, 1.22, np.hypot(x / 19, (y - by) / 10.5)); return joue * m * (z > -.045) * (8 + 13 * np.exp(-((u - 2) / 22) ** 2) * np.exp(-(x / 40) ** 2) + st(x, y))
+        y, u, x, z = coor(p); bord = 26 + 34 * np.clip((x - 24) / 52, 0, 1) ** 1.3 + 26 * np.clip((x - 70) / 18, 0, 1); joue = ls(4, -6, u - bord - 4.5 * np.sin(x * .19 + .6)); m = ls(1.06, 1.22, np.hypot(x / 19, (y - by) / 10.5)); return joue * m * (z > -.045) * (8 + 13 * np.exp(-((u - 2) / 22) ** 2) * np.exp(-(x / 40) ** 2) + st(x, y))
     def moust(p, k=1): y, u, x, z = coor(p); return ls(1.12, .86, np.hypot((x - 13) / 17, (y - by - 13 + .16 * np.abs(x - 6)) / 5.6)) * (z > .05) * (6 * k + st(x, y) * .6)
     if genre == 'favoris':
         def ep(p): y, u, x, z = coor(p); return ls(56, 66, x + (u - 50) * .16) * ls(20, 32, u) * ls(100, 92, y) * ls(-.040, -.026, z) * ls(.066, .050, z) * (4.6 + st(x, y) * .6)
@@ -51,12 +51,12 @@ def barbe(c, f, genre):
     else: ep = lambda p: p[:, 0] * 0 - 1
     def g(p):
         e = p.copy(); e[:, 0] = np.abs(e[:, 0]); d = np.maximum(f(p) - np.maximum(ep(p), -2) / 1000 + .0012, -(f(p) + .006)); x, y = e[:, 0] * 1000, (p[:, 1] - Y0) * 1000
-        if genre == 'morse': z0 = .0885; d = polycap(e, [(.004, Y0 + (by + 15) / 1000, z0), (.020, Y0 + (by + 12) / 1000, z0 - .003), (.034, Y0 + (by + 1) / 1000, z0 - .012), (.039, Y0 + (by - 16) / 1000, z0 - .021)], [.0085, .0092, .0070, .0022]) - .0009 * np.sin(x * .9 + y * .35)
-        if genre == 'fourche': d = smin(d, polycap(e, [(.010, Y0 + (-lg + 8) / 1000, .066), (.019, Y0 + (-lg - 14) / 1000, .080), (.023, Y0 + (-lg - 42) / 1000, .074)], [.0150, .0115, .0020]) - .0010 * np.sin(x * .8 + y * .22), .008)
-        if genre == 'pleine': d = smin(d, polycap(e, [(.004, Y0 + (-lg + 6) / 1000, .066), (.006, Y0 + (-lg - 16) / 1000, .074), (.001, Y0 + (-lg - 34) / 1000, .070)], [.022, .0165, .0030]) - .0012 * np.sin(x * .55 + y * .16), .010)
+        if genre == 'morse': z0 = .0885; d = polycap(e, [(.004, Y0 + (by + 15) / 1000, z0), (.020, Y0 + (by + 12) / 1000, z0 - .003), (.034, Y0 + (by + 1) / 1000, z0 - .012), (.039, Y0 + (by - 16) / 1000, z0 - .021)], [.0085, .0092, .0070, .0022]) - .0006 * np.sin(x * .42 + y * .18)
+        if genre == 'fourche': d = smin(d, polycap(e, [(.010, Y0 + (-lg + 8) / 1000, .066), (.019, Y0 + (-lg - 14) / 1000, .080), (.023, Y0 + (-lg - 42) / 1000, .074)], [.0150, .0115, .0020]) - .0010 * np.sin(x * .40 + y * .12), .008)
+        if genre == 'pleine': d = smin(d, polycap(e, [(.004, Y0 + (-lg + 6) / 1000, .066), (.006, Y0 + (-lg - 16) / 1000, .074), (.001, Y0 + (-lg - 34) / 1000, .070)], [.022, .0165, .0030]) - .0013 * np.sin(x * .32 + y * .10), .010)
         return d
-    v, t, n = mesh(g, (-.12, 1.262, -.06), (.12, 1.47, .135), .0032, dict(pleine=3000, fourche=3200, favoris=1300, bouc=900, morse=1000)[genre])
-    keep = (np.maximum(ep(v), 0) > .02) | (f(v) > .0016); q = keep[t].all(1); u, inv = np.unique(t[q], return_inverse=True); return v[u], inv.reshape(-1, 3), n[u]
+    v, t, n = mesh(g, (-.12, 1.262, -.06), (.12, 1.47, .135), .0029, dict(pleine=3000, fourche=3200, favoris=1300, bouc=900, morse=1000)[genre])
+    v, t, n = tranche(v, t, n, np.maximum(np.maximum(ep(v), 0) - .5, (f(v) - .0018) * 1000)); return v, t, n  # bord coupé net, sans dents de scie
 def tore(c, ax, R_, r, A=18, B_=7):
     z = V(*ax) / np.linalg.norm(ax); x = np.cross([0, 1, 0] if abs(z[1]) < .9 else [1, 0, 0], z); x /= np.linalg.norm(x); y = np.cross(z, x); a, b = [q.ravel() for q in np.meshgrid(np.arange(A) / A * 2 * np.pi, np.arange(B_) / B_ * 2 * np.pi, indexing='ij')]; d = np.cos(a)[:, None] * x + np.sin(a)[:, None] * y; n = np.cos(b)[:, None] * d + np.sin(b)[:, None] * z; v = c + d * R_ + n * r; i = np.arange(A * B_).reshape(A, B_); j = np.roll(i, -1, 0); k = np.roll(i, -1, 1); l = np.roll(j, -1, 1); t = np.r_[np.c_[i.ravel(), j.ravel(), k.ravel()], np.c_[j.ravel(), l.ravel(), k.ravel()]]; q = np.cross(v[t[0, 1]] - v[t[0, 0]], v[t[0, 2]] - v[t[0, 0]]); return v, (t if q @ n[t[0, 0]] > 0 else t[:, ::-1]), n
 def perle(c, r, A=10, E=6):
