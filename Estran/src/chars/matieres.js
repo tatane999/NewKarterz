@@ -5,15 +5,15 @@ const VSC = /* glsl */`
 #include <skinning_pars_vertex>
 attribute vec3 aOut; attribute vec4 aMat; attribute vec4 aEx; uniform float uMach,uMent,uGras,uLarge,uPoi; uniform vec4 uHem;
 // mâchoire, carrure, ourlet du maillot
-void forme(inout vec3 p){ float m=aMat.x; if(m<.5||m>16.5&&m<17.5){ float k=smoothstep(uMent+.009,uMent-.025,p.y)*smoothstep(-.02,.05,p.z); p.y-=uMach*k*.0115; p.z-=uMach*k*.003; return; }
+void forme(inout vec3 p){ float m=aMat.x, pan=0.; if(m>24.5&&m<30.5){ if(m>29.5) m=7.; else if(p.y<.03) return; else { pan=1.; m=2.; } } if(m<.5||m>16.5&&m<17.5){ float k=smoothstep(uMent+.009,uMent-.025,p.y)*smoothstep(-.02,.05,p.z); p.y-=uMach*k*.0115; p.z-=uMach*k*.003; return; }
   if(m>8.5&&m<12.5||m>13.5) return; float ax=abs(p.x), sg=p.x<0.?-1.:1., t=(ax-.116)*.7431-(p.y-1.212)*.6691, br=smoothstep(.125,.165,ax)*step(.90,p.y);
   // la corpulence grossit chaque membre autour de son axe : plis et motifs restent intacts
   if(br>0.&&(m<2.5||m>4.5&&m<6.5)){ vec3 c=vec3(sg*(.116+t*.7431),1.212-t*.6691,-.008), d=p-c; float k=1.+uGras*8.*smoothstep(.375,.24,t)*br+(m<1.5?uPoi*.10*smoothstep(.306,.312,t)*smoothstep(.344,.338,t):0.); p=c+d*k; }
-  if(br<1.&&p.y>.62&&(m>1.5&&m<4.5)){ float k=(1.-br)*(smoothstep(1.27,1.12,p.y)+(m<3.5&&m>2.5?.16:0.)); p.x*=1.+(uGras*4.2+(uLarge-1.)*.62*smoothstep(.74,1.10,p.y))*k; p.z*=1.+uGras*7.5*k; if(m>3.5) p.xz*=mix(vec2(1.),vec2(.84,.90),smoothstep(.71,.81,p.y)); }
+  if(br<1.&&(p.y>.62||pan>.5)&&(m>1.5&&m<4.5)){ float k=(1.-br)*(smoothstep(1.27,1.12,p.y)+(m<3.5&&m>2.5?.16:0.)); p.x*=1.+(uGras*4.2+(uLarge-1.)*.62*smoothstep(.74,1.10,p.y))*k; p.z*=1.+uGras*7.5*k; if(m>3.5) p.xz*=mix(vec2(1.),vec2(.84,.90),smoothstep(.71,.81,p.y)); }
   if(m<1.5&&m>.5&&ax<.25&&p.y>.53&&p.y<.75){ float k=1.-.17*smoothstep(.54,.60,p.y); vec2 c=vec2(sg*.080,.004); p.xz=c+(p.xz-c)*k; }
   if(p.y<.9&&(m>3.5&&m<4.5||m>6.5&&m<7.5||m<1.5&&ax<.25)){ float k=1.+uGras*5.*smoothstep(.05,.16,p.y)*(m>3.5&&m<4.5?smoothstep(.70,.55,p.y):1.); vec2 c=vec2(sg*.083,-.006); p.xz=c+(p.xz-c)*k; }
-  if(m>1.5&&m<2.5&&ax<.16&&p.y>1.12) p-=aOut*.0052*smoothstep(1.13,1.17,p.y)*smoothstep(.16,.13,ax); // le maillot passe sous le col
-  float fin=1.-clamp(uGras*45.+(uLarge-1.)*2.5,0.,1.); if(m>1.5&&m<2.5){ float q=exp(-pow((p.y-.93)/.105,2.))*(1.-br); p.x*=1.-.085*q*fin; p.z*=1.-.05*q*fin; } if(m>3.5&&m<4.5){ float q=smoothstep(.78,.60,p.y); vec2 c=vec2(sg*.078,-.004); p.xz=mix(p.xz*(1.-.075*fin),c+(p.xz-c)*(1.-.15*fin),q); }
+  if(m>1.5&&m<2.5&&pan<.5&&ax<.16&&p.y>1.12) p-=aOut*.0052*smoothstep(1.13,1.17,p.y)*smoothstep(.16,.13,ax); // le maillot passe sous le col
+  float fin=1.-clamp(uGras*45.+(uLarge-1.)*2.5,0.,1.); if(m>1.5&&m<2.5){ float q=exp(-pow((p.y-.93)/.105,2.))*(1.-br); p.x*=1.-.085*q*fin; p.z*=1.-.05*q*fin; } if(m>3.5&&m<4.5){ float q=smoothstep(.78,.60,p.y); vec2 c=vec2(sg*.078,-.004); p.xz=mix(p.xz*(1.-.075*fin),c+(p.xz-c)*(1.-.15*fin),q); p.x*=1.-.075*fin*exp(-pow((p.y-.70)/.095,2.)); }
   if(m>1.5&&m<2.5){ float q=smoothstep(.96,.78,p.y)*smoothstep(.17,.12,ax); p.xz+=uHem.xy*q; p.y+=uHem.z*q; } }`;
 export const VS = VSC + /* glsl */`
 varying vec3 vR,vRN,vN,vW,vG; varying vec2 vM; varying vec4 vE;
@@ -30,7 +30,7 @@ ${SHADOW_GLSL}${FOG_GLSL}
 #define vn nuN
 vec3 cleF(vec3 w, vec3 N){ if(uKeyP.w<.01) return vec3(0.); vec3 d=uKeyP.xyz-w; float l=length(d); return uKeyC*uKeyP.w*max(dot(N,d/l)*.6+.4,0.)/(1.+l*l*.16); }`;
 const TEINTES = /* glsl */`
-uniform vec3 uP[25]; uniform sampler2D uKit; uniform float uPoi; uniform vec4 uTen,uTen2; // uTen : ville, pantalon, rayures de manche, brassard · uTen2 : bande de short, chaussettes, verres pleins, gants
+uniform vec3 uP[31]; uniform sampler2D uKit; uniform float uPoi; uniform vec4 uTen,uTen2; // uTen : ville, pantalon, rayures de manche, brassard · uTen2 : bande de short, chaussettes, verres pleins, gants
 float bT(vec3 p){ return (abs(p.x)-.116)*.7431-(p.y-1.212)*.6691; }
 bool poignet(vec3 r){ if(uPoi<.5||abs(r.x)<.25) return false; float t=bT(r); return t>.308&&t<.342; }
 float cousu(float d, float along, float w){ float a=fwidth(d); return smoothstep(w+a,w,abs(d))*step(.35,fract(along*150.))*smoothstep(w*5.,w*1.5,a); }
@@ -53,13 +53,17 @@ vec3 base(vec3 r, vec3 rn, float m, vec4 e){
   else if(m>8.5&&m<11.5){ c=mix(c*.80,c,smoothstep(.0,.45,e.y)); c=mix(c,min(c*1.16+.02,vec3(1.)),smoothstep(.55,1.,e.y)); }
   else if(m>11.5&&m<12.5){ c*=.94+.10*nuN(vec2(atan(r.x,r.z)*60.,r.y*900.)); }
   else if(m>12.5&&m<13.5){ if(rn.y>.30&&t<.455&&t>.415) c=uP[20]; else if(t<.392) c=uP[20]; if(rn.y<-.35) c=mix(c,vec3(.96),.55); }
+  else if(m>24.5&&m<25.5||m>28.5&&m<29.5){ float se=max(li(t-.020-.03*smoothstep(1.10,1.24,r.y),.0009)*step(.112,abs(r.x))*step(1.04,r.y),li(r.z+.006,.0008)*step(rn.y,.2)*step(.09,abs(r.x))); c*=1.-.34*se; if(m<28.) c*=.965+.035*step(.5,fract((r.x+r.y)*210.))*smoothstep(.006,.001,fwidth(r.y)); else { if(abs(r.x)>.2) c=mix(c,vec3(.93,.95,.97),smoothstep(.3005,.3015,t)*smoothstep(.3225,.3215,t)); else if(r.y<.70) c=mix(c,vec3(.93,.95,.97),smoothstep(.6305,.6315,r.y)*smoothstep(.6525,.6515,r.y)); } }
+  else if(m>25.5&&m<26.5){ float bd=abs(r.x)>.2?atan(r.z+.008,dot(vec2(abs(r.x),r.y)-vec2(.4,.96),vec2(.669,.743)))*5.:atan(r.x,r.z)*17.; if(r.y<.82||abs(r.x)>.2) c*=.86+.14*smoothstep(.30,.45,abs(fract(bd)-.5)); }
+  else if(m>26.5&&m<27.5){ if(uTen.w<-.5){ float k=cran(r.y+.35*abs(r.x),.044,.0095); c=mix(c,uP[21],k); c*=.93+.07*step(.5,fract(r.x*160.)); } else { c*=1.-.35*cousu(abs(r.x)-.118,r.y,.0007); if(r.z>0.){ float d=max(abs(r.x)-.056,abs(r.y-.775)-.036); c*=1.-.40*li(d,.0011)-.12*step(d,0.); c*=1.-.35*cousu(d+.005,r.x+r.y,.0007); } } }
+  else if(m>27.5&&m<28.5){ c*=.97+.03*step(.5,fract((r.x-r.y)*230.))*smoothstep(.006,.001,fwidth(r.y)); if(r.y<.80) c=mix(c,uP[26],li(r.y-.612,.0030)); }
   else if(m>16.5&&m<17.5){ float n=nuN(vec2(r.x*420.+r.z*160.,r.y*85.)); c*=.86+.26*n; }
   return c; }`;
 export const FS = /* glsl */`
 varying vec3 vR,vRN,vN,vW,vG; varying vec2 vM; varying vec4 vE; uniform vec3 uMecheH; uniform float uHit,uGlowK,uPasse,uVif,uEye; uniform vec3 uGlowC; uniform vec4 uKey;
 ${COMMUN}${TEINTES}${FIGURE_GLSL}
 void main(){
-  float m=vM.x, ao=vM.y; vec3 V=normalize(cameraPosition-vW), N=normalize(vN), G=normalize(vG); if(!gl_FrontFacing){ N=-N; G=-G; } bool face=m<.5, peau=m<1.5&&!(m>.5&&poignet(vR)), chev=m>8.5&&m<11.5, poil=m>16.5&&m<17.5||m>11.5&&m<12.5; vec3 a=base(vR,vRN,m,vE); vec3 L=uKey.w>.5?normalize(uKey.xyz):uSun;
+  float m=vM.x, ao=vM.y; vec3 V=normalize(cameraPosition-vW), N=normalize(vN), G=normalize(vG); if(!gl_FrontFacing){ N=-N; G=-G; } bool face=m<.5, peau=m<1.5&&!(m>.5&&poignet(vR)), chev=m>8.5&&m<11.5, poil=m>16.5&&m<17.5||m>11.5&&m<12.5; if(uTen2.w>.5&&m>1.5&&m<3.5&&vR.z>0.) ao*=mix(.62,1.,smoothstep(.052,.022,abs(vR.x))); vec3 a=base(vR,vRN,m,vE); vec3 L=uKey.w>.5?normalize(uKey.xyz):uSun;
   float yeux=0., lum=0., peint=0., aa=0.;
   if(m>15.5&&m<16.5&&uTen2.z<.5){ float k=vR.x*.8+vR.y-1.44, f=fract(k*16.); if(f>.16&&!(f>.24&&f<.30)) discard; a=vec3(1.); gl_FragColor=vec4(applyFog(a,vW,cameraPosition,uSun),1.); return; }
   if(face){ vec2 p=vec2(vR.x*1000.,(vR.y-1.336)*1000.); aa=max(length(vec2(length(dFdx(p)),length(dFdy(p))))*.55,.12); if(vRN.z>.02&&vR.z>.015){ marques(p,a,aa); vec4 f=visage(p,a,aa,yeux,lum); a=f.rgb; peint=f.a; }
@@ -76,7 +80,7 @@ void main(){
   if(chev){ // fibres, reflet en couronne dentelé, liseré de mèche
     float u=vE.x,v=vE.y,r=vE.z; float f=nuN(vec2(u*7.+r*40.,v*2.6+r*9.)), f2=nuN(vec2(u*17.+r*70.,v*3.5)); c*=mix(vec3(1.),vec3(.86,.82,.90),smoothstep(.62,.72,f)*.45*(1.-vE.w)*smoothstep(.02,.2,v)); c*=1.+.06*smoothstep(.62,.8,f2);
     vec3 S=normalize(vR-vec3(0.,1.455,-.015)); vec3 H=normalize(normalize(V+vec3(0.,.15,0.))+vec3(0.,.95,0.)+L*.25); float an=dot(normalize(mix(N,G,.25)),H); float dent=(nuN(vec2(u*5.+r*31.,3.))-.5)*.10+(f2-.5)*.05; float b=S.y+dent*.8-.10*abs(u); float an2=smoothstep(.40,.43,b)*(1.-smoothstep(.56,.60,b)); an2*=smoothstep(.72,.86,an); an2*=1.-vE.w; if(m>9.5) an2*=.35; c=mix(c,mix(c*1.35,uMecheH,.72),an2*(.25+.75*lit)*.85); if(m>10.5) c*=mix(vec3(1.),vec3(.80,.78,.90),.65); }
-  if(m>7.5&&m<8.5||m>15.5&&m<16.5||m>17.5){ vec3 H=normalize(L+V); c+=smoothstep(.955,.975,dot(N,H))*.30*omb*ens; }
+  if(m>7.5&&m<8.5||m>15.5&&m<16.5||m>17.5&&m<18.5||m>23.5&&m<24.5||m>28.5){ vec3 H=normalize(L+V); c+=smoothstep(.955,.975,dot(N,H))*.30*omb*ens; }
   // contre-jour : liseré net du côté du soleil, plus fort quand il est derrière
   float fr=1.-clamp(dot(G,V),0.,1.), dos=clamp(-dot(V,normalize(vec3(L.x,0.,L.z))),0.,1.); float ri=smoothstep(.62,.72,fr+dos*.14)*smoothstep(.02,.35,dot(G,L)+dos*.35)*ens*(face?.35:1.); c+=uSunCol*(a*.55+.16)*ri*(.35+dos*.9);
   c+=cleF(vW,N)*(a*.75+.08); c+=uGlowC*uGlowK*(pow(fr,2.3)*1.6+.07); c=mix(c,vec3(1.3),uHit); gl_FragColor=vec4(applyFog(c,vW,cameraPosition,uSun),1.); }`;
