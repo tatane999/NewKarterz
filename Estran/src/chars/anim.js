@@ -23,7 +23,7 @@ const q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), e1 = new THREE.E
 export function mulBone(p, i, x, y, z, pre = true) { const j = i * 4; q1.fromArray(p.q, j); q2.setFromEuler(e1.set(x * D, y * D, z * D, 'YXZ')); if (pre) q1.premultiply(q2); else q1.multiply(q2); q1.toArray(p.q, j); }
 // fermeture des mains : 0 ouverte, 1 poing
 const THUMB = [1, -1].map(s => { const c = Math.cos(42 * D), n = Math.sin(42 * D), w = (d, u, z) => new THREE.Vector3(s * (d * c + u * n), -d * n + u * c, z).normalize(); return new THREE.Quaternion().setFromUnitVectors(w(.044, -.009, .028), w(.026, -.034, -.004)); });
-export function hands(p, l, r) { for (const [k, s, a, b, t] of [[l, 1, 21, 22, 23], [r, -1, 24, 25, 26]]) { const f = k; setQ(p, a, 0, 0, -s * 82 * f); setQ(p, b, 0, 0, -s * 98 * f); q1.identity().slerp(THUMB[s > 0 ? 0 : 1], Math.min(1, f * 1.1)); q1.toArray(p.q, t * 4); } }
+export function hands(p, l, r) { for (const [k, s, a, b, t] of [[l, 1, 21, 22, 23], [r, -1, 24, 25, 26]]) { const f = k; setQ(p, a, 0, 0, -s * 88 * f); setQ(p, b, 0, 0, -s * 122 * f); q1.identity().slerp(THUMB[s > 0 ? 0 : 1], Math.min(1, f * 1.1)); q1.toArray(p.q, t * 4); } }
 function setQ(p, i, x, y, z) { // axe des doigts : perpendiculaire à la main dans le plan du bras (≈ axe Z monde au repos)
   q1.setFromEuler(e1.set(x * D, y * D, z * D)); q1.toArray(p.q, i * 4); }
 

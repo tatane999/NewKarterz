@@ -10,7 +10,7 @@ MN = lambda: (lambda p: (820 + (p[:, 0] % 1.) * 204, 512 + p[:, 1] / .17 * 512),
 def trait(C, ch, P, w, cote=1, dos=None, fin=1.):
     """P : points, w : largeur de l'ombre (m), cote : 1 = ombre sous le trait lu de gauche à droite"""
     f, k, (x0, y0, W, H) = C; P = np.array(P, float); tck, _ = splprep(P.T, s=0, k=min(3, len(P) - 1)); u = np.linspace(0, 1, 90); q = np.stack(splev(u, tck), 1); X, Y = f(q); L = np.stack([X, Y], 1); d = np.gradient(L, axis=0); d /= np.maximum(np.linalg.norm(d, axis=1, keepdims=True), 1e-6); nrm = np.stack([-d[:, 1], d[:, 0]], 1) * cote
-    ww = 1.5 * w * k * np.clip(u / .10, .25, 1) * (1 - u) ** .8; m = int(w * k) + 6; a0, a1 = int(max(X.min() - m, x0)), int(min(X.max() + m, x0 + W)); b0, b1 = int(max(Y.min() - m, y0)), int(min(Y.max() + m, y0 + H))
+    ww = 2.5 * w * k * np.clip(u / .16, .12, 1) * (1 - u) ** .95; m = int(w * k) + 6; a0, a1 = int(max(X.min() - m, x0)), int(min(X.max() + m, x0 + W)); b0, b1 = int(max(Y.min() - m, y0)), int(min(Y.max() + m, y0 + H))
     if a1 <= a0 or b1 <= b0: return
     gx, gy = np.meshgrid(np.arange(a0, a1) + .5, np.arange(b0, b1) + .5); D = (gx[..., None] - X) ** 2 + (gy[..., None] - Y) ** 2; i = D.argmin(-1); dist = np.sqrt(D.min(-1)); sg = (gx - X[i]) * nrm[i, 0] + (gy - Y[i]) * nrm[i, 1]; wi = np.maximum(ww[i], .01)
     v = np.where(sg > 0, 1 - dist / wi, 1 - dist / 1.6); bout = ((i == 0) | (i == 89)); v = np.where(bout, np.minimum(v, 1 - dist / 2.), v); s = T[b0:b1, a0:a1, ch]; np.maximum(s, np.clip(v, 0, 1) * fin, out=s)

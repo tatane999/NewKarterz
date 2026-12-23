@@ -47,14 +47,14 @@ def corps(c):
     # encolure : le maillot monte jusqu'au cou et couvre les épaules ; le bord suit sa surface
     EX, EF, EA = (.0625, .0530, .0685) if m else (.0570, .0480, .0620)
     def bord(a, k=1.): x = np.sin(a) * EX * k; z = np.where(np.cos(a) > 0, EF, EA) * np.cos(a) * k - .004; y = np.full(len(a), 1.33); q = np.stack([x, y, z], 1); [q.__setitem__((slice(None), 1), q[:, 1] - np.clip(fj(q), -.004, .02) * .7) for _ in range(40)]; return q
-    v, t, _ = mesh(fj, (-.32, .72, -.17), (.32, 1.33, .17), .0042, 9000, normals=False); z = v[:, 2] + .004; dn = np.hypot(v[:, 0] / EX, z / np.where(z > 0, EF, EA)) - 1; v, t, _ = tranche(v, t, v * 0 + 1, np.where(v[:, 1] > 1.17, dn, 1.)); o = obj('jersey', v, t); PL = K.PLJ(m); K.coupe(o, [PL[0], *PL[2:]]); bas(o, who, fj, 'maillot', 2)
+    v, t, _ = mesh(fj, (-.32, .72, -.17), (.32, 1.33, .17), .0042, 9000, normals=False); z = v[:, 2] + .004; dn = np.hypot(v[:, 0] / EX, z / np.where(z > 0, EF, EA)) - 1; v, t, _ = tranche(v, t, v * 0 + 1, np.where(v[:, 1] > 1.17, dn, 1.)); o = obj('jersey', v, t); PL = K.PLJ(m); K.coupe(o, [PL[0], *PL[2:]]); bas(o, who, fj, 'maillot', 2); q_ = P['maillot']; W_ = q_['W']; W_[:, 0] += W_[:, 13] + W_[:, 17]; W_[:, 13] = W_[:, 17] = 0; q_['ex'][:, 0] = 1
     bas(K.vetement('short', fs, (-.23, .47, -.16), (.23, .92, .16), [((0, y, 0), (0, -1, 0)), ((0, .845, 0), (0, 1, 0))], 5000), who, fs, 'short', 4)
     bas(K.vetement('pantalon', fp, (-.20, .04, -.14), (.20, .92, .14), [((0, .072, 0), (0, -1, 0)), ((0, .845, 0), (0, 1, 0))], 5200), who, fp, 'pantalon', 4)
     # col en V : bord-côte à plat le long de l'échancrure, gorge visible dessous (le maillot y est écarté au rendu : forme YV, PV de matieres.js)
-    YV, PV = (1.166, .60) if m else (1.170, .56); aa = np.linspace(-np.pi, np.pi, 481); be = bord(aa, .985); vf = np.where((be[:, 2] > 0), np.abs(be[:, 0]) - (be[:, 1] - YV) * PV, 1.); k0 = np.argmax((aa > 0) & (vf > 0)); a0 = aa[k0]; ar = np.linspace(a0, 2 * np.pi - a0, 41); arr = bord((ar + np.pi) % (2 * np.pi) - np.pi, .985); xs = np.linspace(arr[0, 0], 0, 12)[1:]; g_ = np.stack([xs, YV + xs / PV, np.full(len(xs), .07)], 1)
+    YV, PV = (1.198, .74) if m else (1.198, .70); aa = np.linspace(-np.pi, np.pi, 481); be = bord(aa, .985); vf = np.where((be[:, 2] > 0), np.abs(be[:, 0]) - (be[:, 1] - YV) * PV, 1.); k0 = np.argmax((aa > 0) & (vf > 0)); a0 = aa[k0]; ar = np.linspace(a0, 2 * np.pi - a0, 41); arr = bord((ar + np.pi) % (2 * np.pi) - np.pi, .985); xs = np.linspace(arr[0, 0], 0, 12)[1:]; g_ = np.stack([xs, YV + xs / PV, np.full(len(xs), .07)], 1)
     for _ in range(60): g_[:, 2] -= np.clip(fj(g_), -.01, .01) * .7
     lig = np.r_[g_[::-1], arr, (g_ * [-1, 1, 1])[:-1]]; nb = len(lig); tg = np.roll(lig, -1, 0) - np.roll(lig, 1, 0); tg /= np.linalg.norm(tg, axis=1, keepdims=True); nj = grad(fj, lig, 2e-3); de = np.cross(tg, nj); de /= np.linalg.norm(de, axis=1, keepdims=True); de *= np.where((de * (lig - V(0, 1.255, .0))).sum(1) < 0, -1, 1)[:, None]; mit = 1 + .30 * np.exp(-(np.minimum(np.arange(nb), nb - np.arange(nb)) / 1.0) ** 2); L_ = []
-    for dd, hh in ((-.0035, .0002), (-.0045, .0040), (-.0010, .0062), (.0060, .0066), (.0130, .0060), (.0148, .0042), (.0150, .0008)):
+    for dd, hh in ((-.0035, .0002), (-.0045, .0040), (-.0010, .0064), (.0065, .0068), (.0150, .0062), (.0172, .0042), (.0174, .0008)):
         q = lig + de * (dd * mit)[:, None]
         for _ in range(12): q = q - (np.clip(fj(q) - hh, -.006, .006) * .8)[:, None] * grad(fj, q, 2e-3)
         L_.append(q)
