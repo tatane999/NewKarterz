@@ -5,8 +5,9 @@ P = {  # hauteur au-dessus du menton (mm) : demi-largeur, avant, arrière, centr
  'malo': dict(y=[0, 5, 12, 24, 40, 58, 78, 98, 122, 150, 178, 204, 228, 246, 257, 262], w=[8, 22, 33, 48.5, 65, 77.5, 86.5, 91, 93.5, 96, 96.5, 91.5, 76, 54, 28, 6], f=[68, 76, 79.5, 80.5, 81.5, 84, 87, 89.5, 95, 99, 97.5, 90, 74, 52, 26, 4], b=[-46, -36, -20, 4, 30, 52, 78, 100, 116, 124, 123, 113, 92, 64, 32, 6], c=[56, 44, 30, 12, 0, -8, -12, -13, -13, -13, -13, -13, -13, -13, -13, -13]),
  'ysee': dict(y=[0, 5, 12, 24, 40, 58, 78, 98, 122, 150, 178, 204, 228, 246, 257, 262], w=[6, 18, 28, 42.5, 59, 73, 83, 88.5, 91.5, 94, 94.5, 89.5, 74, 52, 27, 6], f=[69.5, 77, 80, 80.5, 81, 83, 86, 88.5, 94.5, 99, 97.5, 90, 74, 52, 26, 4], b=[-48, -38, -22, 2, 28, 50, 76, 98, 114, 122, 121, 111, 90, 62, 31, 6], c=[58, 46, 32, 13, 0, -8, -12, -13, -13, -13, -13, -13, -13, -13, -13, -13]),
 }
+FILLES = {'ysee', 'ancienne', 'fillette'}
 def tete(who, oreilles=True):
-    q = P[who]; y = np.array(q['y']) / 1000; W, F, Bk, C = [curve(y, np.array(q[k]) / 1000) for k in 'wfbc']; fille = who == 'ysee'
+    q = P[who]; y = np.array(q['y']) / 1000; W, F, Bk, C = [curve(y, np.array(q[k]) / 1000) for k in 'wfbc']; fille = who in FILLES
     def f(p):
         x, yy, z = p[:, 0], p[:, 1] - Y0, p[:, 2]; yc = np.clip(yy, 0, .262); w, c = np.maximum(W(yc), .002), C(yc); fr, bk = F(yc) - c, Bk(yc) + c; dz = z - c; D = np.where(dz > 0, np.maximum(fr, .003), np.maximum(bk, .003))
         n = np.where(dz > 0, 2.12 + .42 * np.exp(-((yc - .045) / .035) ** 2), 2.25); r = ((np.abs(x) / w) ** n + (np.abs(dz) / D) ** n) ** (1 / n); rad = np.minimum(w, D); L = np.sqrt(x * x + dz * dz); d = np.where(r > 1e-4, L * (1 - 1 / np.maximum(r, 1e-4)), -rad); d = np.minimum(d, .06)

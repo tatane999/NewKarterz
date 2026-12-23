@@ -22,9 +22,11 @@ def poids_main(p):
 def miroir(v, t, n): q = v * [-1, 1, 1]; return np.r_[v, q], np.r_[t, t[:, ::-1] + len(v)], np.r_[n, n * [-1, 1, 1]]
 def bpyobj(o):
     n = len(o.data.vertices); v = np.empty(n * 3); o.data.vertices.foreach_get('co', v); o.data.calc_loop_triangles(); t = np.empty(len(o.data.loop_triangles) * 3, int); o.data.loop_triangles.foreach_get('vertices', t); return J(v.reshape(-1, 3)), t.reshape(-1, 3)
-def col(who, jf):
+def col(who, jf, enc=None):
     """col : suit l'encolure du maillot. Malo : polo rabattu ; Ysée : col droit montant."""
-    m = who == 'malo'; N = 72; a = np.linspace(-np.pi, np.pi, N, endpoint=False); nx, nz, ny = (.0600, .0565, 1.248) if m else (.0535, .0500, 1.246); base = np.stack([np.sin(a) * nx, np.zeros(N), np.cos(a) * nz - .010], 1); base[:, 1] = ny - .024 * np.cos(a) * 1.0 + .004; out = np.stack([np.sin(a), 0 * a, np.cos(a)], 1); deg = np.degrees(np.abs(a)); R = []
+    m = who == 'malo'; N = 72; a = np.linspace(-np.pi, np.pi, N, endpoint=False); nx, nz, ny = (.0600, .0565, 1.248) if m else (.0535, .0500, 1.246); base = np.stack([np.sin(a) * nx, np.zeros(N), np.cos(a) * nz - .010], 1); base[:, 1] = ny - .024 * np.cos(a) * 1.0 + .004;
+    if enc is not None: base = enc(a)
+    out = np.stack([np.sin(a), 0 * a, np.cos(a)], 1); deg = np.degrees(np.abs(a)); R = []
     if m:
         g = np.clip((deg - 7) / 9, 0, 1); lh = .026 + .005 * np.cos(a); fl = .030 + .017 * np.exp(-((deg - 25) / 15) ** 2); ouv = -.012 * np.exp(-(deg / 20) ** 2)
         prof = [(-.004, -.010, 0), (-.0055, lh * .5, 0), (-.0060, lh, 0), (-.0025, lh + .0035, 0), (.0035, lh + .0005, 0), (.0100, lh * .35, .10), (.0190, -fl * .45, .5), (.0290, -fl, 1), (.0262, -fl - .0005, 1), (.0165, -fl * .45, .5), (.0050, lh * .45, 0)]
