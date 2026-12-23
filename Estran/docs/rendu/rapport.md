@@ -44,7 +44,7 @@ Référence donnée par Antoine : une illustration d'animation, un dribbleur lan
 
 | Dans l'illustration | Dans le jeu maintenant | Écart restant |
 |---|---|---|
-| Course penchée, cri, bras lancés | buste couché dans les duels gagnés, cri aux coins tombants, sueur | poses calculées, moins libres qu'un dessin |
+| Course penchée, cri, bras lancés | buste couché, menton rentré devant le col, épaule haute, cri, sueur | poses calculées, moins libres qu'un dessin |
 | Grosse chevelure en mèches | coiffures refaites en grandes masses, reflets peints, mèche claire entre les yeux | contours un peu plus mécaniques qu'au pinceau |
 | Regard en biais, sourcils épais, cri, sueur | paupière et sourcil suivent la colère, nez avec arête et ombre, ombre du menton sur le cou | |
 | Maillot et short amples, grands plis francs | tissu qui flotte et se soulève avec la jambe, plis en triangle, col en V, poings dessinés | plis moins variés que dessinés à la main |
