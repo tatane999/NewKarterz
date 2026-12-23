@@ -75,7 +75,7 @@ void main(){
 export function toonMat(o = {}) {
   const defines = { ...shadowDefines }; if (o.sway) defines.SWAY = 1; if (o.map) defines.USE_MAP2 = 1; if (o.extra) defines.EXTRA = 1;
   const m = new THREE.ShaderMaterial({
-    defines, vertexShader: VS, fragmentShader: FS.replace('EXTRA_GLSL', o.extra || ''), side: o.side ?? THREE.FrontSide,
+    defines, vertexShader: o.vs ? VS.replace('void main(){', `uniform float uTime; ${o.vs}\nvoid main(){`).replace('transformed=position', 'transformed=def(position)') : VS, fragmentShader: FS.replace('EXTRA_GLSL', o.extra || ''), side: o.side ?? THREE.FrontSide,
     uniforms: { ...G, uTint: { value: new THREE.Color(o.tint ?? 0xffffff) }, uSoft: { value: o.soft ?? .035 }, uRimK: { value: o.rim ?? .6 }, uGlow: { value: o.glow ?? 0 }, uPeint: { value: o.peint ?? (o.map ? .5 : 1) }, map2: { value: o.map ?? null }, ...(o.uniforms || {}) },
   });
   if (o.map) { m.defines.USE_UV = 1; }
@@ -83,8 +83,8 @@ export function toonMat(o = {}) {
 }
 // Contour par coque inversée, d'épaisseur constante à l'écran
 export function outlineMat(o = {}) {
-  return new THREE.ShaderMaterial({
-    side: THREE.BackSide, defines: o.sway ? { SWAY: 1 } : {}, uniforms: { ...G, uW: { value: o.w ?? 2.2 }, uInkC: { value: new THREE.Color(o.color ?? 0x141a33) } },
+  const M = new THREE.ShaderMaterial({
+    side: THREE.BackSide, defines: o.sway ? { SWAY: 1 } : {}, uniforms: { ...G, uW: { value: o.w ?? 2.2 }, uInkC: { value: new THREE.Color(o.color ?? 0x141a33) }, ...(o.uniforms || {}) },
     vertexShader: `#include <common>
     attribute vec3 aCol,aOut; uniform float uW,uTime; uniform vec2 uRes; varying vec3 vCol; varying vec3 vW; varying float vLoin;
     #ifdef SWAY
@@ -101,5 +101,5 @@ export function outlineMat(o = {}) {
      vW=w.xyz; vec4 p=projectionMatrix*viewMatrix*w; vec4 q=projectionMatrix*viewMatrix*vec4(w.xyz+normalize(mat3(modelMatrix)*n)*.01,1.);
      vec2 d=(q.xy/q.w-p.xy/p.w)*uRes; float l=length(d); float k=uW*uRes.y/800.*clamp(14./p.w,.12,1.); if(l>1e-5) p.xy+=d/l*k*2./uRes*p.w; p.z+=.0004*p.w; vCol=aCol; vLoin=smoothstep(26.,95.,p.w); gl_Position=p; }`,
     fragmentShader: `varying vec3 vCol; varying vec3 vW; varying float vLoin; uniform vec3 uInkC,uSun; ${FOG_GLSL} void main(){ vec3 c=mix(mix(uInkC,vCol*.32,.45),vCol*.74,vLoin*.88); c=applyFog(c,vW,cameraPosition,uSun); c=mix(c,c*uDimCol*2.,uDim); gl_FragColor=vec4(c,1.); }`,
-  });
+  }); if (o.vs) M.vertexShader = M.vertexShader.replace('void main(){', o.vs + ' void main(){').replace('vec4(position,1.)', 'vec4(def(position),1.)'); return M; // vs : déformation « vec3 def(vec3 p) »
 }

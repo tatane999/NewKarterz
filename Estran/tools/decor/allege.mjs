@@ -1,0 +1,6 @@
+// Version allégée d'un lieu pour les reflets et les ombres : mêmes sommets, moins de triangles. node tools/decor/allege.mjs port
+import fs from 'fs'; import zlib from 'zlib'; import { MeshoptSimplifier as S } from 'meshoptimizer'; import { lis } from '../../src/gfx/paquet.js'; await S.ready;
+for (const nom of process.argv.slice(2)) {
+  const f = new URL(`../../assets/lieux/${nom}.json`, import.meta.url).pathname, d = JSON.parse(fs.readFileSync(f)), un = k => new Uint8Array(zlib.gunzipSync(Buffer.from(d[k], 'base64'))), P = lis(un('pos'), d.n, 3, 2, new Int16Array(d.n * 3)), pos = Float32Array.from(P, x => x / d.ech), idx = lis(un('idx'), d.tris * 3, 1, 4, new Uint32Array(d.tris * 3)), [r, e] = S.simplify(idx, pos, 3, Math.floor(idx.length * .20 / 3) * 3, .0012, ['Prune']);
+  const n = r.length, b = new Uint8Array(n * 4); let a = 0; for (let i = 0; i < n; i++) { const v = (r[i] - a) >>> 0; a = r[i]; b[i] = v & 255; b[n + i] = v >> 8 & 255; b[2 * n + i] = v >> 16 & 255; b[3 * n + i] = v >>> 24; } d.idr = zlib.gzipSync(b, { level: 9 }).toString('base64'); d.nr = n / 3; fs.writeFileSync(f, JSON.stringify(d)); console.log(nom, d.tris, '->', d.nr, 'écart', e.toFixed(5), (fs.statSync(f).size / 1024 | 0) + ' Ko');
+}
