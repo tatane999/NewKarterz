@@ -93,16 +93,18 @@ vec4 visage(vec2 p, vec3 peau, float aa, out float yeux, out float lum){
   if(uEmo.z>.02){ vec2 q=vec2(abs(p.x)-F0.x-7.,p.y); float Y=F0.y-9., y=clamp((Y-q.y)/40.,0.,1.), w=(1.6+.5*sin(q.y*.35+uT*5.))*uEmo.z*step(q.y,Y+1.)*smoothstep(1.,.9,y); float a=bande(abs(q.x+y*y*5.),w,aa*.7)*step(.1,w); trait(c,vec3(.78,.92,1.),a*.92); trait(c,vec3(1.),bande(abs(q.x+y*y*5.+.5),w*.3,aa*.7)*step(.1,w)); }
   return c; }`;
 const V4 = THREE.Vector4, v3 = c => { const k = new THREE.Color(c); return new THREE.Vector3(k.r, k.g, k.b); };
+// Des yeux plus grands et plus encrés que nature, comme à l'écran d'un film d'animation.
+const Y = { l: 1.07, h: 1.15, b: 1.10, i: 1.12, c: 1.45, s: 1.32 };
 /** Les constantes du visage, rangées pour l'ombrage. */
 export function traits(f, fille) {
   const { t, o, s, n, b, j = {} } = f, q = (v, d) => v ?? d, F = [
-    [o.x, o.y, o.l, o.k], [o.h, o.b, o.i, o.e], [q(o.s, 1), q(o.c, 0), q(o.p, 0), q(o.t, 0)], [o.rx, o.ry, q(o.m, 1), 0], [o.cil, q(o.aile, 0), q(o.cl, fille ? 0 : -1), q(o.lourd, 0)], [q(o.cerne, 0), q(o.pli, 5.4), o.fard ? q(o.fk, .5) : 0, o.cl === 3 ? .55 : .12],
-    [s.t, s.e, s.l, s.a], [s.y, q(s.r, 0), s.p, 0], [n.t, n.f, (t.n || [68])[0], (t.n || [0, 0, 0, 8])[3] * .5 + 2], [q(b.s, .9), q(b.i, 1.3), b.c ? (fille ? .82 : .5) : fille ? .5 : .28, q(b.d, 0)], [q(j.r, .4), q(j.n, 0), q(j.f, 0), q(j.t, 0)], [q(j.rd, 0), 0, 0, 0]].map(a => new V4(...a)), m = f.m || [], M = [0, 1, 2].map(i => m[i] ? new V4(m[i][0], m[i][1], m[i][2], m[i][3] || 0) : new V4()), mc = (m.find(x => x[4]) || [])[4];
+    [o.x + o.l * .02, o.y, o.l * Y.l, o.k], [o.h * Y.h, o.b * Y.b, o.i, o.e + .6], [q(o.s, 1), q(o.c, 0) * Y.h, q(o.p, 0), q(o.t, 0)], [o.rx * Y.i, o.ry * Y.i, q(o.m, 1), 0], [o.cil * Y.c, q(o.aile, 0), q(o.cl, fille ? 0 : -1), q(o.lourd, 0)], [q(o.cerne, 0), q(o.pli, 5.4), o.fard ? q(o.fk, .5) : 0, o.cl === 3 ? .55 : .12],
+    [s.t, s.e * Y.s, s.l * 1.06, s.a], [s.y, q(s.r, 0), s.p, 0], [n.t, Math.min(1, n.f * 1.25), (t.n || [68])[0], (t.n || [0, 0, 0, 8])[3] * .5 + 2], [q(b.s, .9), q(b.i, 1.3), b.c ? (fille ? .82 : .5) : fille ? .5 : .28, q(b.d, 0)], [q(j.r, .4), q(j.n, 0), q(j.f, 0), q(j.t, 0)], [q(j.rd, 0), 0, 0, 0]].map(a => new V4(...a)), m = f.m || [], M = [0, 1, 2].map(i => m[i] ? new V4(m[i][0], m[i][1], m[i][2], m[i][3] || 0) : new V4()), mc = (m.find(x => x[4]) || [])[4];
   return { F, M, mc: v3(mc || '#f4c81e'), fard: v3(o.fard || '#805060'), levre: b.c || null };
 }
 const N = MINES.neutre, AMPLE = { sg: 1, sd: 1, ag: 1, ad: 1, so: 1, as: 1, bl: 1, bo: 1, fr: 1, pl: .5 };
 /** Une mine commune, jouée par quelqu'un : plus ou moins grand, sans jamais perdre sa mine au repos. */
 export function joue(f, nom) {
   const J = f.J ||= {}; if (J[nom]) return J[nom]; const E = MINES[nom] || N, ex = f.ex ?? 1, r = f.r || {}, repos = nom === 'neutre' || nom === 'calme' ? 1 : .45, o = {};
-  for (const k in N) { const a = AMPLE[k]; o[k] = N[k] + (E[k] - N[k]) * (a ? 1 + (ex - 1) * a : 1); if (r[k] !== undefined && !((k === 'og' || k === 'od') && E[k] < .1)) o[k] += r[k] * repos; } o.bl *= f.b.l; o.bo *= Math.max(.55, Math.min(1.1, (f.b.y + (f.lg || 0)) / 41)); o.by += f.b.y - 41.5; o.pu *= (f.o.pu ?? .4) / .4; return J[nom] = o;
+  for (const k in N) { const a = AMPLE[k]; o[k] = N[k] + (E[k] - N[k]) * (a ? 1 + (ex - 1) * a : 1); if (r[k] !== undefined && !((k === 'og' || k === 'od') && E[k] < .1)) o[k] += r[k] * repos; } o.bl *= E.bo > 12 ? Math.max(1.05, f.b.l) : f.b.l; o.bo *= Math.max(E.de > .8 ? .85 : .72, Math.min(1.1, (f.b.y + (f.lg || 0)) / 41)); o.by += f.b.y - 41.5; o.pu *= (f.o.pu ?? .4) / .4; return J[nom] = o;
 }

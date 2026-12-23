@@ -21,7 +21,7 @@ LIM = {  # ligne basse du dessous des cheveux, en degrés, selon l'azimut
  'm': [29, 25, 12, 8, -26, -30], 'f': [27, 23, 12, 8, -26, -30], 'ras': [34, 30, 10, 2, -30, -36]}
 def calotte(nom, who, k, l, ep):
     cf = lambda p: T.tete(who, False)(p) - ep[0] - ep[1] * ls(1.49, 1.56, p[:, 1]); v, t, n = mesh(cf, (-.13, 1.36, -.16), (.13, 1.63, .13), .005, 2600 if l == 'ras' else 1500); az = np.abs(np.degrees(np.arctan2(v[:, 0], v[:, 2] + .012))); el = np.degrees(np.arctan2(v[:, 1] - 1.47, np.hypot(v[:, 0], v[:, 2] + .012))); xs = [0, 45, 70, 95, 125, 180]; lim = np.interp(az, xs, LIM[l])
-    if l == 'ras': lim = np.interp(az, [0, 30, 44, 56, 66, 74, 84, 96, 108, 125, 180], [33, 32, 27, 12, 8, -8, -10, 4, -8, -30, -38])
+    if l == 'ras': lim = np.interp(az, [0, 30, 44, 56, 66, 74, 84, 96, 108, 125, 180], [24.5, 24, 21, 10, 6, -8, -10, 4, -8, -30, -38])
     v, t, n = tranche(v, t, n, el - lim); e = np.zeros((len(v), 4), np.float32); e[:, 1] = .15; e[:, 3] = 1; add(nom, cran(v, k), t, n, 11 if l != 'ras' else 12, tetew(len(v)), ex=e)
 def pantalon(who):
     g = K.G[who]; m = who == 'malo'; fj_ = K.jersey(who)

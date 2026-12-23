@@ -89,7 +89,15 @@ export class Cine {
   stream(a, b, rate, f) { let acc = 0; return this.during(a, b, (u, t, dt) => { if (u >= 1) return; acc += dt * rate; while (acc > 1) { acc--; this.emit(f(u, t)); } }); }
   dust(t, p, n = 14, c = '#e8dcc0', s = 1) { return this.burst(t, n, i => { const a = i / n * 6.28 + rand(.4), v = rand(1.5, 4) * s; return { p: [p[0] + Math.sin(a) * .2, p[1] + .1, p[2] + Math.cos(a) * .2], v: [Math.sin(a) * v, rand(.3, 1.6) * s, Math.cos(a) * v], k: 2, s: .35 * s, s2: 1.1 * s, l: rand(.4, .8), c, solid: 1, d: 3.5, rv: rand(-2, 2) }; }); }
   get sable() { return this.ctx?.world?.kind === 'greve'; }
-  grass(t, p, n = 18, dir = [0, 0]) { return this.burst(t, n, () => ({ p: [p[0] + rand(-.2, .2), .08, p[2] + rand(-.2, .2)], v: [dir[0] + rand(-1.6, 1.6), rand(1.5, 4.5), dir[1] + rand(-1.6, 1.6)], k: this.sable ? 0 : 3, s: this.sable ? rand(.03, .07) : rand(.06, .13), s2: .04, l: rand(.5, .9), g: 9, c: this.sable ? (rand() < .5 ? '#e0c48c' : '#f3e2b8') : rand() < .5 ? '#5f9a3e' : '#8cc157', solid: 1, rv: rand(-9, 9), d: .6 })); }
+  // mottes et brins arrachés : longs brins filants, petites feuilles qui tournoient, un peu de terre ; sur la plage, du sable
+  grass(t, p, n = 18, dir = [0, 0]) { return this.at(t, () => this.brins(p, n, dir)); }
+  brins(p, n = 18, dir = [0, 0]) {
+    const S = this.sable, V = ['#5f8f2e', '#86b63e', '#a9c94f', '#3f6f2a', '#c9d870'], q = () => [p[0] + rand(-.16, .16), .04, p[2] + rand(-.16, .16)], v = (k, h) => { const u = rand(.3, 1); return [dir[0] * u * k + rand(-.9, .9), h * u + rand(.3), dir[1] * u * k + rand(-.9, .9)]; };
+    if (S) { for (let i = 0; i < n * 1.5; i++) this.emit({ p: q(), v: v(1, 3.6), k: 0, s: rand(.02, .06), s2: .03, l: rand(.5, .9), g: 9, c: rand() < .5 ? '#e0c48c' : '#f3e2b8', solid: 1, rv: rand(-9, 9), d: .6 }); return; }
+    for (let i = 0; i < n * 2; i++) this.emit({ p: q(), v: v(1.1, 2.6), k: 3, s: rand(.018, .040), s2: .018, st: rand(.7, 1.5), l: rand(.45, .95), g: 7, c: V[Math.floor(rand(5)) % 5], solid: 1, d: .5 });
+    for (let i = 0; i < n; i++) this.emit({ p: q(), v: v(.8, 3.9), k: 3, s: rand(.016, .044), s2: .018, l: rand(.6, 1.2), g: 6.5, c: V[Math.floor(rand(5)) % 5], solid: 1, rv: rand(-12, 12), d: .8 });
+    for (let i = 0; i < n * .3; i++) this.emit({ p: q(), v: v(.7, 2.4), k: 4, s: rand(.012, .032), s2: .01, l: rand(.5, .8), g: 9, c: rand() < .5 ? '#5a4128' : '#7a5b38', solid: 1, rv: rand(-9, 9), d: .3 });
+  }
   // le ballon : positions par segments [[t, [x,y,z], ease?, hauteur?], …]
   ballPath(L, spin = 14) { const b = this.ball; b.visible = true; const K = L.map(([t, p, e, h]) => ({ t, p, e, h })); this.during(K[0].t, K[K.length - 1].t, (u, t, dt) => { let i = 0; while (i < K.length - 2 && t >= K[i + 1].t) i++; const a = K[i], c = K[i + 1], w = clamp((t - a.t) / (c.t - a.t)), e = (E[c.e || 'lin'])(w), P = this._loc(a.p, t), Q = this._loc(c.p, t); b.position.lerpVectors(P, Q, e); if (c.h) b.position.y += c.h * 4 * w * (1 - w); b.rotation.x += spin * dt; b.rotation.y += spin * .3 * dt; }); return this; }
   _loc(p, t) { if (typeof p === 'function') { const q = p(t); return Array.isArray(q) ? new V(...q) : q; } return new V(...p); }
