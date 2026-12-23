@@ -48,7 +48,7 @@ PS = {1: [([(.026, .716), (.070, .758), (.130, .782)], .017, .0110), ([(.030, .6
 def short(who):
     g = K.G[who]; m = who == 'malo'; fh = 1 if m else .9
     def f(p):
-        e = sym(p); q = p * [1, 1, 1.20]; q[:, 2] += .008; h = capsule(q, (0, .80, 0), (0, .90, 0), .118 * g['ha'], .104 * g['ha']) / 1.08; l = polycap(e, [(.060, .83, -.002), (.084, .66, .002), (.108, .48, .006)], [.084 * g['ha'], .094 if m else .088, .103 if m else .096]); cr = .0030 - np.abs(p[:, 0]) - np.clip(p[:, 1] - .640, 0, 1) * 1.6 + np.clip(.640 - p[:, 1], 0, 1) * .05; d = smax(smin(h, l, .016), cr, .010); nr = np.abs(d) < .026
+        e = sym(p); q = p * [1, 1, 1.20]; q[:, 2] += .008; h = capsule(q, (0, .80, 0), (0, .90, 0), .118 * g['ha'], .104 * g['ha']) / 1.08; l = polycap(e, [(.060, .83, -.002), (.084, .66, .002), (.108, .48, .006)], [.084 * g['ha'], .094 if m else .088, .103 if m else .096]); cr = .0035 - np.abs(p[:, 0]) - np.clip(p[:, 1] - .668, 0, 1) * 1.6 + np.clip(.668 - p[:, 1], 0, 1) * .17; d = smax(smin(h, l, .016), cr, .010); nr = np.abs(d) < .026
         if nr.any():
             r = p[nr]; x, y, z = np.abs(r[:, 0]), r[:, 1], r[:, 2]; sg = np.sign(r[:, 0]); side = np.abs(np.arctan2(z, x - .06)) / 1.57; u = .04 + .105 * (1 - np.clip(side, 0, 1.7)); D = np.zeros(len(r))
             for k in (1, -1): D = np.where(sg * np.where(z > 0, 1, -1) == k, K.plis(u, y, PS[k]), D)
