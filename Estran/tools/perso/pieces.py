@@ -1,7 +1,7 @@
 """Pièces des personnages de tout le jeu : têtes, corps, vêtements, accessoires. Chaque personnage est assemblé en jeu à partir de ces pièces.
 python tools/perso/pieces.py groupe [sortie]   groupes : g (corps garçon) f (corps fille) t (têtes) a (accessoires)  ->  .npz, puis assemble.mjs
 Matières : 0 visage 1 peau 2 maillot 3 col 4 bas 5 manche longue 6 poignet 7 chaussette 8 chaussure 9 cheveux 11 dessous des cheveux 13 gant 14 accessoire A 15 accessoire B 16 verre 17 barbe 18 noir verni"""
-import sys, os; R = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(R, '..', 'slice')); from lib import *; import tete as T, corps as K, heros as X
+import sys, os; R = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(R, '..', 'slice')); from lib import *; import tete as T, corps as K; sys.path.insert(0, R); import athlete, heros as X
 ls = K.lisse; V = lambda *a: np.array(a, float)
 # ---------- cinq têtes : la mâchoire, les joues et le menton changent ; le crâne reste le même, les coiffures s'y posent toutes
 b = T.P['malo']; v_ = lambda k, d: [round(x + y, 2) for x, y in zip(b[k], d + [0] * (16 - len(d)))]
@@ -39,15 +39,26 @@ def corps(c):
     who = 'malo' if c == 'g' else 'ysee'; m = c == 'g'; reset(); mi = X.miroir
     v, t, n = mesh(T.cou(who), (-.075, 1.20, -.08), (.075, 1.372, .045), .0050, 900); v, t, n = tranche(v, t, n, np.minimum(v[:, 1] - (1.212 - .25 * (v[:, 2] + .01)), .064 - np.hypot(v[:, 0], v[:, 2] + .012))); add('cou', v, t, n, 1, X.poids(v))
     fm = K.main_(who); v, t, n = mi(*mesh(fm, (.40, .74, -.07), (.56, .98, .08), .0026, 1900)); add('mains', v, t, n, 1, X.poids_main(v))
-    g = K.G[who]; fb = lambda p: K.bras(p, g, .0012); v, t, n = mi(*mesh(fb, (.10, .90, -.06), (.46, 1.25, .06), .0045, 900)); tt = K.armT(v); v, t, n = tranche(v, t, n, np.minimum(tt - .085, .433 - tt)); add('bras', v, t, n, 1, X.poids(v))
-    v, t, n = mi(*mesh(lambda p: K.jambe(p, g), (.0, .10, -.10), (.17, .72, .09), .0055, 900)); v, t, n = tranche(v, t, n, np.minimum((.625 if m else .660) - v[:, 1], v[:, 1] - .375)); add('jambes', v, t, n, 1, X.poids(v))
+    g = K.G[who]; fb = lambda p: K.bras(p, g, .0012); v, t, n = mi(*mesh(fb, (.10, .90, -.06), (.46, 1.25, .06), .0040, 1700)); tt = K.armT(v); v, t, n = tranche(v, t, n, np.minimum(tt - .085, .433 - tt)); add('bras', v, t, n, 1, X.poids(v))
+    v, t, n = mi(*mesh(lambda p: K.jambe(p, g), (.0, .10, -.10), (.17, .74, .09), .0050, 1900)); v, t, n = tranche(v, t, n, np.minimum((.625 if m else .660) - v[:, 1], v[:, 1] - .375)); add('jambes', v, t, n, 1, X.poids(v))
     fj, fs, fp = K.jersey(who), K.short(who), pantalon(who); y = .545 if m else .585
     # encolure : le maillot monte jusqu'au cou et couvre les épaules ; le bord suit sa surface
     EX, EF, EA = (.0625, .0530, .0685) if m else (.0570, .0480, .0620)
     def bord(a, k=1.): x = np.sin(a) * EX * k; z = np.where(np.cos(a) > 0, EF, EA) * np.cos(a) * k - .004; y = np.full(len(a), 1.33); q = np.stack([x, y, z], 1); [q.__setitem__((slice(None), 1), q[:, 1] - np.clip(fj(q), -.004, .02) * .7) for _ in range(40)]; return q
-    v, t, _ = mesh(fj, (-.30, .72, -.15), (.30, 1.33, .15), .0042, 7600, normals=False); z = v[:, 2] + .004; dn = np.hypot(v[:, 0] / EX, z / np.where(z > 0, EF, EA)) - 1; v, t, _ = tranche(v, t, v * 0 + 1, np.where(v[:, 1] > 1.17, dn, 1.)); o = obj('jersey', v, t); PL = K.PLJ(m); K.coupe(o, [PL[0], *PL[2:]]); bas(o, who, fj, 'maillot', 2)
-    bas(K.vetement('short', fs, (-.20, .47, -.14), (.20, .92, .14), [((0, y, 0), (0, -1, 0)), ((0, .845, 0), (0, 1, 0))], 4200), who, fs, 'short', 4)
+    v, t, _ = mesh(fj, (-.32, .72, -.17), (.32, 1.33, .17), .0042, 9000, normals=False); z = v[:, 2] + .004; dn = np.hypot(v[:, 0] / EX, z / np.where(z > 0, EF, EA)) - 1; v, t, _ = tranche(v, t, v * 0 + 1, np.where(v[:, 1] > 1.17, dn, 1.)); o = obj('jersey', v, t); PL = K.PLJ(m); K.coupe(o, [PL[0], *PL[2:]]); bas(o, who, fj, 'maillot', 2)
+    bas(K.vetement('short', fs, (-.23, .47, -.16), (.23, .92, .16), [((0, y, 0), (0, -1, 0)), ((0, .845, 0), (0, 1, 0))], 5000), who, fs, 'short', 4)
     bas(K.vetement('pantalon', fp, (-.20, .04, -.14), (.20, .92, .14), [((0, .072, 0), (0, -1, 0)), ((0, .845, 0), (0, 1, 0))], 5200), who, fp, 'pantalon', 4)
+    # col en V : bord-côte à plat le long de l'échancrure, gorge visible dessous (le maillot y est écarté au rendu : forme YV, PV de matieres.js)
+    YV, PV = (1.166, .60) if m else (1.170, .56); aa = np.linspace(-np.pi, np.pi, 481); be = bord(aa, .985); vf = np.where((be[:, 2] > 0), np.abs(be[:, 0]) - (be[:, 1] - YV) * PV, 1.); k0 = np.argmax((aa > 0) & (vf > 0)); a0 = aa[k0]; ar = np.linspace(a0, 2 * np.pi - a0, 41); arr = bord((ar + np.pi) % (2 * np.pi) - np.pi, .985); xs = np.linspace(arr[0, 0], 0, 12)[1:]; g_ = np.stack([xs, YV + xs / PV, np.full(len(xs), .07)], 1)
+    for _ in range(60): g_[:, 2] -= np.clip(fj(g_), -.01, .01) * .7
+    lig = np.r_[g_[::-1], arr, (g_ * [-1, 1, 1])[:-1]]; nb = len(lig); tg = np.roll(lig, -1, 0) - np.roll(lig, 1, 0); tg /= np.linalg.norm(tg, axis=1, keepdims=True); nj = grad(fj, lig, 2e-3); de = np.cross(tg, nj); de /= np.linalg.norm(de, axis=1, keepdims=True); de *= np.where((de * (lig - V(0, 1.255, .0))).sum(1) < 0, -1, 1)[:, None]; mit = 1 + .30 * np.exp(-(np.minimum(np.arange(nb), nb - np.arange(nb)) / 1.0) ** 2); L_ = []
+    for dd, hh in ((-.0035, .0002), (-.0045, .0040), (-.0010, .0062), (.0060, .0066), (.0130, .0060), (.0148, .0042), (.0150, .0008)):
+        q = lig + de * (dd * mit)[:, None]
+        for _ in range(12): q = q - (np.clip(fj(q) - hh, -.006, .006) * .8)[:, None] * grad(fj, q, 2e-3)
+        L_.append(q)
+    vv = np.stack(L_, 1).reshape(-1, 3); ml = len(L_); tt = np.array([x for i in range(nb) for j in range(ml - 1) for a_, b_, c_, d_ in [(i * ml + j, (i + 1) % nb * ml + j, i * ml + j + 1, (i + 1) % nb * ml + j + 1)] for x in ((a_, b_, c_), (b_, d_, c_))]); nn = vnormals(vv, tt)
+    if (nn * grad(fj, vv, 2e-3)).sum() < 0: tt = tt[:, ::-1]; nn = -nn
+    add('colv', vv, tt, nn, 3, X.poids(vv)); fg = lambda p: smin(K.torse(p, g, .002), T.cou(who)(p), .03); v, t, n = mesh(fg, (-.075, 1.12, -.005), (.075, 1.30, .11), .0045, 1500); v, t, n = tranche(v, t, n, np.minimum(np.minimum(v[:, 1] - (YV - .022), v[:, 2] - .004), .012 + (v[:, 1] - YV + .02) * PV + .012 - np.abs(v[:, 0]))); add('gorge', v, t, n, 1, X.poids(v))
     v, t, n = X.col('malo', fj, lambda a: bord(a, .965) - V(0, .004, 0)); w = X.poids(v); add('col', v, t, n, 3, w)
     # encolure ronde côtelée, pour les maillots sans col
     N, M = 56, 8; a = np.linspace(-np.pi, np.pi, N, endpoint=False); c0 = bord(a, .985) + V(0, .0012, 0); o_ = np.stack([np.sin(a), 0 * a, np.cos(a)], 1); ph = np.linspace(0, 2 * np.pi, M, endpoint=False); vv = (c0[:, None] + o_[:, None] * (np.cos(ph) * .0040 + .0004)[None, :, None] + V(0, 1, 0) * (np.sin(ph) * .0072)[None, :, None]).reshape(-1, 3); i = np.arange(N * M).reshape(N, M); q = np.roll(i, -1, 0); r = np.roll(i, -1, 1); s_ = np.roll(q, -1, 1); tt = np.r_[np.c_[i.ravel(), q.ravel(), r.ravel()], np.c_[q.ravel(), s_.ravel(), r.ravel()]]; nn = vnormals(vv, tt)
@@ -56,12 +67,12 @@ def corps(c):
     tc = .374 if m else .392; v, t, n = mi(*mesh(K.manches(who), (.10, .90, -.06), (.45, 1.25, .06), .0045, 1300)); tt = K.armT(v); v, t, n = tranche(v, t, n, np.minimum(tt - .085, tc + .006 - tt)); add('manches', v, t, n, 5, X.poids(v))
     v, t, n = mi(*mesh(K.poignet(who), (.35, .90, -.05), (.45, 1.03, .05), .0032, 700)); tt = K.armT(v); v, t, n = tranche(v, t, n, np.minimum(tt - tc, tc + .021 - tt)); add('poignets', v, t, n, 6, X.poids(v))
     v, t, n = mi(*mesh(K.chaussette(who), (.02, .055, -.10), (.15, .42, .07), .0045, 1500)); v, t, n = tranche(v, t, n, np.minimum(.4035 - v[:, 1], v[:, 1] - .062)); add('chaussettes', v, t, n, 7, X.poids(v))
-    v, t, n = mi(*mesh(K.chaussure(who), (.02, -.004, -.10), (.15, .15, .175), .0030, 2700)); add('chaussures', v, t, n, 8, X.poids(v))
+    v, t, n = mi(*mesh(K.chaussure(who), (.02, -.004, -.10), (.15, .15, .185), .0028, 3600)); add('chaussures', v, t, n, 8, X.poids(v))
     # gants de gardien : paume épaisse, doigts larges, manchette
     U, WR = K.U, K.WR
     def fg(p): e = K.sym(p); u = (e - WR) @ U; d = fm(p) - .0052 - .0012 * np.clip(u / .05, 0, 1); man = capsule(e, WR - U * .046, WR + U * .006, .0265, .0255) - .0009 * np.sin(u * 420); return smin(d, man, .008)
     v, t, n = mi(*mesh(fg, (.36, .72, -.08), (.58, 1.0, .09), .0030, 2100)); u = (K.sym(v) - WR) @ U; v, t, n = tranche(v, t, n, u + .046); add('gants', v, t, n, 13, X.poids_main(v))
-    ctx = ['cou', 'mains', 'jambes', 'maillot', 'short', 'col', 'bras', 'chaussettes', 'chaussures']; f = T.tete(who); tv, tt, _ = mesh(f, (-.115, 1.32, -.15), (.115, 1.61, .12), .006, 2500); return ctx, (cran(tv, KC[c]), tt)
+    ctx = ['cou', 'mains', 'jambes', 'maillot', 'short', 'bras', 'chaussettes', 'chaussures']; f = T.tete(who); tv, tt, _ = mesh(f, (-.115, 1.32, -.15), (.115, 1.61, .12), .006, 2500); return ctx, (cran(tv, KC[c]), tt)
 def accessoires():
     reset(); k = KC['g']; f0 = T.tete('malo', False); f1 = T.tete('malo'); A = lambda nom, v, t, n, mat: add(nom, cran(v, k), t, n, mat, tetew(len(v)))
     cot = lambda p, n=46: .0016 * np.cos(np.arctan2(p[:, 0], p[:, 2] + .012) * n)

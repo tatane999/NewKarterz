@@ -25,25 +25,37 @@ void main(){ vec3 transformed=position, objectNormal=normal; forme(transformed);
   vec3 g=(skinMatrix*vec4(aOut,0.)).xyz;
   #include <skinning_vertex>
   vec4 w=modelMatrix*vec4(transformed,1.); vW=w.xyz; vN=normalize(mat3(modelMatrix)*objectNormal); vG=normalize(mat3(modelMatrix)*g); gl_Position=projectionMatrix*viewMatrix*w; gl_Position.z=ourlet(gl_Position.z,gl_Position.w); }`;
-const COMMUN = /* glsl */`
+export const COMMUN = /* glsl */`
 uniform float uTime; uniform vec3 uSun,uSunCol,uAmbH,uAmbB,uKeyC; uniform vec4 uKeyP; uniform vec2 uRes;
 #define uT uTime
 ${SHADOW_GLSL}${FOG_GLSL}
 #define vn nuN
 vec3 cleF(vec3 w, vec3 N){ if(uKeyP.w<.01) return vec3(0.); vec3 d=uKeyP.xyz-w; float l=length(d); return uKeyC*uKeyP.w*max(dot(N,d/l)*.6+.4,0.)/(1.+l*l*.16); }`;
 const TEINTES = /* glsl */`
-uniform vec3 uP[31]; uniform sampler2D uKit; uniform float uPoi; uniform vec4 uTen,uTen2; // uTen : ville, pantalon, rayures de manche, brassard · uTen2 : bande de short, chaussettes, verres pleins, gants
+uniform vec3 uP[31]; uniform sampler2D uKit; uniform float uPoi; uniform sampler2D uPlis; uniform vec4 uTen,uTen2,uPli; uniform vec2 uPli2; uniform vec3 uCV; // uCV : échancrure en V · uTen : ville, pantalon, rayures de manche, brassard · uTen2 : bande de short, chaussettes, verres pleins, gants
 float bT(vec3 p){ return (abs(p.x)-.116)*.7431-(p.y-1.212)*.6691; }
 bool poignet(vec3 r){ if(uPoi<.5||abs(r.x)<.25) return false; float t=bT(r); return t>.308&&t<.342; }
 float cousu(float d, float along, float w){ float a=fwidth(d); return smoothstep(w+a,w,abs(d))*step(.35,fract(along*150.))*smoothstep(w*5.,w*1.5,a); }
 float li(float d, float w){ float a=fwidth(d); return smoothstep(w+a,w-a*.2,abs(d))*smoothstep(w*7.,w*2.,a); }
 float cran(float x, float p, float d){ float a=fwidth(x)*.8; return smoothstep(d-a,d+a,abs(fract(x/p)-.5)*p); }
 vec3 toile(vec3 r){ bool dos=r.z<-.008; vec2 k=vec2((r.x-(${TX.x0.toFixed(3)}))/${TX.w.toFixed(3)},(r.y-${TX.y0.toFixed(3)})/${TX.h.toFixed(3)}); if(dos) k.x=1.-k.x; return texture2D(uKit,vec2(clamp(k.x,.003,.997)*.5+(dos?.5:0.),clamp(k.y,.003,.997))).rgb; }
+// plis d'encreur (assets/plis.webp) : quatre jeux mêlés selon la pose ; valeur 1 au creux, l'ombre s'élargit quand le tissu tire
+float jeux(vec4 q, float g, float d, float k, float rep){ float t=max(g,d); k*=1.-t*.8; vec4 f=q*vec4(rep*(1.-.75*max(t,k)),g,d,k); return max(max(f.r,f.g),max(f.b,f.a)); }
+float pli(vec3 r, float m){
+  if(m>1.5&&m<2.5&&abs(r.x)<.150){ bool dos=r.z<-.008; vec2 u=vec2(((dos?-r.x:r.x)+.20)/.40*.5+(dos?.5:0.),(1.29-r.y)/.53*.5); return jeux(texture2D(uPlis,u),max(uPli.x,0.),max(-uPli.x,0.),dos?uPli.y*.8:uPli.y,.85)*smoothstep(.150,.138,abs(r.x)); }
+  if(m>3.5&&m<4.5){ bool dos=r.z<0.; vec2 u=vec2(((dos?-r.x:r.x)+.20)/.40*.40+(dos?.40:0.),.5+(.90-r.y)/.40*.5); if(u.y>.998) return 0.; float cu=r.x>0.?uPli.z:uPli.w; vec4 q=texture2D(uPlis,u); return dos?jeux(q,r.x<0.?max(cu,0.):0.,r.x>0.?max(cu,0.):0.,max(-cu,0.),.85):jeux(q,r.x>0.?max(cu,0.):0.,r.x<0.?max(cu,0.):0.,max(-cu,0.)*.8,.85); }
+  if(m>1.5&&m<2.5||m>4.5&&m<5.5){ float t=bT(r); if(t>.172) return 0.; float an=atan(r.z+.008,dot(vec2(abs(r.x),r.y)-vec2(.116,1.212)-t*vec2(.7431,-.6691),vec2(.669,.743)))/6.2832; vec2 u=vec2(.8008+fract(an*(r.x>0.?1.:-1.)+.5)*.1984,.5+t/.17*.5); float b=r.x>0.?uPli2.x:uPli2.y; vec4 q=textureLod(uPlis,u,0.); return jeux(q,max(b,0.),max(b,0.)*.6,max(-b,0.),.8); }
+  return 0.; }
+// formes du corps soulignées au trait : rotule, vaste interne, mollet, coude, avant-bras
+float trait2(vec2 p, vec2 a, vec2 b, float cou, float w){ vec2 d=b-a; float l=length(d); d/=l; vec2 q=p-a; float x=dot(q,d)/l, y=dot(q,vec2(-d.y,d.x))-cou*4.*x*(1.-x); float e=w*sqrt(max(x*(1.-x)*4.,0.)), f=fwidth(y); return step(0.,x)*step(x,1.)*smoothstep(e+f,e-f*.3,abs(y))*smoothstep(w*5.,w*1.4,f); }
+float muscles(vec3 r){ float ax=abs(r.x), o=0.; if(ax<.25&&r.y<.72){ vec2 q=vec2(ax-.081,r.y-.462); if(r.z>.0){ o=max(o,trait2(q,vec2(-.0215,.004),vec2(.017,-.021),-.0085,.0013)); o=max(o,trait2(q,vec2(-.0250,.024),vec2(-.0100,.034),.0035,.0011)); o=max(o,trait2(q,vec2(.0230,.028),vec2(.0275,.085),.0045,.0011)); o=max(o,trait2(q,vec2(-.0270,.050),vec2(-.0200,.110),-.0045,.0010)*.8); } else { o=max(o,trait2(q,vec2(-.020,.000),vec2(.018,.003),.0030,.0012)); o=max(o,trait2(q,vec2(-.014,.020),vec2(-.018,.090),.003,.0010)*.8); } }
+  else if(ax>.25){ float t=bT(r); vec2 n=vec2(dot(vec2(ax,r.y)-vec2(.116,1.212)-t*vec2(.7431,-.6691),vec2(.669,.743)),r.z+.008); if(n.y>0.){ o=max(o,trait2(vec2(t-.222,n.x),vec2(-.004,-.018),vec2(.006,.012),.0025,.0010)); o=max(o,trait2(vec2(t-.222,n.x),vec2(.018,.010),vec2(.085,.003),.0040,.0009)*.8); } else { o=max(o,trait2(vec2(t-.222,n.x),vec2(-.006,-.010),vec2(-.004,.012),-.0030,.0011)); } }
+  return o; }
 vec3 base(vec3 r, vec3 rn, float m, vec4 e){
   vec3 c=uP[int(m+.5)]; float t=bT(r); bool ville=uTen.x>.5;
   if(m>.5&&m<1.5&&poignet(r)){ c=uP[6]; c*=.90+.10*smoothstep(.2,.5,abs(fract(t*230.)-.5)); return c; }
-  if(m>1.5&&m<2.5){ bool br=abs(r.x)>.135&&r.y>1.0;
-    if(br){ c=uP[19]; if(uTen.z>.5) c=mix(uP[19],uP[21],cran(t,.029,.0088)); if(!ville){ c=mix(c,uP[20],smoothstep(.1205,.1215,t)); c=mix(c,uP[20],li(t-.112,.0022)); } if(uTen.w>.5&&r.x>0.){ c=mix(c,vec3(1.),smoothstep(.038,.039,t)*smoothstep(.091,.090,t)); c=mix(c,uP[23],smoothstep(.043,.044,t)*smoothstep(.086,.085,t)); } c*=1.-.35*cousu(t-(ville?.128:.1185),r.z*1.3+r.y,.0007); c*=1.-.22*li(t-.012-.02*smoothstep(1.10,1.24,r.y),.0008); }
+  if(m>1.5&&m<2.5){ if(uCV.x>.5&&r.z>0.&&r.y>uCV.y&&abs(r.x)<(r.y-uCV.y)*uCV.z) discard; bool br=abs(r.x)>.135&&r.y>1.0;
+    if(br){ c=uP[19]; if(uTen.z>.5) c=mix(uP[19],uP[21],cran(t,.029,.0088)); if(!ville){ c=mix(c,uP[20],smoothstep(.1385,.1395,t)); c=mix(c,uP[20],li(t-.130,.0022)); } if(uTen.w>.5&&r.x>0.){ c=mix(c,vec3(1.),smoothstep(.038,.039,t)*smoothstep(.091,.090,t)); c=mix(c,uP[23],smoothstep(.043,.044,t)*smoothstep(.086,.085,t)); } c*=1.-.35*cousu(t-(ville?.145:.1365),r.z*1.3+r.y,.0007); c*=1.-.22*li(t-.012-.02*smoothstep(1.10,1.24,r.y),.0008); }
     else { c=toile(r); c*=1.-.32*cousu(r.y-.7935,r.x+r.z*.7,.0007)-.32*cousu(r.y-.7975,r.x+r.z*.7,.0007); } }
   else if(m>2.5&&m<3.5){ c*=1.-.10*step(.5,fract(atan(r.x,r.z+.01)*22.)); }
   else if(m>3.5&&m<4.5){ if(uTen.y<.5){ float ha=.565, z=r.z+.002; if(abs(r.x)>.10&&uTen2.x>.5){ float k=abs(z), a=fwidth(z); c=mix(c,uP[20],smoothstep(.0150+a,.0150,k)); c=mix(c,uP[21],smoothstep(.0085+a,.0085,k)*step(1.5,uTen2.x)); } c*=1.-.45*cousu(r.y-ha-.0125,r.x+r.z,.0007); c*=1.-.35*li(r.x,.0009)*step(.0,abs(r.z)-.03); }
@@ -73,12 +85,12 @@ void main(){
     if(abs(vR.x)>.080) a*=mix(vec3(1.),vec3(.95,.80,.76),smoothstep(.75,.35,ao)); } else if(uPasse>.5) discard;
   // lumière : le visage reçoit une lumière aplanie (pas d'ombre sous les arcades), le tissu garde ses plis
   vec3 Lf=face?normalize(vec3(L.x,L.y*.40,L.z)):L; float ndl=dot(N,Lf), h=ndl*.5+.5; float loin=1.-uVif; float sf=ombreF(vW+G*mix(.03,.06,loin)+L*loin*.05,mix(.0012,.0022,loin)), sv=uVif>.5?ombreV(vW+G*(face?.010:chev?.016:.010)+L*(face?.012:.006),face?.0035:.0045):1.; if(uKey.w>.5){ sf=1.; sv=mix(sv,1.,.8); } sf*=nuage(vW); if(!gl_FrontFacing) sv*=.0;
-  float s=fwidth(h)*.8+(face?.012:peau?.016:chev?.03:.014); float seuil=face?.49:peau?.50:chev?.47:.515; float lit=smoothstep(seuil-s,seuil+s,h+(ao-.72)*(face?.05:.14)); float omb=smoothstep(.34,.66,sv); if(face&&peint>.5) omb=mix(omb,1.,.55); lit*=omb; float ens=smoothstep(.30,.70,sf); lit*=ens;
+  float s=fwidth(h)*.8+(face?.012:peau?.016:chev?.03:.014); float seuil=face?.49:peau?.50:chev?.47:.515; float pq=uTen.x>.5&&m>3.5?0.:pli(vR,m), pc=m>.5&&m<1.5?muscles(vR):0.; float lit=smoothstep(seuil-s,seuil+s,h+(ao-.72)*(face?.05:.14)-pq*.46); float omb=smoothstep(.34,.66,sv); if(face&&peint>.5) omb=mix(omb,1.,.55); lit*=omb; float ens=smoothstep(.30,.70,sf); lit*=ens;
   // teinte d'ombre propre à chaque matière, puis second ton dans les creux
   vec3 T=peau?vec3(.94,.80,.80):chev||poil?vec3(.70,.66,.83):vec3(.66,.66,.86); float clair=smoothstep(.55,.9,min(a.r,min(a.g,a.b))); if(!peau) T=mix(T,vec3(.76,.79,.93),clair); float chaud=clamp((a.r-a.b)*1.3,0.,1.); if(!peau&&!chev) T=mix(T,vec3(.88,.62,.60),chaud*.75);
-  vec3 amb=mix(uAmbB,uAmbH,N.y*.5+.5); amb/=max(dot(amb,vec3(.333)),.01); vec3 sh=a*T*mix(vec3(1.),amb,.34); float creux=smoothstep(.50,.16,ao)*(face?.0:1.)+smoothstep(.34,.12,h)*.35*(face?.4:1.); sh*=mix(vec3(1.),vec3(.70,.66,.80),clamp(creux,0.,1.)); sh*=mix(.88,1.,ens);
+  vec3 amb=mix(uAmbB,uAmbH,N.y*.5+.5); amb/=max(dot(amb,vec3(.333)),.01); vec3 sh=a*T*mix(vec3(1.),amb,.34); float creux=smoothstep(.50,.16,ao)*(face?.0:1.)+smoothstep(.34,.12,h)*.35*(face?.4:1.); sh*=mix(vec3(1.),vec3(.70,.66,.80),clamp(creux,0.,1.)); sh*=mix(.88,1.,ens); { float e=fwidth(pq)+.01; sh*=mix(vec3(1.),vec3(.80,.77,.90),smoothstep(.40-e,.40+e,pq+(.5-h)*.5)*.8); }
   float force=dot(uSunCol,vec3(.333)); sh*=mix(.62,1.,smoothstep(.35,.95,force)); vec3 li_=a*mix(vec3(1.),uSunCol,mix(.62,.34,clair))*(1.015+.055*smoothstep(.62,1.,h)); if(peau){ float te=smoothstep(seuil+s+.085,seuil+s,h)*lit; li_*=mix(vec3(1.),vec3(1.02,.92,.89),te*.7); } if(!peau&&!chev) li_*=mix(1.,.93,smoothstep(.60,.30,ao));
-  vec3 c=mix(sh,li_,lit); if(peint>0.) c=mix(c,a*mix(vec3(.84,.80,.93),vec3(1.),lit)*mix(.75,1.,smoothstep(.35,.9,force)),peint*.8); c+=lum*.22+lum*uEye*1.6*(uIris+.25);
+  vec3 c=mix(sh,li_,lit); c*=mix(vec3(1.),peau?vec3(.80,.58,.55):vec3(.62,.58,.74),pc*.85); if(peint>0.) c=mix(c,a*mix(vec3(.84,.80,.93),vec3(1.),lit)*mix(.75,1.,smoothstep(.35,.9,force)),peint*.8); c+=lum*.22+lum*uEye*1.6*(uIris+.25);
   if(chev){ // fibres, reflet en couronne dentelé, liseré de mèche
     float u=vE.x,v=vE.y,r=vE.z; float f=nuN(vec2(u*7.+r*40.,v*2.6+r*9.)), f2=nuN(vec2(u*17.+r*70.,v*3.5)); c*=mix(vec3(1.),vec3(.86,.82,.90),smoothstep(.62,.72,f)*.45*(1.-vE.w)*smoothstep(.02,.2,v)); c*=1.+.06*smoothstep(.62,.8,f2);
     vec3 S=normalize(vR-vec3(0.,1.455,-.015)); vec3 H=normalize(normalize(V+vec3(0.,.15,0.))+vec3(0.,.95,0.)+L*.25); float an=dot(normalize(mix(N,G,.25)),H); float dent=(nuN(vec2(u*5.+r*31.,3.))-.5)*.10+(f2-.5)*.05; float b=S.y+dent*.8-.10*abs(u); float an2=smoothstep(.40,.43,b)*(1.-smoothstep(.56,.60,b)); an2*=smoothstep(.72,.86,an); an2*=1.-vE.w; if(m>9.5) an2*=.35; c=mix(c,mix(c*1.35,uMecheH,.72),an2*(.25+.75*lit)*.85); if(m>10.5) c*=mix(vec3(1.),vec3(.80,.78,.90),.65); }
