@@ -1,0 +1,17 @@
+"""Range un lieu cuit dans un fichier compact pour le jeu (appelé par cuit.py ; seul : python exporte.py scene.npz nom, sans refaire la lumière)."""
+import sys, os, json, gzip, base64, time; import numpy as np
+def va(src, SOR, t0):
+    D = np.load(src); Q = np.load(src.replace('.npz', '_lum.npz')); L, GRF, lumv = Q['L'], Q['GRF'], Q['lumv']; v, t = D['v'], D['t']; ECHP = float(D['ech'])
+    # export : sommets re-partagés quand tout coïncide, rangés le long d'une courbe de Morton par maille, écarts successifs puis octets séparés (se comprime bien mieux)
+    q = lambda a, k, ty: np.round(a * k).astype(ty); sh = t.ravel(); VL = np.zeros((len(t) * 3, 4)); LU = np.zeros((len(t) * 3, 2)); g3 = np.repeat(GRF, 3); LU[g3] = L[GRF].reshape(-1, 2); VL[~g3] = np.sqrt(np.clip(lumv / 2.2, 0, 1)); GRP = D['grp'][sh].copy(); GRP[np.repeat((np.abs(v[t]).max((1, 2)) > 165) & (D['grp'][t[:, 0]] == 0), 3)] = 40; fl = np.stack([D['lay'], np.clip(D['vent'], 0, 1) * 255], 1)[sh]; fl = np.c_[fl, GRP]
+    UV = D['uv'][sh]; tu = UV.reshape(-1, 3, 2); UV = (tu - np.where(np.abs(tu).max((1, 2)) > 50, 1., 0.)[:, None, None] * np.floor(tu.mean(1, keepdims=True))).reshape(-1, 2); far = GRP == 40; cu2 = np.c_[q(v[sh] / np.where(far, 4., 1.)[:, None], ECHP, 'i4'), q(D['n'][sh], 60, 'i4') * 2, q(UV, 640, 'i4'), q(LU, 4095, 'i4'), np.round(fl).astype('i4'), g3.astype('i4'), np.round(np.clip(D['ti'][sh] * 180, 0, 255)).astype('i4'), q(VL, 85, 'i4') * 3]
+    U, inv = np.unique(cu2, axis=0, return_inverse=True); inv = inv.ravel()
+    # ordre d'apparition dans les triangles (voisins proches), puis renumérotation
+    T = inv.reshape(-1, 3); c = np.round((v[t].mean(1) + 300) / 9).astype('i8'); od = np.lexsort((np.arange(len(T)), c[:, 2], c[:, 0], D['grp'][t[:, 0]])); T = T[od]; pr = np.full(len(U), -1, 'i8'); fl_ = T.ravel(); _, fi = np.unique(fl_, return_index=True); od2 = np.argsort(fi); vu = np.unique(fl_)[od2]; pr[vu] = np.arange(len(vu)); U = U[vu]; T = pr[T]; n = len(U)
+    def comp(a, w): # colonnes entières -> écarts -> octets bas puis hauts -> gzip
+        a = np.asarray(a, 'i8'); e = np.diff(a, axis=0, prepend=0) & ((1 << (8 * w)) - 1); return b''.join(((e[:, k] >> (8 * b)) & 255).astype('u1').tobytes() for k in range(a.shape[1]) for b in range(w))
+    z = lambda b: base64.b64encode(gzip.compress(b, 9)).decode(); hors = max(np.abs(U[:, :3]).max(), np.abs(U[:, 6:8]).max()); assert hors < 32767, (np.abs(U[:, :3]).max(0), np.abs(U[:, 6:8]).max(0), U[np.abs(U[:, 6:8]).max(1).argmax()])
+    F = D['F']; F = F if len(F) else np.zeros((0, 10)); fq = np.c_[np.round(F[:, :3] * 60), np.round(F[:, 3] * 500), np.round(F[:, 4:7] * 100), F[:, 7], np.round(F[:, 8] * 200), np.round(F[:, 9] * 100)]
+    J = dict(n=n, tris=len(T), ech=ECHP, nf=len(F), pos=z(comp(U[:, :3], 2)), nor=z(comp(U[:, 3:6], 1)), uv=z(comp(U[:, 6:8], 2)), lu=z(comp(U[:, 8:10], 2)), fl=z(comp(U[:, 10:14], 1)), ti=z(comp(U[:, 14:17], 1)), vl=z(comp(U[:, 17:21], 1)), idx=z(comp(T.reshape(-1, 1), 4)), veg=z(comp(fq, 2)), gr=np.round(D['GR'], 4).tolist() if 'GR' in D else [])
+    json.dump(J, open(SOR + '.json', 'w'), separators=(',', ':')); print('sommets', n, 'triangles', len(T), os.path.getsize(SOR + '.json') // 1024, 'Ko', {k: len(J[k]) // 1024 for k in ('pos', 'nor', 'uv', 'lu', 'fl', 'ti', 'vl', 'idx', 'veg')}, os.path.getsize(SOR + '.webp') // 1024, 'Ko', round(time.time() - t0, 1), 's')
+if __name__ == '__main__': va(sys.argv[1], os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'assets', 'lieux', sys.argv[2]), time.time())

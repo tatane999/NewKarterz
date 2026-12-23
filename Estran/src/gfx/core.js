@@ -12,6 +12,7 @@ export const G = { // uniformes partagés par tous les matériaux
   uFogCol2: { value: new THREE.Color(1.0, 0.9, 0.75) },
   uFog: { value: new THREE.Vector2(60, 420) },
   uAmbH: { value: new THREE.Color(.95, 1.0, 1.08) }, uAmbB: { value: new THREE.Color(1.07, 1.0, .92) }, // lumière du ciel (dessus) et renvoyée par le sol (dessous)
+  uDecA: { value: new THREE.Color(1.08, 1.02, 1) }, uDecS: { value: new THREE.Color(1, .95, .84) }, // décor : teinte de la lumière du ciel (précalculée) et force du soleil (vive)
   uNuit: { value: 0 },                                         // fenêtres et réverbères allumés
   uNuage: { value: new THREE.Vector4(0, 0, 0, 0) },             // x : force, y : temps, zw : pente du soleil
   uShadowMap: { value: null }, uShadowMat: { value: new THREE.Matrix4() }, uShadowOn: { value: 1 },
@@ -39,7 +40,7 @@ vec3 applyFog(vec3 c, vec3 w, vec3 cam, vec3 sun){
 }`;
 
 const _p = new THREE.Vector3(), _c = new THREE.Vector3(), _f = new THREE.Vector3(), _r = new THREE.Vector3(), _u = new THREE.Vector3(), _up = new THREE.Vector3(0, 1, 0);
-export const LAYER_CAST = 1, LAYER_VIF = 2; // couches des projeteurs d'ombre : tout le monde / les personnages proches
+export const LAYER_CAST = 1, LAYER_VIF = 2, LAYER_OMB = 4, LAYER_MIR = 5; // couches des projeteurs d'ombre : tout le monde / les personnages proches
 export const VIVANTS = new Set(); // personnages présents : le rendu choisit lesquels méritent la carte serrée, et leur finesse
 const SHADOW_RES = 1536;
 
@@ -114,7 +115,7 @@ export class Stage {
   // une carte d'ombres, calée sur sa grille (les ombres ne grouillent pas) ; les personnages y passent en version légère
   carte(c, rt, M, foyer, z, V, vif) {
     const r = this.r, s = this.scene, L = G.uSun.value, texel = 2 * z / SHADOW_RES, f = _c.copy(foyer); _r.crossVectors(_up, L).normalize(); _u.crossVectors(L, _r); f.addScaledVector(_r, -(f.dot(_r) % texel)).addScaledVector(_u, -(f.dot(_u) % texel)); c.left = c.bottom = -z; c.right = c.top = z; c.position.set(f.x + L.x * 60, f.y + L.y * 60, f.z + L.z * 60); c.lookAt(f); c.updateMatrixWorld(); c.updateProjectionMatrix(); M.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse);
-    for (const k of V) k.ombre(vif ? k.vif : !k.vif, vif); const bg = s.background; s.background = null; s.overrideMaterial = this.depthMat; r.setRenderTarget(rt); r.setClearColor(0xffffff, 1); r.clear(); r.render(s, c); s.overrideMaterial = null; s.background = bg; for (const k of V) k.ombre(null);
+    for (const k of V) k.ombre(vif ? k.vif : !k.vif, vif); const bg = s.background; s.background = null; s.overrideMaterial = this.depthMat; r.setRenderTarget(rt); r.setClearColor(0xffffff, 1); r.clear(); r.render(s, c); s.overrideMaterial = null; if (!vif) { const m = c.layers.mask; c.layers.set(LAYER_OMB); r.render(s, c); c.layers.mask = m; } /* les feuillages ont leur propre ombre, découpée */ s.background = bg; for (const k of V) k.ombre(null);
   }
   render() {
     const r = this.r, s = this.scene; r.info.reset(); G.uNuage.value.set(this.nuages, G.uTime.value * .05, G.uSun.value.x / Math.max(.2, G.uSun.value.y), G.uSun.value.z / Math.max(.2, G.uSun.value.y));
@@ -127,7 +128,8 @@ export class Stage {
       if (m && m.kv < 7) { sv = 1; const p = m.root.getWorldPosition(_p), R = m.kv < 2 ? 3.2 : 5; let x0 = p.x, x1 = p.x, z0 = p.z, z1 = p.z, y0 = p.y, y1 = p.y; for (const c of V) { c.root.getWorldPosition(_f); if (Math.hypot(_f.x - p.x, _f.z - p.z) < R) { c.vif = true; x0 = Math.min(x0, _f.x); x1 = Math.max(x1, _f.x); z0 = Math.min(z0, _f.z); z1 = Math.max(z1, _f.z); y0 = Math.min(y0, _f.y); y1 = Math.max(y1, _f.y); } } this.carte(this.vifCam, this.vifRT, G.uSvMat.value, _f.set((x0 + x1) / 2, (y0 + y1) / 2 + .75, (z0 + z1) / 2), Math.hypot(x1 - x0, z1 - z0, y1 - y0) / 2 + 1.75, V, true); }
       this.carte(this.shadowCam, this.shadowRT, G.uShadowMat.value, this.shadowFocus, this.shadowSize, V, false);
     } G.uSvOn.value = sv; for (const c of V) c.u.uVif.value = c.vif ? 1 : 0;
-    this.reflet?.rend(r, s, this.camera, this.W, this.H);
+    for (const o of s.children) if (o.visible && o.userData.lod) o.userData.lod(cam);
+    for (const o of s.children) if (o.visible && o.userData.reflet) o.userData.reflet.rend(r, s, this.camera, this.W, this.H); this.reflet?.rend(r, s, this.camera, this.W, this.H);
     r.setRenderTarget(this.rt); r.setClearColor(0x000000, 1); r.clear(); r.render(s, this.camera);
     const px = m => t => m.uniforms.px.value.set(1 / t.width, 1 / t.height); const C = this.chain, U = this.ups;
     this.mBright.uniforms.t.value = this.rt.texture; this.mBright.uniforms.th.value = this.bloomTh; px(this.mBright)(this.rt); this._pass(this.mBright, C[0]);
