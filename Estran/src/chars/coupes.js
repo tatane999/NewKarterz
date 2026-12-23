@@ -4,7 +4,7 @@
 const D = Math.PI / 180, X = (x, y, z) => ({ p: [x, y, z] }), mix = (a, b, t) => a + (b - a) * t, ls = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const F = (o = {}) => ({ ep: .42, racine: .92, large: .38, pointe: 1.22, n: 17, fus: .5, ...o }), FF = (o = {}) => F({ ch: 'front', ...o }), G = (...f) => ({ f });
 // lisière des cheveux : front, devant l'oreille, nuque
-const lisiere = (front = 13, cote = -6, nuque = -44) => a => { const x = Math.abs(a); return x < 60 ? front : x < 84 ? mix(front, cote, (x - 60) / 24) : x < 112 ? cote - (x - 84) * .5 : mix(cote - 14, nuque, ls(112, 160, x)); };
+const lisiere = (front = 13, cote = -6, nuque = -44) => a => { const x = Math.abs(a); return x < 58 ? front - 2 + 13 * Math.abs(Math.sin(a * Math.PI / 20)) * (.75 + .25 * Math.sin(a * 1.3)) : x < 84 ? mix(front, cote, (x - 60) / 24) : x < 112 ? cote - (x - 84) * .5 : mix(cote - 14, nuque, ls(112, 160, x)); };
 const volume = (haut = 28, avant = 16, dos = 24, bas = 10) => (az, el) => { const c = Math.cos(az * D), v = ls(8, 78, el); return mix(mix(bas, dos, ls(-30, 24, el)) * (1 - ls(0, .9, c)) + avant * ls(0, .9, c), haut, v); };
 const cote = az => az < 0 || az > 180 ? 'coteD' : 'coteG';
 const pattes = (h, w = 14, e = -30) => { for (const s of [1, -1]) h.m([[s * 56, 46, 12], [s * 69, 22, 17], [s * 75, -4, 15], [s * 72, e, 13]], w, F({ ep: .4, large: .22, ch: cote(s) })); };
@@ -60,6 +60,7 @@ export const S = {
     h.g(-36, 50, 202, 35, -14, 32, -64, 46, G([6, 30, .74, .6])); h.g(2, 58, 218, 37, 8, 38, 58, 50, G([8, -38, .72, .6])); h.g(40, 48, 198, 35, 22, 32, 78, 44, G([4, -34, .74, .6])); h.g(-66, 40, 184, 33, -46, 26, -96, 38, G([6, 32, .72, .6]));
     h.g(-16, 78, 179, 36, -14, 42, 40, 52, G([8, -36, .74, .6])); h.g(66, 66, 182, 35, 46, 34, 102, 42, G([6, -36, .72, .6])); h.g(-70, 70, 172, 33, -34, 36, -88, 46);
     for (const s of [1, -1]) { h.g(s * 72, 26, 168, 32, s * 82, 22, s * 44, 62, G([6, s * -30, .74, .58])); h.g(s * 86, 6, 143, 30, s * 96, 20, s * 56, 64, G([4, s * -28, .72, .58])); h.g(s * 104, -10, 113, 26, s * 118, 20, s * 74, 68, G([0, s * 26, .70, .6])); h.g(s * 112, 36, 163, 34, s * 100, 22, s * 60, 64, G([4, s * 32, .72, .6])); h.g(s * 128, 8, 133, 31, s * 124, 20, s * 82, 68, G([0, s * 30, .7, .6])); }
+    for (const s of [1, -1]) { h.g(s * 74, 52, 152, 33, s * 72, 40, s * 40, 70, G([6, s * -34, .66, .58])); h.g(s * 84, 16, 122, 29, s * 88, 36, s * 58, 76, G([2, s * 32, .66, .58])); h.g(s * 92, 40, 146, 32, s * 90, 38, s * 62, 74, G([4, s * -30, .68, .58])); } // de face aussi, la crinière déborde largement du visage
     h.g(150, 72, 182, 37, 172, 24, 134, 42, G([6, 34, .74, .6])); h.g(-158, 66, 172, 36, -170, 24, -128, 44, G([6, -34, .74, .6])); h.g(178, 46, 156, 35, 178, 22, 150, 46, G([4, -34, .74, .62])); h.g(-152, 30, 140, 33, -164, 22, -126, 46); h.g(152, 26, 138, 33, 166, 22, 124, 46); h.g(-176, 10, 120, 32, -176, 20, -150, 50, G([0, 34, .7, .6])); nuque(h); pattes(h);
   },
   court(h) { // court et ébouriffé : des touffes trapues dans tous les sens

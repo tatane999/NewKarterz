@@ -48,3 +48,11 @@ En jeu : `src/world/decor.js` (affichage), `port.js`, `stadium.js`, `src/gfx/sky
 - `S=dossier test/voir.sh nom "requête" pilote [colonnes] [largeur]` : planche d'une scène jouée. Pilotes utiles : `vuematch`, `fetes`, `match3`, `tuto`, `epreuve`, `film`, `dial`, `album`, `conduite`.
 - `node test/studio.mjs image.png "z=1&stade=criee" 1672 941` : scène témoin (`src/dev/cible.js`), à comparer à l'illustration visée. `mood=`, `cam=`, `fov=`, `qui=` la règlent ; `tetes=a,b&tour=180` montre des têtes sous tous les angles.
 - Coût d'image : pilotes `cout` (port, `"p=recrues&niv=8"`) et `coutmatch` (`"m=goelands&niv=12"`).
+
+## Dessin des personnages : ce qui les rapproche de l'illustration visée (23/12)
+
+- Contour de peau brun très sombre (`OFS` dans `matieres.js`), sourcils presque noirs qui descendent et s'épaississent avec la colère (`figure.js`).
+- Ombre de peau brune sur les teints hâlés, pêche sur les teints pâles (`pale`). La tranche remplace ce passage : `test/ombre.test.js` prévient s'il change.
+- La naissance des cheveux est en dents de scie (`lisiere` dans `coupes.js`), jamais une ligne droite. La crinière de Malo déborde du visage de face aussi.
+- Bout de chaussure rond et haut (`forme()`).
+- Après toute retouche du visage, des cheveux ou de la peau : refaire les portraits (`node test/vignettes.mjs`).

@@ -14,7 +14,8 @@ export const DEFS = {
   nolwenn: { d: gens('Nolwenn', 1.66, { fig: 'ines', hair: 'chignon', hairCol: '#a5512b', hairHi: '#ffc79a', accA: '#e8553f', face: { eye: 'grand', iris: '#3f8a5b', girl: 1 } }, { top: '#2f8791', top2: '#fdf7ea', motif: 'raies', bottom: '#27405e', habit: ['tablier'], tissu: '#fdf3e0', rev: '#e8553f' }) },
 };
 // ici un visage reste souvent tout entier à l'ombre (Ysée tourne le dos au soleil) : la peau y garde sa clarté
-const ombreClaire = s => s.replace('face?vec3(.82,.65,.65):peau?vec3(.70,.49,.48)', 'face?vec3(.95,.84,.86):peau?vec3(.85,.69,.69)');
+export const OMBRE_PEAU = /face\?mix\(vec3\(.*?,pale\):peau\?mix\(vec3\(.*?,pale\)/;
+const ombreClaire = s => s.replace(OMBRE_PEAU, 'face?mix(vec3(.90,.77,.72),vec3(.96,.85,.86),pale):peau?mix(vec3(.80,.63,.56),vec3(.88,.73,.73),pale)');
 const _v = new THREE.Vector3(), _m = new THREE.Matrix4();
 export class Acteur extends Character {
   constructor(nom) {
