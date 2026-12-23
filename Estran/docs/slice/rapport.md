@@ -40,9 +40,9 @@ Faites ici avec Chromium, sans carte graphique (`node test/tranche_perf.mjs`).
 
 Triangles comptés toutes passes comprises : image, contours, ombres, reflet dans la mer.
 
-L'allègement (`tools/slice/allege.mjs`) donne à chaque personnage une version légère (20 % des triangles pour les héros, 34 % pour les habitants) pour le lointain, les ombres et les reflets, et au port une version à 27 % pour le reflet. Le port est aussi découpé en carrés de 9 m : ceux qui sont hors champ ne sont pas dessinés. À instants identiques, l'écart est de 0,4 % des pixels au plus. En échange, il y a plus d'appels de dessin.
+Chaque personnage a trois finesses, celles du jeu ; la plus légère sert au lointain, aux ombres et aux reflets. L'allègement (`tools/slice/allege.mjs`) donne au port une version à 27 % pour le reflet. Le port est aussi découpé en carrés de 9 m : ceux qui sont hors champ ne sont pas dessinés. À instants identiques, l'écart est de 0,4 % des pixels au plus. En échange, il y a plus d'appels de dessin.
 
-Téléchargement propre à la tranche : 15,4 Mo. Mémoire JavaScript : 86 à 148 Mo selon le moment (relevé brut, avant nettoyage automatique).
+Téléchargement propre à la tranche : environ 8 Mo, plus les personnages déjà chargés par le jeu. Mémoire JavaScript : 97 à 157 Mo selon le moment (relevé brut, avant nettoyage automatique). Relevé du 23/12 au soir avec les personnages du jeu : de 0,58 à 1,35 million de triangles, 86 à 243 appels, soit autant ou moins qu'avant, sauf l'écran partagé (1,35 au lieu de 1,20 million).
 
 **Non mesuré : la fluidité sur l'iPhone 14 Plus.** Le calcul laisse de la marge sur les 16,7 ms d'une image à 60 par seconde, mais le coût du dessin dépend de la puce graphique et ne peut pas être mesuré ici. La netteté baisse seule si le téléphone ralentit pendant l'exploration. Trois appuis sur le titre « Estran » affichent le compteur d'images.
 
@@ -77,7 +77,8 @@ Notes que je donne à mon propre travail, face aux références citées (10 = le
 ## Limites connues
 
 - Les vêtements ont des plis sculptés, **pas** de simulation de tissu. Seuls les cheveux et l'ourlet bougent par le calcul.
-- Les habitants partagent le corps des héros, avec un couvre-chef et une tenue propres. Il n'y en a que trois.
+- Il n'y a que trois habitants (Nolwenn, Lanig, Perig).
+- Depuis le 23/12 au soir, Malo, Ysée et les habitants sont les personnages du jeu (`src/slice/acteur.js`). Les captures plus anciennes de ce dossier montrent les premiers modèles.
 - Le duel se joue contre une seule adversaire, dans un seul lieu.
 - Les voix sont des sons brefs, pas du doublage.
 - Une seule heure du jour.

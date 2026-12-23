@@ -1,13 +1,13 @@
 // Les gens du quai : ils travaillent, discutent, se promènent, suivent Malo du regard et répondent quand on leur parle.
-import * as THREE from 'three'; import { Heros, DEFS } from './heros.js'; import { A } from '../assets.js';
+import * as THREE from 'three'; import { Acteur } from './acteur.js';
 const L = [
   { n: 'nolwenn', titre: 'Nolwenn', p: [-12.6, .1], ry: -.9, i: 'idle', actes: ['wave', 'epaules', 'pensif'], mine: 'sourire', mots: [[[1, "Malo ! Ta crêpe refroidit.", 'joie', 'wave'], [0, "Gardez-la-moi. J'ai un but à mettre.", 'joie']], [[1, "File donc. Elle t'attend au bout du quai.", 'sourire', 'main_']]] },
-  { n: 'gildas', titre: 'Gildas', p: [-6.2, 3.3], ry: -2.2, i: 'costaud', actes: ['vieux', 'epaules'], mine: 'calme', mots: [[[1, "La petite de la Digue est là depuis l'aube. Elle ne rate rien.", 'doute', 'talk'], [0, "Je sais. C'est pour ça que je viens.", 'defi']], [[1, "La mer est basse. Elle remontera, va.", 'calme', 'epaules']]] },
+  { n: 'lanig', titre: 'Lanig', p: [-6.2, 3.3], ry: -2.2, i: 'idle', actes: ['vieux', 'epaules'], mine: 'calme', mots: [[[1, "La petite de la Digue est là depuis l'aube. Elle ne rate rien.", 'doute', 'talk'], [0, "Je sais. C'est pour ça que je viens.", 'defi']], [[1, "La mer est basse. Elle remontera, va.", 'calme', 'epaules']]] },
   { n: 'perig', titre: 'Perig', p: [1.5, -.6], ry: 1.2, i: 'idle', actes: ['ado', 'pensif'], mine: 'sourire', ronde: [[1.5, -.6], [9.4, 2.9], [3.4, 3.6], [-1.6, 1.6]], mots: [[[1, "Tu cours toujours, toi. Tu vas user les dalles.", 'joie', 'talk'], [0, "Elles sont là depuis trois cents ans, elles tiendront !", 'rire']], [[1, "Allez, file !", 'sourire', 'wave']]] },
 ];
 const _s = new THREE.Sphere(new THREE.Vector3(), 1.4), _f = new THREE.Frustum(), _m = new THREE.Matrix4();
 export class Habitants {
-  constructor(T) { this.T = T; this.L = L.map((d, k) => { const h = new Heros(d.n, A[DEFS[d.n].data]); h.titre = d.titre; h.cam = T.R.cam; h.attente = d.i; h.phase = k * 1.7; T.S.add(h.root); return { ...d, h, k, vu: 0, t: 3 + k * 2, e: 0, d: 99, acc: 0 }; }); this.pose(1); }
+  constructor(T) { this.T = T; this.L = L.map((d, k) => { const h = new Acteur(d.n); h.titre = d.titre; h.cam = T.R.cam; h.attente = d.i; h.phase = k * 1.7; T.S.add(h.root); return { ...d, h, k, vu: 0, t: 3 + k * 2, e: 0, d: 99, acc: 0 }; }); this.pose(1); }
   pose(on) { this.on = on; this.proche = null; for (const f of this.L) { f.h.root.visible = !!on; if (on) { f.h.pose_(f.p[0], 0, f.p[1], f.ry); f.h.mine(f.mine); f.h.act = null; f.e = 0; f.parle = 0; } } }
   maj(dt) {
     const T = this.T, m = T.M.root.position, Q = T.P.u.uPieds.value; if (!this.on) { for (let i = 3; i < 6; i++) Q[i].w = 0; return; } _f.setFromProjectionMatrix(_m.multiplyMatrices(T.R.cam.projectionMatrix, T.R.cam.matrixWorldInverse)); this.proche = null;

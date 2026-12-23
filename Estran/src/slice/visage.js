@@ -1,44 +1,4 @@
-// Visage calculé au pixel : aucune image, donc net en gros plan et animable en continu. Unités : mm, x vers la gauche du personnage, y depuis le menton.
-export const VISAGE_GLSL = /* glsl */`
-uniform vec4 uOeil,uOeil2,uRegard,uSourcil,uSourcil2,uBouche,uBouche2; uniform vec3 uIris,uIris2,uCil,uSourC; uniform float uFille,uLarme; uniform vec4 uEmo; // fard, sueur, larmes
-// uOeil: ouverture G, D, plissement bas, taille pupille · uOeil2: haut, bas, coin int., coin ext. · uRegard: x, y, parallaxe x, y
-// uSourcil: hauteur G, D, angle G, D · uSourcil2: épaisseur, arc, longueur, froncement · uBouche: demi-largeur, ouverture, sourire, asymétrie · uBouche2: y, rondeur, dents, moue
-float bande(float d, float a, float aa){ return smoothstep(a+aa,a-aa,d); }
-float seg(vec2 p, vec2 a, vec2 b, float r0, float r1){ vec2 q=b-a; float t=clamp(dot(p-a,q)/dot(q,q),0.,1.); return length(p-a-q*t)-mix(r0,r1,t); }
-void trait(inout vec4 c, vec3 k, float a){ a=clamp(a,0.,1.); c=vec4(mix(c.rgb,k,a),c.a+(1.-c.a)*a); }
-// rend : rgb = couleur, a = part « peinte » (échappe en partie à l'ombre). yeux = 1 sur l'œil et le sourcil
-vec4 visage(vec2 p, vec3 peau, float aa, out float yeux, out float lum){
-  vec4 c=vec4(peau,0.); yeux=0.; lum=0.; vec3 fonce=peau*vec3(.60,.34,.32), pli=peau*vec3(.86,.62,.58);
-  // joues : fard doux et trois hachures
-  { vec2 j=vec2(abs(p.x)-50.,p.y-70.); float g=exp(-dot(j/vec2(14.,8.5),j/vec2(14.,8.5))); c.rgb=mix(c.rgb,c.rgb*vec3(1.,.70,.68),g*(.34+.16*uFille+.62*uEmo.x)); if(uEmo.x>.05){ float hc=0.; for(int i=0;i<3;i++){ float f=float(i)-1.; hc=max(hc,bande(seg(j,vec2(f*5.-1.6,-3.4),vec2(f*5.+1.6,3.4),.42,.2),0.,aa*.7)); } c.rgb=mix(c.rgb,peau*vec3(.92,.42,.42),hc*smoothstep(.35,.8,uEmo.x)*.85); } }
-  float s=p.x>0.?1.:-1.; vec2 e=vec2(p.x*s-41.5,p.y-97.); float o=p.x>0.?uOeil.x:uOeil.y;
-  float t=clamp((e.x+21.5)/45.,0.,1.), tx=(e.x+21.5)/45.; float base=mix(uOeil2.z,uOeil2.w,t); float ar=pow(max(4.*t*(1.-t),0.),.60), dis=mix(1.10,.93,t);
-  float hO=base+uOeil2.x*ar*dis, bO=base-uOeil2.y*pow(max(4.*t*(1.-t),0.),.72)+uOeil.z*4.2*sin(t*3.14), ferme=base-4.-3.4*sin(t*3.14); bO=mix(ferme,bO,clamp(o*1.6,0.,1.)); float H=mix(ferme,hO,o); float tt=clamp(tx,-.2,1.3); if(tx>1.) H=mix(ferme,uOeil2.w,min(1.,o*1.3))+(tx-1.)*45.*.62*(.55+.45*uFille); if(tx<0.) H=base+tx*45.*.5;
-  float dH=e.y-H, dB=e.y-bO; float dedans=smoothstep(-aa,aa,-dH)*smoothstep(-aa,aa,dB)*step(0.,tx)*step(tx,1.)*smoothstep(.02,.09,o);
-  if(dedans>.001){ vec3 b=mix(vec3(.985,.985,1.),vec3(.74,.76,.90),smoothstep(-8.5,-1.5,dH)*.85); b=mix(b,vec3(.86,.78,.84),smoothstep(3.,0.,min(e.x+21.5,23.5-e.x))*.5);
-    vec2 ci=vec2((uRegard.x*s+uRegard.z*s)-.6,-1.6+uRegard.y+uRegard.w+(uOeil2.x-15.)*.12), q=(e-ci)/vec2(12.4,min(16.2,uOeil2.x+3.2)); float r=length(q), an=atan(q.y,q.x), ai=aa/13.;
-    vec3 i=mix(uIris*.30,uIris,smoothstep(.62,-.42,q.y)); i=mix(i,uIris2,smoothstep(-.05,-.85,q.y)*.85); i*=.88+.24*vn(vec2(an*7.,r*2.)); float cr=smoothstep(.80,.70,length(q-vec2(0.,.05)))*smoothstep(.40,.62,length(q*vec2(1.,1.)-vec2(0.,.30)))*smoothstep(.10,-.35,q.y); i=mix(i,mix(uIris2,vec3(1.),.55),cr*.75);
-    i=mix(i,uCil*.7+uIris*.12,smoothstep(.83,.90,r)); float pu=length(q/vec2(1.,1.12)); i=mix(i,uIris*.10+vec3(.02,.015,.04),smoothstep(uOeil.w+ai,uOeil.w-ai,pu)); i=mix(i,i*vec3(.50,.48,.66),smoothstep(-7.5,-2.,dH)*.8);
-    vec2 h=vec2(p.x-(s*41.5+s*ci.x),e.y-ci.y); float r1=length((h-vec2(-4.6,6.3))/vec2(3.7,4.3)), r2=length((h-vec2(4.8,-6.4))/vec2(2.0,2.3)), r3=length((h-vec2(-.5,-9.2+sin(uT*2.1)*.3))/vec2(4.6,1.5)); float ir=smoothstep(1.+ai,1.-ai,r); b=mix(b,i,ir); float re=max(bande(r1,1.,aa/3.6),bande(r2,1.,aa/2.)*.92); re=max(re,bande(r3,1.,aa/2.)*uLarme*.8); b=mix(b,vec3(1.),re); lum=max(re*.5,ir*.12); c.rgb=mix(c.rgb,b,dedans); c.a=max(c.a,dedans*(.80+.2*re)); yeux=dedans; }
-  // paupière haute : pleine, plus lourde vers la tempe, finie en pointe
-  { float ep=(2.5+2.6*smoothstep(.05,.85,tt)+.7*uFille)*smoothstep(1.30-.07*(1.-uFille),1.02,tt)*smoothstep(-.09,.10,tt)*mix(.72,1.,o); float a=smoothstep(-aa,aa,dH+.9*step(.02,ep))*smoothstep(aa,-aa,dH-ep)*smoothstep(.05,.5,ep); trait(c,uCil,a); yeux=max(yeux,a);
-    if(uFille>.5){ float l=min(seg(e,vec2(19.,uOeil2.x*.50*o+uOeil2.w*.6+1.),vec2(29.5,uOeil2.x*.86*o+uOeil2.w*.6+1.5),1.5,.1),seg(e,vec2(22.,uOeil2.x*.16*o+uOeil2.w*.7),vec2(31.,uOeil2.x*.36*o+uOeil2.w*.7),1.4,.1)); a=bande(l,0.,aa*.7); trait(c,uCil,a); yeux=max(yeux,a); } }
-  { float a=bande(abs(e.y-bO+.35),.42+.30*smoothstep(.45,.9,t),aa*.7)*smoothstep(.36,.62,t)*smoothstep(1.02,.95,tx)*step(.12,o); trait(c,mix(uCil,fonce,.35),a*.92); }
-  { float y=H+5.6+(1.-o)*3.,a=bande(abs(e.y-y-1.3*sin(t*3.)),.50,aa*.7)*smoothstep(.22,.40,tx)*smoothstep(1.02,.80,tx); trait(c,pli*.92,a*.85*step(.25,o)); }
-  // sourcil
-  { float b=p.x>0.?uSourcil.x:uSourcil.y, g=p.x>0.?uSourcil.z:uSourcil.w, L=uSourcil2.z; float u=(e.x+19.+uSourcil2.w)/(L*2.), x=clamp(u,0.,1.); float y=122.5-97.+b+-(x-.35)*L*2.*g*.022+uSourcil2.y*sin(x*2.6)*1.+g*.13*smoothstep(.35,0.,x)*2.; float ep=uSourcil2.x*mix(1.,.30,smoothstep(.30,1.,x))*smoothstep(-.012,.05,u)*smoothstep(1.012,.94,u); float a=bande(abs(e.y-y),ep,aa*.8)*step(-.02,u)*step(u,1.02); float bo=bande(abs(e.y-y),ep+.75,aa*.8)*step(-.03,u)*step(u,1.03); trait(c,uCil*.8,bo*.85); trait(c,uSourC,a); yeux=max(yeux,max(a,bo)); }
-  // ride du lion quand il fronce
-  { float k=max(-min(uSourcil.z,uSourcil.w)-5.,0.)*.12; k=clamp(k,0.,1.); float a=min(abs(seg(p,vec2(8.5,117.),vec2(10.,126.),.45,.1)),abs(seg(p,vec2(-8.5,117.),vec2(-10.,126.),.45,.1))); a=min(seg(p,vec2(8.,117.),vec2(9.8,125.),.5,.1),seg(p,vec2(-8.,117.),vec2(-9.8,125.),.5,.1)); trait(c,pli*.9,bande(a,0.,aa*.7)*k); }
-  // bouche : lèvre haute et lèvre basse, intérieur, dents, langue
-  { vec2 m=p-vec2(0.,uBouche2.x); float w=uBouche.x, u=clamp(m.x/w,-1.,1.), k=1.-u*u; float coin=uBouche.z*(u*u*4.4-1.2)+uBouche.w*u*2.; float hb=coin+uBouche2.w*k*2.4+uBouche.y*.30*pow(k,.5)-.8*exp(-m.x*m.x*.10)*(1.-uBouche2.y); float bb=coin+uBouche2.w*k*2.4-uBouche.y*.78*pow(k,mix(.55,.5,uBouche2.y)); float ext=step(abs(m.x),w);
-    if(uBouche.y>.6){ float a=smoothstep(-aa,aa,hb-m.y)*smoothstep(-aa,aa,m.y-bb)*ext; float hau=(hb-m.y)/max(hb-bb,.1); vec3 i=mix(vec3(.50,.11,.15),vec3(.30,.05,.10),smoothstep(.2,.6,hau)); float la=length((m-vec2(0.,bb+uBouche.y*.02))/vec2(w*.62,uBouche.y*.44)); i=mix(i,vec3(.93,.47,.47),smoothstep(1.+aa*.1,1.-aa*.1,la)); float dt=smoothstep(uBouche2.z+.03,uBouche2.z-.03,hau)*step(.01,uBouche2.z); i=mix(i,vec3(.985,.98,.97),dt); trait(c,i,a); float l=max(bande(abs(m.y-hb),.78,aa*.7),bande(abs(m.y-bb),.62,aa*.7)); trait(c,vec3(.27,.07,.09),l*ext); }
-    else { float ep=.62+.32*smoothstep(.55,1.,abs(u)); float a=bande(abs(m.y-hb),ep,aa*.7)*smoothstep(w+aa,w-aa,abs(m.x)); trait(c,vec3(.36,.12,.12),a*.95); }
-    float ci=min(seg(m,vec2(w,coin+uBouche.w*2.),vec2(w+1.8,coin+uBouche.w*2.+uBouche.z*1.6-.5),.62,.2),seg(m,vec2(-w,coin-uBouche.w*2.),vec2(-w-1.8,coin-uBouche.w*2.+uBouche.z*1.6-.5),.62,.2)); trait(c,vec3(.36,.12,.12),bande(ci,0.,aa*.7)*.9);
-    float ls=bande(abs(m.y-bb+5.2+.02*m.x*m.x),.5,aa)*smoothstep(7.,3.,abs(m.x)); trait(c,pli,ls*.55); }
-  // sueur : gouttes qui perlent à la tempe et glissent ; larmes au bord de l'œil
-  if(uEmo.y>.02) for(int i=0;i<3;i++){ float f=float(i), ph=fract(uT*(.20+.05*f)+f*.37), sx=i==1?-1.:1.; vec2 d=p-vec2(sx*(i==2?30.:57.),i==2?141.:116.)+vec2(sx*ph*-3.,ph*ph*36.); float r=length(d*vec2(1.,d.y>0.?.52:1.)), k=2.7*smoothstep(0.,.18,ph)*smoothstep(1.,.88,ph)*uEmo.y; if(k>.2){ trait(c,vec3(.36,.52,.70),bande(r,k+.55,aa*.7)*.7); trait(c,vec3(.80,.94,1.),bande(r,k,aa*.7)); trait(c,vec3(1.),bande(length(d-vec2(-.7,.5)),k*.30,aa*.7)); } }
-  if(uEmo.z>.02){ vec2 q=vec2(abs(p.x)-49.,p.y); float y=clamp((88.-q.y)/40.,0.,1.), w=(1.6+.5*sin(q.y*.35+uT*5.))*uEmo.z*step(q.y,89.)*smoothstep(1.,.9,y); float a=bande(abs(q.x+y*y*5.),w,aa*.7)*step(.1,w); trait(c,vec3(.78,.92,1.),a*.92); trait(c,vec3(1.),bande(abs(q.x+y*y*5.+.5),w*.3,aa*.7)*step(.1,w)); }
-  return c; }`;
+// Les expressions communes à tous les personnages, dans le jeu comme dans la tranche (le dessin du visage est dans src/chars/figure.js).
 // Expressions : cibles vers lesquelles le visage glisse (jamais de saut)
 const E = (o = {}) => ({ og: .92, od: .92, pl: 0, pu: .40, sg: 0, sd: 0, ag: 0, ad: 0, fr: 0, bl: 9.5, bo: 0, so: .35, as: 0, by: 0, ro: .2, de: .28, mo: 0, fa: 0, su: 0, la: 0, ...o });
 export const MINES = {
