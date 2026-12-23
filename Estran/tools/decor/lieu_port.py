@@ -216,8 +216,9 @@ def digue(it):
     return it['f'] == 'box' and (it['a'][3] == 5 or it['a'][3] in (150, 76))
 g.joue(GE[29]['items'], digue)
 with g.a((65.6, 0, 0), ry(-P2)): # le mur de béton : voiles, joints, larmier, bande orange
-    g.quad((-55, -7, .02), (89, -7, .02), (89, 10.45, -.25), (-55, 10.45, -.25), BETON, '#8d97a4', nu=40, nv=3)
-    for i in range(24): z0 = -55 + i * 6; g.quad((z0, -7, .10), (z0 + 5.94, -7, .10), (z0 + 5.94, 10.5, -.18), (z0, 10.5, -.18), BETON, ('#ffffff', '#eef2f6')[i % 2], nu=3, nv=4, uv0=(z0 % 3.4, 0)); g.boite((z0 + 2.97, 10.6, -.35), (5.96, .36, .8), BETON, BL, b=.05)
+    for i in range(24): z0 = -55 + i * 6; g.quad((z0, -7, .10), (z0 + 6, -7, .10), (z0 + 6, 10.5, -.18), (z0, 10.5, -.18), BETON, ('#ffffff', '#eef2f6')[i % 2], nu=3, nv=4, uv0=(z0 % 3.4, 0)); g.boite((z0 + 2.97, 10.6, -.35), (5.96, .36, .8), BETON, BL, b=.05)
+    for z0 in range(-49, 89, 6): g.quad((z0 - .035, -7, .112), (z0 + .035, -7, .112), (z0 + .035, 10.4, -.166), (z0 - .035, 10.4, -.166), BETON, '#8d97a4', nv=2) # joints peints sur un mur continu : plus de fente
+    for z0 in (-55.2, 89.2): g.boite((z0, 1.8, -2.6), (.9, 17.8, 5.7), BETON, BL, b=.08)
     g.quad((-55, 10.4, -.75), (89, 10.4, -.75), (89, 10.4, -5.4), (-55, 10.4, -5.4), BETON, '#dfe6ec', nu=40); [g.touffe((r.uniform(-50, 80), r.uniform(-.2, .5), .16), r.uniform(.2, .4), (0, .4, 1), 6, .6) for _ in range(40)]
 g.enseigne(65.1, 5.9, 3, -P2, 9.0, 0, ENS2, '#1b2238', .14); g.enseigne(65.14, 2.0, 3, -P2, 4.4, 1, ENS2, '#ff6a3a', .10)
 H1, H2 = '#e6f2c8', '#d8ecc8'
